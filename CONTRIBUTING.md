@@ -7,8 +7,8 @@ This is a personal website/blog using Astro, Tailwind CSS, Markdown, and GitHub 
 Install the version of Node defined in `.nvmrc`.
 
 ```bash
-nvm use 24
-npm install -g npm@11.16.0
+nvm use 26
+npm install -g npm@11.19.1
 npm ci
 ```
 
