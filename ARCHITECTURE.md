@@ -16,8 +16,8 @@ The site is intentionally small. Most changes should touch a page, a shared comp
 - Framework: Astro.
 - Styling: Tailwind CSS plus global CSS in `src/styles/global.css`.
 - Content: Markdown posts in `src/content/blog/`.
-- Node version: 24 from `.nvmrc`.
-- Package manager: npm 11.16.0 with `package-lock.json`.
+- Node version: 26 from `.nvmrc`.
+- Package manager: npm 11.19.1 with `package-lock.json`.
 - Deployment: GitHub Actions to GitHub Pages.
 
 ## Entry Points
@@ -38,8 +38,8 @@ The site is intentionally small. Most changes should touch a page, a shared comp
 ### Commands
 
 ```bash
-nvm use 24
-npm install -g npm@11.16.0
+nvm use 26
+npm install -g npm@11.19.1
 npm ci
 npm start
 npm run build

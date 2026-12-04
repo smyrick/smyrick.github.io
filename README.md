@@ -9,8 +9,8 @@ Live site: <https://shanemyrick.com/>
 - Astro
 - Tailwind CSS
 - Markdown content collections
-- Node 24 from `.nvmrc`
-- npm 11.16.0 with `package-lock.json`
+- Node 26 from `.nvmrc`
+- npm 11.19.1 with `package-lock.json`
 - GitHub Pages deployment
 
 ## Repository Guide
@@ -29,8 +29,8 @@ Live site: <https://shanemyrick.com/>
 Use the Node version from `.nvmrc`.
 
 ```bash
-nvm use 24
-npm install -g npm@11.16.0
+nvm use 26
+npm install -g npm@11.19.1
 npm ci
 ```
 

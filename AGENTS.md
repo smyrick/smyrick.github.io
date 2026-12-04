@@ -26,7 +26,7 @@ Primary source areas:
 
 ## Start Locally
 
-When the user asks to **start locally**, **run the dev server**, or **preview the site**, start Astro dev on Node 24.
+When the user asks to **start locally**, **run the dev server**, or **preview the site**, start Astro dev on Node 26.
 
 1. Check whether a server is already running on port `4321` (for example `lsof -i :4321`). If yes, report the URL and do not start a second instance.
 2. From the repo root, run:
@@ -71,13 +71,13 @@ Do not put free-form research notes in `src/content/blog/`; every `.md` there mu
 
 ## Commands
 
-Use Node 24 from `.nvmrc`.
+Use Node 26 from `.nvmrc`.
 
 For local dev, see [Start Locally](#start-locally) first.
 
 ```bash
-nvm use 24
-npm install -g npm@11.17.0
+nvm use 26
+npm install -g npm@11.19.1
 npm ci
 npm start
 npm run validate:content
