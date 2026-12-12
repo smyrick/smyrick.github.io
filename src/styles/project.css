@@ -1,0 +1,222 @@
+.wrap {
+    --line: #ffdb9e40;
+    --muted: #e1deea;
+    --forest: var(--gold);
+    --white: #202546;
+    --pale: #ffd08614;
+    --action: #151933;
+}
+.day .wrap {
+    --line: #1846503d;
+    --muted: #344f50;
+    --forest: #124550;
+    --white: #fffaf1;
+    --pale: #e9f0ea;
+    --action: #fff7df;
+}
+.wrap a {
+    color: var(--forest);
+    text-underline-offset: 0.23em;
+}
+.wrap a:not(.btn):hover {
+    text-decoration: underline;
+}
+.wrap section {
+    display: block;
+    min-height: 0;
+    scroll-margin-top: 100px;
+}
+.wrap .eyebrow {
+    color: var(--gold);
+}
+.wrap .primary,
+.wrap .primary:hover {
+    color: var(--action);
+}
+.wrap .primary:hover {
+    filter: brightness(1.13);
+}
+.wrap .btn {
+    border-radius: 26px;
+    padding: 10px 20px;
+}
+.wrap figure img {
+    background: #f2efe6;
+}
+.wrap {
+    max-width: 1180px;
+    margin: auto;
+    padding-inline: clamp(18px, 5vw, 68px);
+}
+main.wrap {
+    padding-block: clamp(26px, 6vw, 64px);
+}
+.eyebrow {
+    font-size: 0.9rem;
+    font-weight: 780;
+    letter-spacing: 0.12em;
+    text-transform: uppercase;
+    color: var(--forest);
+    margin: 0 0 0.7rem;
+}
+h1,
+h2 {
+    font-family: Fraunces, serif;
+    font-weight: 600;
+    line-height: 1.05;
+    letter-spacing: -0.035em;
+    margin: 0;
+}
+h1 {
+    font-size: clamp(2.8rem, 8vw, 6.3rem);
+    max-width: 10ch;
+}
+h2 {
+    font-size: clamp(2.2rem, 5vw, 3.6rem);
+}
+h3 {
+    font-size: 1.16rem;
+    margin: 0 0 0.3rem;
+}
+.wrap p {
+    margin: 0.75rem 0;
+    color: var(--muted);
+}
+.hero .copy {
+    max-width: 68ch;
+}
+.actions {
+    display: flex;
+    gap: 0.75rem;
+    flex-wrap: wrap;
+    margin-top: 1.4rem;
+}
+.btn {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    min-height: 46px;
+    border: 1px solid var(--forest);
+    font-weight: 720;
+    text-decoration: none;
+}
+.primary {
+    background: var(--forest);
+}
+.secondary:hover {
+    background: var(--pale);
+}
+.note {
+    font-size: 0.9rem;
+    font-weight: 650;
+    margin-bottom: 0;
+}
+figure {
+    margin: 0;
+}
+.wrap img {
+    display: block;
+    width: 100%;
+    height: auto;
+}
+figure > a {
+    display: block;
+    background: #eeeae0;
+}
+figure > a:hover img {
+    opacity: 0.9;
+}
+.hero figure {
+    margin-top: clamp(20px, 4vw, 40px);
+    background: var(--white);
+    border: 1px solid var(--line);
+    border-radius: 16px;
+    overflow: hidden;
+}
+figcaption {
+    padding: 14px 17px;
+    font-size: 1rem;
+    color: var(--muted);
+}
+.section {
+    padding-top: clamp(36px, 7vw, 78px);
+}
+.grid {
+    display: grid;
+    grid-template-columns: 1fr 0.82fr;
+    gap: clamp(14px, 3vw, 32px);
+    margin-top: 21px;
+}
+.view {
+    border: 1px solid var(--line);
+    border-radius: 14px;
+    background: var(--white);
+    overflow: hidden;
+}
+.view > a {
+    min-height: 220px;
+    aspect-ratio: 1.65;
+    display: flex;
+    align-items: center;
+}
+.view img {
+    max-height: 100%;
+    object-fit: contain;
+}
+.view p {
+    margin: 0.2rem 0;
+}
+.download {
+    margin-top: clamp(30px, 6vw, 58px);
+    border-top: 1px solid var(--line);
+    display: grid;
+    grid-template-columns: 0.85fr 1.15fr;
+    gap: 1.5rem;
+    padding-top: 1.6rem;
+}
+.download h2 {
+    font-size: 2.15rem;
+}
+.download p {
+    margin: 0.4rem 0;
+}
+.files {
+    display: flex;
+    gap: 14px 24px;
+    flex-wrap: wrap;
+    margin-bottom: 10px;
+}
+.files a {
+    font-weight: 730;
+    padding-block: 8px;
+    min-height: 44px;
+    display: inline-flex;
+    align-items: center;
+}
+footer {
+    margin-top: 40px;
+    color: var(--muted);
+    border-top: 1px solid var(--line);
+    padding-top: 17px;
+    font-size: 0.9rem;
+}
+@media (max-width: 700px) {
+    .grid,
+    .download {
+        grid-template-columns: 1fr;
+    }
+    .view > a {
+        min-height: 185px;
+    }
+    .view img {
+        max-height: 360px;
+    }
+    .hero figure > a {
+        padding: 8px 0;
+    }
+}
+@media (prefers-reduced-motion: reduce) {
+    html {
+        scroll-behavior: auto;
+    }
+}
