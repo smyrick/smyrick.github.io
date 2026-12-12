@@ -15,9 +15,9 @@ jobs:
               with:
                   node-version-file: .nvmrc
                   cache: npm
-            - run: npm install -g npm@11.19.1
+            - run: npm pkg get packageManager | xargs npm install --global
             - run: npm ci
-            - run: npm run validate:content
+            - run: npm run check
             - run: npm run build
             - uses: actions/upload-artifact@v7
               with:
@@ -52,7 +52,7 @@ jobs:
               with:
                   node-version-file: .nvmrc
                   cache: npm
-            - run: npm install -g npm@11.19.1
+            - run: npm pkg get packageManager | xargs npm install --global
             - run: npm ci
             - uses: actions/download-artifact@v8
               with:

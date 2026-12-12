@@ -1,11 +1,9 @@
 import { getImage } from 'astro:assets';
-import type { ImageMetadata } from 'astro';
 import profileImage from '../assets/shane-profile.jpeg';
-import { site } from '../site';
 
 export { profileImage };
 
-export async function socialImageUrl(src: ImageMetadata) {
+export async function socialImageUrl(src) {
     const optimized = await getImage({
         src,
         width: 1200,
@@ -13,5 +11,5 @@ export async function socialImageUrl(src: ImageMetadata) {
         fit: 'cover',
     });
 
-    return new URL(optimized.src, site.url).toString();
+    return new URL(optimized.src, import.meta.env.SITE).toString();
 }

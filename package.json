@@ -1,6 +1,7 @@
 {
   "name": "smyrick.github.io",
   "private": true,
+  "type": "module",
   "description": "Personal website and blog for Shane Myrick",
   "version": "0.1.0",
   "packageManager": "npm@11.19.1",
@@ -14,15 +15,19 @@
     "url": "https://github.com/smyrick/smyrick.github.io/issues"
   },
   "scripts": {
+    "dev": "ASTRO_TELEMETRY_DISABLED=1 astro dev",
+    "start": "npm run dev --",
+    "validate:content": "ASTRO_TELEMETRY_DISABLED=1 astro sync",
+    "check": "prettier --check \"**/*.js\" && node --test --test-isolation=none tests/publication.test.js",
     "build": "ASTRO_TELEMETRY_DISABLED=1 astro build",
-    "format": "prettier --write .",
-    "start": "ASTRO_TELEMETRY_DISABLED=1 astro dev",
-    "serve": "ASTRO_TELEMETRY_DISABLED=1 astro preview",
-    "test": "npm run test:site && npm run test:images && npm run test:browser",
-    "test:site": "node --test --test-isolation=none tests/site.test.mjs",
-    "test:images": "node --test --test-isolation=none tests/images.test.mjs",
+    "preview": "ASTRO_TELEMETRY_DISABLED=1 astro preview",
+    "serve": "npm run preview --",
+    "test": "npm run check && npm run test:site && npm run test:images && npm run test:browser",
+    "test:site": "node --test --test-isolation=none tests/site.test.js",
+    "test:images": "node --test --test-isolation=none tests/images.test.js",
     "test:browser": "playwright test",
-    "validate:content": "ASTRO_TELEMETRY_DISABLED=1 astro sync"
+    "verify": "npm run build && npm test",
+    "format": "prettier --write ."
   },
   "dependencies": {
     "@astrojs/sitemap": "^3.7.7",

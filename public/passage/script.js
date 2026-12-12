@@ -1,3 +1,8 @@
+import { FerryArt } from './ferries.js';
+import { Shore } from './shore.js';
+import { SeattleSky } from './sky.js';
+import { PassageSound } from './sound.js';
+
 const $ = (selector) => document.querySelector(selector);
 const canvas = $('canvas');
 const homeTitle = document.title;
@@ -280,22 +285,6 @@ document.addEventListener('click', (event) => {
     }
 });
 reduce.addEventListener('change', requestPaint);
-let clearMessage;
-document.addEventListener('click', async (event) => {
-    const button = event.target.closest('button');
-    if (!button) return;
-    if (button.hasAttribute('data-copy')) {
-        const email = button.dataset.copy;
-        try {
-            await navigator.clipboard.writeText(email);
-            $('#message').textContent = 'Email address copied';
-        } catch {
-            $('#message').textContent = email;
-        }
-        clearTimeout(clearMessage);
-        clearMessage = setTimeout(() => ($('#message').textContent = ''), 3000);
-    }
-});
 
 function paper() {
     const tile = document.createElement('canvas');

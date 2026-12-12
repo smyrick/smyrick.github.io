@@ -1,97 +1,58 @@
 # smyrick.github.io
 
-Personal website and blog for Shane Myrick.
+[Shane Myrick’s website and blog](https://shanemyrick.com/) is a static Astro site. The Passage homepage pairs a scrolling Puget Sound ferry crossing with writing, talks, and projects.
 
-Live site: <https://shanemyrick.com/>
+## Quick start
 
-## Tech Stack
+From the repository root, select Node 26 from `.nvmrc` and install the npm version pinned in [package.json](package.json).
 
-- Astro
-- Tailwind CSS
-- Markdown content collections
-- Node 26 from `.nvmrc`
-- npm 11.19.1 with `package-lock.json`
-- GitHub Pages deployment
-
-## Repository Guide
-
-- `AGENTS.md` - Instructions for AI agents working in this repo.
-- `ARCHITECTURE.md` - Architecture overview, content pipeline, and deployment flow.
-- `src/pages/` - Astro file-based routes.
-- `src/components/` - Shared Astro components.
-- `src/layouts/` - Page layouts.
-- `src/content/blog/` - Markdown blog posts.
-- `src/lib/` - Small content helpers.
-- `public/` - Static files copied directly into the built site.
-
-## Local Setup
-
-Use the Node version from `.nvmrc`.
-
-```bash
-nvm use 26
-npm install -g npm@11.19.1
+```sh
+nvm install
+npm pkg get packageManager | xargs npm install --global
 npm ci
+npm run dev
 ```
 
-Start the local development server:
+Open <http://localhost:4321/>. To use a different port, run `npm run dev -- --port 4322`.
 
-```bash
-npm start
-```
+## Commands
 
-Build the production site:
+Run `npm run` to list scripts. For a quick check during development, use `npm run check`. **Run `npm run verify` before opening a pull request.**
 
-```bash
-npm run build
-```
+| Command                    | Purpose                                                                                             |
+| -------------------------- | --------------------------------------------------------------------------------------------------- |
+| `npm run dev`              | Start Astro with live reload and drafts. Alias `npm start`.                                         |
+| `npm run validate:content` | Sync collections and validate frontmatter.                                                          |
+| `npm run check`            | Check JavaScript formatting in the project root, `src/`, and `tests/`, then test publication rules. |
+| `npm run build`            | Validate content, render static routes, and write `dist/`.                                          |
+| `npm run preview`          | Serve the last build locally. Alias `npm run serve`.                                                |
+| `npm test`                 | Run all checks against an **existing** build.                                                       |
+| `npm run verify`           | Build once, then run `npm test`.                                                                    |
+| `npm run format`           | Format supported files with Prettier. See [.prettierignore](.prettierignore) for exclusions.        |
 
-Serve the production build locally:
+## Browser setup and focused tests
 
-```bash
-npm run serve
-```
+After `npm ci`, install Playwright browsers before the first full verification. Repeat the install after a Playwright upgrade. On Linux, add `--with-deps` if browser system libraries are missing.
 
-## Content Editing
-
-Blog posts live in `src/content/blog/` as Markdown files with frontmatter validated by `src/content.config.ts`.
-
-Common frontmatter fields:
-
-- `path` - Public URL for the post.
-- `title` - Display title.
-- `description` - Optional SEO/listing description.
-- `date` - Publish date used for sorting and display.
-- `draft` - Draft posts are excluded from pages.
-- `featuredImage` - Optional public image path.
-
-Site-wide identity, social links, and default metadata are in `src/site.ts`.
-
-## Testing and Deployment
-
-After `npm ci`, install the Playwright browsers once and test the production output.
-
-```bash
+```sh
 npx playwright install --only-shell chromium webkit
-npm run build
-npm test
+npm run verify
 ```
 
-On Linux, add `--with-deps` to the browser install command if system libraries are missing.
-Playwright starts and stops its own Astro preview on `127.0.0.1:4328`.
+Playwright starts and stops Astro preview on `127.0.0.1:4328`. Run any of these commands after `npm run build` to check a specific part of the site.
 
-Pull requests and Pages builds run these checks in parallel against one copy of `dist/`.
+| Command                                      | Coverage                                                               |
+| -------------------------------------------- | ---------------------------------------------------------------------- |
+| `npm run test:site`                          | Routes, links, anchors, social images, sitemap, and verification files |
+| `npm run test:images`                        | Image decoding, cameo transparency, icon sizes, and the closet model   |
+| `npm run test:browser -- --project=chromium` | Desktop navigation, layout, reader, and canvas rendering               |
+| `npm run test:browser -- --project=webkit`   | The same browser checks with iPhone viewport and touch input           |
 
-| Command | Coverage |
-| --- | --- |
-| `npm run test:site` | Routes, local links, anchors, social images, sitemap and domain verification files |
-| `npm run test:images` | Image decoding, cameo transparency, icon sizes and the closet model |
-| `npm run test:browser -- --project=chromium` | Desktop navigation, layout, reader and canvas rendering |
-| `npm run test:browser -- --project=webkit` | The same browser checks with an emulated iPhone viewport and touch input |
+Pull requests and Pages releases run the four suites in parallel against one build. GitHub Actions keeps browser screenshots and failure traces for seven days. Pushes to `master` publish the tested artifact only after all checks pass.
 
-The Actions run keeps browser screenshots and failure traces for seven days. Pushes to `master` publish the tested artifact to GitHub Pages only after all checks pass. `public/CNAME` preserves the custom domain.
+## Repository guide
 
-## Maintenance Notes
-
-- The site intentionally has no client framework runtime.
-- The live site updates only after GitHub Actions rebuilds and publishes from `master`.
+- [Contributing](CONTRIBUTING.md) covers JavaScript conventions, writing, and testing.
+- [Architecture](ARCHITECTURE.md) maps routes, publishing rules, Passage controls, and deployment.
+- [Research](research/README.md) explains where to keep notes outside the site.
+- [Agent instructions](AGENTS.md) describe the workflow for coding agents.

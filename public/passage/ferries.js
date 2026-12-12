@@ -1,6 +1,6 @@
 // Original side elevations based on the three WSF VesselWatch class profiles.
 // Coordinates run from 0 to 540 along the waterline. Both ends have a wheelhouse.
-const FerryArt = (() => {
+export const FerryArt = (() => {
     const classes = {
         'Jumbo Mark II': {
             scale: 1.29,

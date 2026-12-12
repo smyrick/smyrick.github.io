@@ -1,14 +1,9 @@
 ---
 import { Image } from 'astro:assets';
-import LegacyCacheCleanup from '../components/LegacyCacheCleanup.astro';
 import Seo from '../components/Seo.astro';
-import { profileImage } from '../lib/images';
-import { postDescription, type BlogPost } from '../lib/posts';
-import { site } from '../site';
-
-interface Props {
-    post?: BlogPost;
-}
+import { profileImage } from '../lib/images.js';
+import { postDescription } from '../lib/posts.js';
+import { site } from '../site.js';
 
 const { post } = Astro.props;
 const section = !post ? 'home' : post.data.type === 'talk' ? 'talks' : 'writing';
@@ -30,7 +25,7 @@ const root = home ? '' : '/';
             article={!!post}
         />
         <link rel="stylesheet" href="/passage/style.css?v=6" />
-        <LegacyCacheCleanup />
+        <script src="../scripts/legacy-cache.js"></script>
     </head>
     <body class:list={{ 'is-reading': !home }}>
         <header>
@@ -120,18 +115,7 @@ const root = home ? '' : '/';
             </nav>
         </header>
         <slot />
-        <script is:inline src="/passage/suncalc.js" defer></script>
-        <script is:inline src="/passage/sound.js" defer></script>
-        <script is:inline src="/passage/sky.js" defer></script>
-        <script is:inline src="/passage/reader.js" defer></script>
-        {
-            home && (
-                <Fragment>
-                    <script is:inline src="/passage/shore.js?v=4" defer />
-                    <script is:inline src="/passage/ferries.js" defer />
-                    <script is:inline src="/passage/script.js?v=7" defer />
-                </Fragment>
-            )
-        }
+        <script is:inline type="module" src="/passage/reader.js"></script>
+        {home && <script is:inline type="module" src="/passage/script.js" />}
     </body>
 </html>

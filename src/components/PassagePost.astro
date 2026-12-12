@@ -1,12 +1,7 @@
 ---
 import { Image } from 'astro:assets';
 import { render } from 'astro:content';
-import { formatDate, postMeta, type BlogPost } from '../lib/posts';
-
-interface Props {
-    post: BlogPost;
-    inline?: boolean;
-}
+import { formatDate, postMeta } from '../lib/posts.js';
 
 const { post, inline = false } = Astro.props;
 const { Content } = await render(post);

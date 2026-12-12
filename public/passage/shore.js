@@ -1,5 +1,5 @@
 // The ledge and shoreline share the same hand-drawn profiles and landscape palette.
-const Shore = (() => {
+export const Shore = (() => {
     // Local coordinates are relative to the foot of the lighthouse. Keep the
     // wildlife on the same moving plane as the island, with a habitat per species.
     const wildlife = [

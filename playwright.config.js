@@ -4,7 +4,7 @@ const baseURL = 'http://127.0.0.1:4328';
 
 export default defineConfig({
     testDir: './tests',
-    testMatch: '**/*.spec.mjs',
+    testMatch: '**/*.spec.js',
     forbidOnly: !!process.env.CI,
     use: {
         baseURL,
@@ -23,7 +23,8 @@ export default defineConfig({
         },
     ],
     webServer: {
-        command: 'npm run serve -- --ignore-lock --host 127.0.0.1 --port 4328',
+        command:
+            'npm run preview -- --ignore-lock --host 127.0.0.1 --port 4328',
         url: baseURL,
     },
 });

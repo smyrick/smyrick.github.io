@@ -1,5 +1,5 @@
 // Two sparse instrumental scores, synthesized locally. Respect the browser's autoplay policy.
-const PassageSound = (() => {
+export const PassageSound = (() => {
     const scores = {
         tide: {
             beat: 1.08,

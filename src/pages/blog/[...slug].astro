@@ -1,10 +1,10 @@
 ---
 import Passage from '../../layouts/Passage.astro';
 import PassagePost from '../../components/PassagePost.astro';
-import { getPublishedPosts, postSlug } from '../../lib/posts';
+import { getVisiblePosts, postSlug } from '../../lib/posts.js';
 
 export async function getStaticPaths() {
-    const posts = await getPublishedPosts();
+    const posts = await getVisiblePosts();
 
     return posts.map((post) => ({
         params: { slug: postSlug(post) },
