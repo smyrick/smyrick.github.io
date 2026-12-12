@@ -633,12 +633,18 @@ function buildScene() {
             );
         });
     });
-    const ferry = litPlate(-450, -124, 645, 180, 3, (palette) => drawFerry(ship, palette));
-    function drawFerry(index, { day, glow, fir }) {
+    // Keep the wake separate so the double-ended ferry can reverse without mirroring its name.
+    const wakeLength = 450;
+    const wake = litPlate(-wakeLength, -4, wakeLength, 28, 3, drawWake);
+    const ferry = litPlate(-160, -96, 320, 144, 3, (palette) => drawHull(ship, palette));
+    function drawWake({ glow }) {
         scatter(72, () => {
             c.globalAlpha = rand(0.22, 0.88);
             wave(rand() > 0.36 ? light : glow, rand(-368, -75), rand(1, 17), rand(12, 113), rand(1, 3));
         });
+        c.globalAlpha = 1;
+    }
+    function drawHull(index, { day, fir }) {
         scatter(172, () => {
             c.globalAlpha = rand(0.1, 0.72);
             wave(rand() > 0.25 ? fir : light, rand(-105, 105), rand(2, 36), rand(5, 56), rand(1, 4));
@@ -647,6 +653,10 @@ function buildScene() {
         FerryArt.draw(c, fleet[index], day);
         wave(light, 83, 1, 121, 4);
         wave(light, -92, 1, 84, 3);
+    }
+    function drawFerry(index, palette) {
+        drawWake(palette);
+        drawHull(index, palette);
     }
     // Sister ships share a hull. The gallery gives each a different sky and viewpoint.
     const portraitSkies = {
@@ -1268,15 +1278,15 @@ function buildScene() {
         c.globalAlpha = 1;
         const cityX = mix(0.769 + 0.59 * a, small ? 0.52 : 0.76, arrival);
         city(W * cityX, y, (small ? 0.57 : 0.66) * unit);
-        // As the view pans past the lighthouse, the nearer boat moves faster than the hills.
-        const outbound = small
-            ? 0.57 - 0.31 * a - 0.78 * d
-            : 0.63 + 0.145 * a - 0.145 * Math.sin(Math.PI * a) - 1.11 * d;
-        const position = arrival > 0 ? mix(1.4, small ? 0.51 : 0.75, arrival) : outbound;
-        const boatX = W * position - Math.sin(time * 0.12) * 34;
-        const boatY = y + sea * ((small ? 0.349 : 0.44) + 0.18 * a) + Math.sin(1.64 * time) * 2;
+        // Back out to the right after Writing, then return from that same point for Sites.
         const size =
             (small ? 1.01 : 1) * unit * vesselScale(ship) * (1 + 0.28 * Math.sin(Math.PI * a) + 0.19 * a);
+        const approach = small ? 0.57 - 0.31 * a : 0.63 + 0.145 * a - 0.145 * Math.sin(Math.PI * a);
+        const drift = Math.sin(time * 0.12) * 34;
+        const offscreen = W + wakeLength * size;
+        const departureX = mix(W * approach - drift, offscreen, d);
+        const boatX = mix(departureX, W * (small ? 0.51 : 0.75) - drift, arrival);
+        const boatY = y + sea * ((small ? 0.349 : 0.44) + 0.18 * a) + Math.sin(1.64 * time) * 2;
         rect(
             gradient(
                 y,
@@ -1342,16 +1352,24 @@ function buildScene() {
             -size,
             () => {
                 c.rotate(Math.sin(time * 1.5) * 0.012);
-                ferry(0, 0);
+                c.save();
+                if (progress > 1 && progress < 2) c.scale(-1, 1);
+                const thrust = ease(Math.abs(progress - 1) * 5);
+                c.globalAlpha = thrust;
+                wake(0, 0);
                 for (let i = 0; i < 20; i++) {
                     const t = (i / 20 + time * 0.35 + progress * 3) % 1;
-                    c.globalAlpha = (1 - t) * 0.8;
+                    c.globalAlpha = (1 - t) * 0.8 * thrust;
                     wave(light, -102 - 220 * t, 2 + 12 * t + Math.sin(i * 6.7) * 6, 9 + t * 36, 1.7);
                 }
+                c.restore();
+                ferry(0, 0);
             },
             size
         );
-        const whalesX = W * ((small ? 0.446 : 0.282) - 0.57 * (1 - d) - 0.84 * arrival);
+        // On narrow screens the wake spans most of the water. Let it clear before the pod enters.
+        const entering = small ? 0.84 * (1 - d * d) : 0.57 * (1 - d);
+        const whalesX = W * ((small ? 0.446 : 0.282) - entering - 0.84 * arrival);
         if (d > 0) {
             const pod = trip[2];
             const animalX = whalesX + 0.032 * W * Math.sin(time * 0.21);
