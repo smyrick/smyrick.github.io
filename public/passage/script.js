@@ -63,8 +63,15 @@ function crossingDraw(weights) {
     const total = sum(weights);
     const rates = weights.map((weight) => weight * (total - weight));
     const scale = sum(rates);
+    // Distribute the leftover points by largest remainder so the labels total 100%.
+    const shares = rates.map((rate) => (100 * rate) / scale);
+    const labels = shares.map(Math.floor);
+    const remainder = (i) => shares[i] - labels[i];
+    const order = shares.map((_, i) => i).sort((a, b) => remainder(b) - remainder(a));
+    for (const i of order.slice(0, 100 - sum(labels))) labels[i]++;
     return {
         chance: (index) => rates[index] / scale,
+        label: (index) => labels[index] + '%',
         pick(previous) {
             const skip = Number.isInteger(previous) && weights[previous] ? previous : -1;
             const pool = skip === -1 ? rates : weights;
@@ -103,28 +110,36 @@ function chooseTrip(next) {
     logDirty = true;
     requestPaint();
 }
-const percent = new Intl.NumberFormat('en-US', { style: 'percent', maximumSignificantDigits: 3 });
-const comboPercent = new Intl.NumberFormat('en-US', { style: 'percent', maximumSignificantDigits: 2 });
+const comboPercent = (chance) => (chance < 0.01 ? '<1%' : Math.round(chance * 100) + '%');
 const ratio = (chance) => '1 in ' + Math.round(1 / chance).toLocaleString('en-US');
+function updateCameoEntry() {
+    const entry = $('#cameoEntry');
+    if (!hasCameo()) {
+        entry?.remove();
+    } else if (!entry) {
+        const row = $('#specialSighting').content.cloneNode(true);
+        row.querySelector('#cameoName').textContent = Shore.cameo.name;
+        row.querySelector('#cameoChance').textContent = Math.round(cameoFrequency * 100) + '%';
+        guide.querySelector('.manifest').append(row);
+    }
+}
 function describeTrip() {
     const chances = draws.map((draw, i) => draw.chance(trip[i]));
     const [ferry, bird, marine, shore] = chances;
     const wildlife = bird * marine * shore;
     const full = ferry * wildlife * (hasCameo() ? cameoFrequency : 1 - cameoFrequency);
     $('#ferryLabel').textContent = 'Ferry · ' + fleet[trip[0]][1] + ' class';
-    $('#cameoEntry').hidden = !hasCameo();
-    $('#cameoName').textContent = Shore.cameo.name;
-    $('#cameoChance').textContent = percent.format(cameoFrequency);
-    chances.forEach((chance, i) => {
+    updateCameoEntry();
+    draws.forEach((draw, i) => {
         $('#' + subjects[i] + 'Name').textContent = collections[i][trip[i]].name;
-        $('#' + subjects[i] + 'Chance').textContent = percent.format(chance);
+        $('#' + subjects[i] + 'Chance').textContent = draw.label(trip[i]);
     });
-    $('#wildlifeOdds').textContent = comboPercent.format(wildlife);
+    $('#wildlifeOdds').textContent = comboPercent(wildlife);
     $('#wildlifeRatio').textContent = ratio(wildlife);
-    $('#fullPercent').textContent = comboPercent.format(full);
+    $('#fullPercent').textContent = comboPercent(full);
     $('#crossingOdds').textContent = ratio(full);
     $('#rarity').textContent = hasCameo()
-        ? 'A secret sighting!'
+        ? 'You found us!'
         : full < 1 / 2000
           ? 'An exceptionally rare find!'
           : full < 1 / 800
@@ -171,7 +186,7 @@ function fillCatalog(list) {
             picture.setAttribute('aria-hidden', 'true');
             paintPortrait(picture, subjects[group], index);
             const label = document.createElement('small');
-            label.textContent = place + ' · ' + percent.format(draws[group].chance(index));
+            label.textContent = place + ' · ' + draws[group].label(index);
             item.append(picture, name, label);
             item.dataset.group = group;
             item.dataset.index = index;

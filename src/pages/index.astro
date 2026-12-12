@@ -129,9 +129,8 @@ const posts = await getPublishedPosts();
                         ['bird', 'In the sky'],
                         ['marine', 'At sea'],
                         ['shore', 'On shore'],
-                        ['cameo', 'On the lighthouse ledge'],
                     ].map(([key, label]) => (
-                        <div class="sighting" id={key + 'Entry'} hidden={key === 'cameo'}>
+                        <div class="sighting" id={key + 'Entry'}>
                             <canvas id={key + 'Art'} width="300" height="200" aria-hidden="true" />
                             <div>
                                 <p id={key + 'Label'}>{label}</p>
@@ -164,18 +163,31 @@ const posts = await getPublishedPosts();
                     <ul class="catalog" id="wildlifeGuide" aria-label="Wildlife" hidden></ul>
                     <div id="oddsGuide" hidden>
                         <p>
-                            The trio counts the wildlife in the sky, at sea and on shore. The full crossing
-                            includes your ferry and any surprise on the ledge.
+                            The wildlife trio counts what you spotted in the sky, at sea and on shore.
+                            The full crossing counts every row in your log, including the ferry.
                         </p>
                         <p>
-                            These are averages over many random crossings. Each new crossing skips your last
-                            picks, so you won’t get the same scene twice in a row.
+                            These odds are rounded averages over many crossings. Each new crossing skips
+                            your last picks, so you won’t get the same scene twice in a row.
                         </p>
                     </div>
                 </div>
             </div>
         </div>
     </dialog>
+    <template id="specialSighting">
+        <div class="sighting" id="cameoEntry">
+            <canvas id="cameoArt" width="248" height="168" aria-hidden="true"></canvas>
+            <div>
+                <p>Ultra-rare sighting</p>
+                <h3 id="cameoName"></h3>
+            </div>
+            <span id="cameoChance"></span>
+            <div class="sparkles" aria-hidden="true">
+                <i></i><i></i><i></i><i></i><i></i><i></i>
+            </div>
+        </div>
+    </template>
     <aside id="controls" aria-label="Scene controls" hidden>
         <div class="deck-heading">
             <h2>Scene controls</h2>
