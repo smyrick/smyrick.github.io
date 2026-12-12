@@ -587,11 +587,6 @@ html:not(.day) #guide {
 .catalog .marine {
     background: linear-gradient(#d5e8e1 44%, #8fc2c5);
 }
-#cameoArt {
-    image-rendering: pixelated;
-    background: #ffdea1;
-    padding: 0;
-}
 #guide h3 {
     font: 580 clamp(16px, 4.4vw, 20px)/1.14 Fraunces, serif;
     letter-spacing: -0.018em;
@@ -611,6 +606,77 @@ html:not(.day) #guide {
     font-weight: 700;
     font-variant-numeric: tabular-nums;
     color: var(--gold);
+}
+#cameoEntry {
+    --gold: #ffdb8d;
+    --muted: var(--gold);
+    position: relative;
+    isolation: isolate;
+    overflow: hidden;
+    margin: 2px -8px 8px;
+    padding: 9px clamp(11px, 3vw, 18px) 9px 10px;
+    gap: clamp(8px, 2vw, 14px);
+    border: 1px solid #e7b96a;
+    border-radius: 12px;
+    background:
+        radial-gradient(ellipse 44% 185% at 13% 112%, #ffbb70 6%, #bc6273 39%, transparent 69%),
+        linear-gradient(120deg, #493b70, #29264f 54%, #122f45);
+    color: var(--paper);
+}
+#cameoArt {
+    width: clamp(78px, 21vw, 98px);
+    padding: 0;
+    background: transparent;
+    image-rendering: pixelated;
+}
+#cameoChance {
+    font-size: 18px;
+}
+#guide #cameoName {
+    font-size: clamp(16px, 4.4vw, 19px);
+}
+.sparkles,
+#cameoEntry::before {
+    position: absolute;
+    inset: 0;
+    pointer-events: none;
+}
+.sparkles {
+    filter: drop-shadow(0 0 4px #ffcd6c);
+}
+.sparkles i {
+    position: absolute;
+    width: 12px;
+    aspect-ratio: 1;
+    background: #fff1bf;
+    clip-path: polygon(50% 0, 60% 38%, 100% 50%, 60% 62%, 50% 100%, 40% 62%, 0 50%, 40% 38%);
+    transform: scale(0.6);
+}
+.sparkles i:nth-child(1) { left: 1%; top: 8%; --delay: 0s; }
+.sparkles i:nth-child(2) { left: 24%; top: 4%; --delay: 0.22s; }
+.sparkles i:nth-child(3) { left: 28%; bottom: 4%; --delay: 0.46s; }
+.sparkles i:nth-child(4) { right: 21%; top: 3%; --delay: 0.62s; }
+.sparkles i:nth-child(5) { right: 3%; top: 7%; --delay: 0.76s; }
+.sparkles i:nth-child(6) { right: 9%; bottom: 6%; --delay: 0.97s; }
+@media (prefers-reduced-motion: no-preference) {
+    #guide[open] #cameoEntry::before {
+        content: '';
+        z-index: -1;
+        background: linear-gradient(115deg, transparent 35%, #ffeca635, transparent 65%);
+        animation: sighting-glint 1.6s ease-in-out both;
+    }
+    #guide[open] .sparkles i {
+        animation: sighting-sparkle 1.15s ease-in-out var(--delay) both;
+    }
+}
+@keyframes sighting-glint {
+    from { transform: translateX(-100%); }
+    to { transform: translateX(100%); }
+}
+@keyframes sighting-sparkle {
+    0% { opacity: 0; transform: translateY(4px) scale(0) rotate(-45deg); }
+    40% { opacity: 1; transform: scale(1.35); }
+    100% { opacity: 0.8; transform: scale(0.6) rotate(90deg); }
 }
 .log-stub {
     text-align: center;

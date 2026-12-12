@@ -179,6 +179,8 @@ Ordinary visits draw a ferry, birds, marine life and shore wildlife independentl
 
 The Crossing log opens on demand. Its percentages are long-run frequencies, including on shared or manually selected scenes. For a weight `w` and pool total `T`, normalize `w × (T − w)` across the pool to account for skipped repeats. The first visit uses these frequencies. Multiply the three wildlife frequencies for the trio, then include the ferry and the presence (1/101) or absence (100/101) of the cameo for the full crossing. Round only for display. Light and sound are independent of these odds.
 
+Whole percentages in each group use largest-remainder rounding to total 100%. Combinations below 1% show `<1%` alongside their one-in-N odds. Only a crossing with the trio on the ledge adds a fifth row. The row sparkles on opening and uses static stars with reduced motion.
+
 Music defaults to off. The sound menu remembers the visitor's track choice, and volume starts at 18%. Verify all four views with reduced motion enabled as well.
 
 ## Deployment
