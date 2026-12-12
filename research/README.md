@@ -2,7 +2,7 @@
 
 Pre-draft notes and AI-assisted research for potential blog posts.
 
-This folder is **not part of the published site**. Astro only builds `src/` and `public/`, so nothing here appears on shanemyrick.com or in `dist/`. Files here are also **not** validated by `src/content.config.ts`.
+This folder is **not part of the published site**. Astro only builds `src/` and `public/`, so nothing here appears on shanemyrick.com or in `dist/`. Files here are also **not** validated by `src/content.config.js`.
 
 ## Layout
 

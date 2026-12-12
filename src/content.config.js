@@ -1,5 +1,6 @@
-import { defineCollection, z } from 'astro:content';
+import { defineCollection } from 'astro:content';
 import { glob } from 'astro/loaders';
+import { z } from 'astro/zod';
 
 const blogSchema = z
     .object({
@@ -9,8 +10,8 @@ const blogSchema = z
         draft: z.boolean().default(false),
         path: z.string().regex(/^\/blog\/[a-z0-9-]+$/),
         type: z.enum(['post', 'talk']).default('post'),
-        videoUrl: z.string().url().optional(),
-        embedUrl: z.string().url().optional(),
+        videoUrl: z.url().optional(),
+        embedUrl: z.url().optional(),
         event: z.string().optional(),
         source: z.string().optional(),
     })

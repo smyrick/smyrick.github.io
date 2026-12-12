@@ -1,41 +1,41 @@
 # Contributing
 
-This is a personal website/blog using Astro, Tailwind CSS, Markdown, and GitHub Pages.
+Follow the [quick start](README.md#quick-start) to install dependencies and start Astro. See the [command reference](README.md#commands) for individual checks.
 
-## Environment Setup
+## JavaScript
 
-Install the version of Node defined in `.nvmrc`.
+Use `.js` files with `import` and `export`. Include the file extension on relative imports, for example `import { site } from '../site.js'`. Keep templates in `.astro` files and shared browser behavior in `src/scripts/`. Passage modules live in `public/passage/`.
 
-```bash
-nvm use 26
-npm install -g npm@11.19.1
-npm ci
+## Write a post or talk
+
+Keep early notes in [research/](research/README.md). Create a Markdown file in `src/content/blog/`, for example `my-first-post.md`.
+
+```yaml
+---
+title: My first post
+date: 2026-07-06
+path: /blog/my-first-post
+draft: true
+---
 ```
 
-## Running Locally
+- Choose a unique `/blog/<slug>` using lowercase letters, digits, and hyphens. The frontmatter path determines the public URL. Keep it stable when renaming a file.
+- Add a `description` for the archive and social previews. If omitted, the site derives an excerpt from the body.
+- Store images in `src/assets/blog/` and reference them relative to the post, for example `featuredImage: ../../assets/blog/github-actions.png`.
+- For a talk, set `type: talk` and supply both `videoUrl` (watch link) and `embedUrl` (iframe URL). See [the schema](src/content.config.js) for optional fields.
 
-Start the local server:
+Run `npm run validate:content` for quick feedback. Check the archive at <http://localhost:4321/blog> and follow the link to your draft.
 
-```bash
-npm start
-```
+## Publish
 
-## Build
+Set `draft: false` when ready. Omitting `draft` also marks a post ready. Drafts are visible in development even with a future date. A future non-draft is hidden everywhere until its UTC calendar date.
 
-To create the production build:
+The live site needs a **new build** on or after that date. Push to `master` or manually run the **Publish Latest Code** workflow on `master`. There is no scheduled rebuild.
 
-```bash
-npm run build
-```
+## Before submitting
 
-The compiled site will be available in `dist/`.
+1. Follow the [Playwright setup](README.md#browser-setup-and-focused-tests), then run `npm run verify`.
+2. For visible changes, run `npm run preview` and inspect the affected pages at narrow and wide widths. Rebuild after edits.
+3. Review the diff. Leave generated `dist/` and `.astro/` out of commits.
 
-Preview the compiled site locally:
-
-```bash
-npm run serve
-```
-
-## Deployment
-
-The site is published to GitHub Pages on every push to `master`. See `.github/workflows/` for the exact build and deploy steps.
+Add a focused test in `tests/` for changes to publication behavior. Use fixed dates so the result is independent of the machine’s clock. For copy and new posts, rely on the existing site checks. Extend the Playwright suite for changes to interactions or responsive layout.

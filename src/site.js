@@ -4,7 +4,6 @@ export const site = {
     name: 'Shane Myrick',
     title: 'Shane Myrick',
     description: 'Personal site and writing from Shane Myrick.',
-    url: 'https://shanemyrick.com',
     email,
     location: 'Seattle, WA',
     role: 'Software developer, engineering leader, and fitness coach.',
@@ -16,8 +15,12 @@ export const site = {
         },
     ],
     social: [
-        { label: 'GitHub', href: 'https://github.com/smyrick' },
-        { label: 'LinkedIn', href: 'https://www.linkedin.com/in/shanemyrick/' },
-        { label: 'Email', copy: email },
+        { label: 'GitHub', icon: 'github', href: 'https://github.com/smyrick' },
+        {
+            label: 'LinkedIn',
+            icon: 'linkedin',
+            href: 'https://www.linkedin.com/in/shanemyrick/',
+        },
+        { label: 'Email', icon: 'mail', copy: email },
     ],
 };

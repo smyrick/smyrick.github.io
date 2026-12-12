@@ -1,3 +1,6 @@
+import { SeattleSky } from './sky.js';
+import { PassageSound } from './sound.js';
+
 // Both the in-page reader and the canonical article pages load video on demand.
 document.addEventListener('click', (event) => {
     const button = event.target.closest('button[data-embed]');

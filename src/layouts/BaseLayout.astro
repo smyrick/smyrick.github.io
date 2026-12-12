@@ -1,20 +1,8 @@
 ---
-import CopyEmailScript from '../components/CopyEmailScript.astro';
 import Footer from '../components/Footer.astro';
 import Header from '../components/Header.astro';
 import Seo from '../components/Seo.astro';
-import LegacyCacheCleanup from '../components/LegacyCacheCleanup.astro';
 import '../styles/global.css';
-
-interface Props {
-  title?: string;
-  description?: string;
-  image?: import('astro').ImageMetadata;
-  path?: string;
-  article?: boolean;
-}
-
-const { title, description, image, path, article } = Astro.props;
 ---
 
 <!doctype html>
@@ -23,8 +11,8 @@ const { title, description, image, path, article } = Astro.props;
     <meta charset="utf-8" />
     <meta name="viewport" content="width=device-width, initial-scale=1" />
     <meta name="theme-color" content="#fffaf3" />
-    <Seo title={title} description={description} image={image} path={path} article={article} />
-    <LegacyCacheCleanup />
+    <Seo {...Astro.props} />
+    <script src="../scripts/legacy-cache.js"></script>
   </head>
   <body>
     <Header />
@@ -32,6 +20,5 @@ const { title, description, image, path, article } = Astro.props;
       <slot />
     </main>
     <Footer />
-    <CopyEmailScript />
   </body>
 </html>

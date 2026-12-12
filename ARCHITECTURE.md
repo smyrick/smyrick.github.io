@@ -1,182 +1,75 @@
 # Architecture
 
-Last updated: 2026-12-12
+Astro renders the site to static HTML at build time. Tailwind runs through Vite. [global.css](src/styles/global.css) limits class detection to `src/` so edits to documentation and research cannot change the generated stylesheet. The deployed site needs no application server or client framework.
 
-This document describes the structure of `smyrick.github.io` for humans and AI agents working in the repository.
+## JavaScript modules
 
-## Overview
+The project uses native ES modules (`"type": "module"` in `package.json`). Keep shared logic in `src/lib/` and shared browser scripts in `src/scripts/`. Astro bundles those scripts. Passage serves its own browser modules and local fonts directly from `public/passage/`.
 
-This repository contains Shane Myrick's personal website and blog, published at <https://shanemyrick.com/>. It is an Astro static site that builds a warm personal landing page, Markdown blog posts, metadata, a sitemap, and static assets into a deployable `dist/` directory.
+## Routes and layout
 
-The site is intentionally small. Most changes should touch a page, a shared component, site metadata, global CSS, or Markdown content.
+| Route          | Source                           | Responsibility                                   |
+| -------------- | -------------------------------- | ------------------------------------------------ |
+| `/`            | `src/pages/index.astro`          | Passage crossing, writing, talks, and sites      |
+| `/blog`        | `src/pages/blog.astro`           | Archive of visible posts and talks, newest first |
+| `/blog/<slug>` | `src/pages/blog/[...slug].astro` | One static page per visible entry                |
+| `/404.html`    | `src/pages/404.astro`            | GitHub Pages error page                          |
 
-## Project Type
+[Passage](src/layouts/Passage.astro) wraps the home page and individual articles. `reader.js` loads videos on demand and initializes light and sound controls on direct article visits. Only the homepage loads `script.js` for the canvas and inline reader. The modules import their dependencies explicitly. `sky.js` loads the vendored SunCalc library.
 
-- Type: Static personal website and blog.
-- Framework: Astro.
-- The archive and error page use Tailwind and `src/styles/global.css`. Passage uses `public/passage/style.css` and local fonts.
-- Content: Markdown posts in `src/content/blog/`.
-- Node version: 26 from `.nvmrc`.
-- Package manager: npm 11.19.1 with `package-lock.json`.
-- Deployment: GitHub Actions to GitHub Pages.
+`PassageEntries` links to standalone article pages. The homepage also embeds `PassagePost` templates so readers can open a post without losing the current scene or music.
 
-## Entry Points
+[BaseLayout](src/layouts/BaseLayout.astro) wraps the archive and 404 page with a header and footer. Both layouts use `Seo` for metadata and `src/scripts/legacy-cache.js` to remove old Gatsby service workers. The homepage and footer share `src/scripts/copy-email.js`.
 
-### Build and Runtime Configuration
+- [src/site.js](src/site.js) owns identity, contact details, social links, projects, and default copy. `site.projects` populates `/#sites`. The `/sites/` redirect and old closet bookmarks and downloads live in `public/sites/`.
+- [astro.config.js](astro.config.js) sets the public origin used by canonical links, social images, and the sitemap. It also configures Tailwind and fails builds on conflicting generated URLs.
+- [src/lib/images.js](src/lib/images.js) provides the profile image and optimized social previews. Astro processes images from `src/assets/`. Files in `public/` are copied directly to `dist/`.
 
-- `astro.config.mjs` configures the site URL, sitemap integration, and Tailwind Vite plugin.
-- `src/content.config.ts` validates blog frontmatter.
-- `src/site.ts` contains site identity, metadata, contact, and social links.
-
-### User-Facing Pages
-
-- `src/pages/index.astro` renders the home page.
-- `src/pages/blog.astro` renders the blog index.
-- `src/pages/blog/[...slug].astro` renders generated blog post pages from content collection entries.
-- `src/pages/404.astro` renders the not-found page.
-- The homepage lists public projects after Talks at `/#sites`. Add each project to `site.projects` in `src/site.ts`. The old `/sites/` route redirects to this section.
-- `public/sites/upstairs-closet/index.html` redirects old bookmarks to the standalone ChatGPT Site. Existing downloads and preview images keep their original paths.
-
-### Commands
-
-```bash
-nvm use 26
-npm install -g npm@11.19.1
-npm ci
-npm start
-npm run build
-npm run serve
-```
-
-- `npm start` runs Astro's development server.
-- `npm run build` creates the production build in `dist/`.
-- `npm run serve` serves the production build locally.
-
-## Source Layout
-
-| Path                 | Responsibility                                                                     |
-| -------------------- | ---------------------------------------------------------------------------------- |
-| `src/pages/`         | File-based Astro routes.                                                           |
-| `src/components/`    | Shared header, footer, and SEO components.                                         |
-| `src/layouts/`       | Shared page layout and document shell.                                             |
-| `src/content/blog/`  | Markdown blog posts with validated frontmatter.                                    |
-| `src/lib/`           | Content helpers for published posts, slugs, descriptions, dates, and reading time. |
-| `src/styles/`        | Tailwind import and global site styles.                                            |
-| `public/`            | Static files copied directly into the build output.                                |
-| `.github/workflows/` | PR build checks and GitHub Pages publishing.                                       |
-
-## Content Pipeline
-
-Blog posts live in `src/content/blog/` as Markdown. Astro content collections validate frontmatter through `src/content.config.ts`. `src/lib/posts.ts` filters out drafts and future-dated posts, sorts published posts, derives descriptions, and calculates reading time.
-
-Expected frontmatter fields include:
-
-- `path` - Public URL for the post.
-- `title` - Post title.
-- `description` - Optional SEO/listing description.
-- `date` - Post date, used for sorting and display.
-- `draft` - Draft posts are excluded from generated pages.
-- `featuredImage` - Optional public image path used by the post page and social metadata.
-
-## Component Model
-
-- `Passage` wraps the home and article pages with the portrait, navigation, and light and sound controls. Only the home page loads the scrolling canvas and wildlife.
-- `PassageEntries` renders links to the published pages. On the home page, JavaScript opens the matching `PassagePost` template in place so the scene and music survive a visit to the reader. Each article URL also serves the full post as static HTML.
-- `BaseLayout` wraps the archive and error pages with `Header` and `Footer`.
-- `Footer` owns copyright and social links.
-- `Seo` builds document metadata from page props and `src/site.ts`.
-
-## Architecture Diagrams
-
-### Build Flow
+## Content pipeline
 
 ```mermaid
 flowchart TD
-    Config["astro.config.mjs"] --> Build["astro build"]
-    Site["src/site.ts"] --> Pages["src/pages"]
-    ContentConfig["src/content.config.ts"] --> Markdown["src/content/blog Markdown"]
-    Markdown --> Helpers["src/lib/posts.ts"]
-    Helpers --> Home["src/pages/index.astro"]
-    Helpers --> BlogIndex["src/pages/blog.astro"]
-    Helpers --> BlogPost["src/pages/blog/[...slug].astro"]
-    Pages --> Build
-    Static["public/"] --> Build
-    Build --> Dist["dist/"]
+    Markdown["src/content/blog/**/*.md"] --> Schema["src/content.config.js"]
+    Schema --> Collection["Astro blog collection"]
+    Collection --> Posts["src/lib/posts.js · getVisiblePosts()"]
+    Rules["src/lib/publication.js"] --> Posts
+    Posts --> Home["Passage entries and inline articles"]
+    Posts --> Archive["Archive links"]
+    Posts --> Routes["getStaticPaths()"]
+    Routes --> Page["Rendered Markdown and optional video"]
 ```
 
-### Page and Component Relationships
+The collection schema validates every entry, including drafts. The homepage, archive, and generated pages use the same query to keep links and routes in sync. All derive URLs from the frontmatter `path`. The filename supplies the collection ID.
 
-```mermaid
-graph TD
-    Index["src/pages/index.astro"] --> Passage["Passage"]
-    Blog["src/pages/blog.astro"] --> Layout["BaseLayout"]
-    NotFound["src/pages/404.astro"] --> Layout
-    PostPage["src/pages/blog/[...slug].astro"] --> Passage
-    Passage --> SEO["Seo"]
-    Passage --> Scene["public/passage/"]
-    Layout --> Header["Header"]
-    Layout --> Footer["Footer"]
-    Layout --> SEO
-    Layout --> GlobalCSS["global.css"]
-```
+[src/lib/publication.js](src/lib/publication.js) takes the current time and development flag as inputs. Its UTC date rule is independent of Astro and the host time zone.
 
-### Deployment Flow
+| Entry                                  | Development                | Production build |
+| -------------------------------------- | -------------------------- | ---------------- |
+| Draft, any date                        | Visible with a draft label | Hidden           |
+| Non-draft dated today or earlier (UTC) | Visible                    | Visible          |
+| Non-draft with a future UTC date       | Hidden                     | Hidden           |
 
-```mermaid
-flowchart LR
-    PR["Pull request"] --> Verify["pr-check.yml"]
-    Master["Push to master"] --> Publish["publish.yml"]
-    Publish --> Verify
-    Verify --> Dist["Build site-dist once"]
-    Dist --> Links & Images & Chromium & WebKit
-    Links & Images & Chromium & WebKit --> Passed["All checks pass"]
-    Passed -->|Publish workflow only| GHPages["GitHub Pages"]
-    GHPages --> Domain["shanemyrick.com"]
-```
+The public archive changes only after deployment. See [Contributing](CONTRIBUTING.md#publish) for the publishing workflow.
 
-## External Interfaces
-
-- Public website: <https://shanemyrick.com/>.
-- GitHub Pages deployment target: generated `dist/` output.
-- Custom domain: `public/CNAME`.
-- Site identity and links: `src/site.ts`.
-- Keybase verification: `public/keybase.txt`.
-
-## Testing and Verification
-
-The Node and Playwright tests read the production build. Install the browsers as described in the README, then run both suites.
-
-```bash
-npm run build
-npm test
-```
-
-For visual changes, run:
-
-```bash
-npm start
-```
-
-or build and serve production output:
-
-```bash
-npm run build
-npm run serve
-```
-
-### Passage controls
+## Passage controls
 
 Open `/?controls=1` or press Ctrl+Shift+Period on the home page. The picker is hidden by default. These console calls exercise the same controls.
 
 ```js
-passage.options()
-passage.state()
-passage.set({ boat: 'tacoma', animal: 'heron', cameo: true, section: 'writing', time: 'sunset' })
-passage.set({ marine: 'orcas', section: 'talks' })
-passage.set({ section: 'sites' })
-passage.link()
-passage.randomize()
-passage.reset()
+passage.options();
+passage.state();
+passage.set({
+    boat: 'tacoma',
+    animal: 'heron',
+    cameo: true,
+    section: 'writing',
+    time: 'sunset',
+});
+passage.set({ marine: 'orcas', section: 'talks' });
+passage.set({ section: 'sites' });
+passage.link();
+passage.randomize();
+passage.reset();
 ```
 
 Ordinary visits draw a ferry, birds, marine life and shore wildlife independently. Each draw uses relative weights and skips the previous choice. A separate draw gives Shane, Breann and Diva a 1% chance on the lighthouse ledge unless they appeared last time. `boat` and `animal` are aliases for `ferry` and `shore`. The old `?shore=friends` link still enables the cameo. Use `passage.link()` to share exact visual choices.
@@ -189,16 +82,8 @@ Whole percentages in each group use largest-remainder rounding to total 100%. Co
 
 Music defaults to off. The sound menu remembers the visitor's track choice, and volume starts at 18%. Verify all four views with reduced motion enabled as well.
 
-## Deployment
+## Verification and deployment
 
-GitHub Actions owns deployment:
+The [verification workflow](.github/workflows/pr-check.yml) installs dependencies from the lockfile, runs `npm run check`, and builds `dist/` once. The site, image, desktop Chromium, and mobile WebKit jobs download the same `site-dist` artifact. For local verification see [the command reference](README.md#commands).
 
-- `.github/workflows/pr-check.yml` builds the site and distributes the same artifact to the four parallel test jobs. Pull requests invoke it directly.
-- `.github/workflows/publish.yml` calls that workflow for pushes to `master` and manual releases. Only the deploy job has Pages write access. It downloads the tested artifact from the same run, including hidden verification files.
-
-## Maintenance Notes
-
-- The site intentionally avoids a client-side framework.
-- Both layouts use `LegacyCacheCleanup` to unregister old Gatsby service workers.
-- Because this is a static site, source changes do not affect the live site until GitHub Actions rebuilds and publishes it.
-- `dist/` is generated and should not be committed.
+The [publish workflow](.github/workflows/publish.yml) reuses verification on pushes to `master` and manual runs. Only the deploy job can write to Pages. It publishes the tested artifact, including `public/CNAME`, `public/keybase.txt`, and `public/.well-known/atproto-did`.

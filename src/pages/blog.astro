@@ -1,8 +1,14 @@
 ---
 import BaseLayout from '../layouts/BaseLayout.astro';
-import { formatDate, getPublishedPosts, postDescription, postMeta, postTypeLabel } from '../lib/posts';
+import {
+  formatDate,
+  getVisiblePosts,
+  postDescription,
+  postMeta,
+  postTypeLabel,
+} from '../lib/posts.js';
 
-const posts = await getPublishedPosts();
+const posts = await getVisiblePosts();
 ---
 
 <BaseLayout title="Blog" description="Blog archive from Shane Myrick." path="/blog">
