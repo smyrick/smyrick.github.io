@@ -489,149 +489,271 @@ body.at-sea.is-reading header {
 .is-reading article {
     padding-bottom: 110px;
 }
+.crossing #log .log-arrow {
+    width: 0.8em;
+    transition: transform 0.2s;
+}
+#log:hover .log-arrow {
+    transform: translateX(3px);
+}
 #guide {
-    background: #fff6df;
-    border: none;
-    border-radius: 20px;
-    color: #13343f;
-    width: min(430px, 90vw);
-    padding: 36px 28px 26px;
-    text-align: center;
+    --line: #1746492b;
+    --muted: #49615e;
+    --stub: #f5e9ca;
+    width: min(446px, 94vw);
+    max-width: none;
+    max-height: 94dvh;
+    padding: 0;
+    border: 0;
+    border-radius: 18px;
+    background: #fff8e7;
+    color: #123b42;
+    box-shadow: 0 20px 80px #030f2966;
+}
+#guide[open] {
+    display: flex;
+    flex-direction: column;
+}
+html:not(.day) #guide {
+    --line: #ffedc833;
+    --muted: #c4c8db;
+    --stub: #2b2c50;
+    background: #1c2040;
+    color: var(--paper);
 }
 #guide::backdrop {
     background: #0810279e;
-    backdrop-filter: blur(4px);
+    backdrop-filter: blur(5px);
 }
-#guide .kicker {
-    color: #973920;
-    display: block;
-    font-size: 12px;
-    letter-spacing: 0.14em;
-}
-#guide .kicker:before,
-#guide .kicker:after {
-    display: none;
+.log-heading {
+    position: relative;
+    padding: 15px 42px;
 }
 #guide h2 {
-    font-size: clamp(32px, 7vw, 46px);
-    margin: 14px 0 6px;
-}
-#guide h3 {
-    font:
-        600 24px Fraunces,
-        serif;
-    margin-bottom: 6px;
-}
-#guide p {
-    font-size: 16px;
-    text-wrap: balance;
+    font-size: clamp(24px, 6.6vw, 30px);
+    text-align: center;
+    word-spacing: normal;
 }
 #dismiss {
     position: absolute;
-    right: 8px;
-    top: 3px;
+    right: 7px;
+    top: 50%;
+    transform: translateY(-50%);
+    display: grid;
+    place-items: center;
     width: 44px;
     height: 44px;
-    font-size: 28px;
+    border-radius: 50%;
+}
+#dismiss svg {
+    width: 18px;
+}
+.log-body {
+    overflow-y: auto;
+    overscroll-behavior: contain;
+    scrollbar-width: thin;
 }
 #vesselArt {
     display: block;
     width: 100%;
-    margin: 16px auto;
-    border-radius: 9px;
 }
-.shore-entry {
+.manifest {
+    padding: 0 clamp(16px, 5vw, 26px) 6px;
+}
+.sighting {
     display: flex;
     align-items: center;
-    gap: 12px;
-    text-align: left;
-    padding-block: 4px 16px;
-    margin-bottom: 14px;
-    border-bottom: 1px solid #89746661;
+    gap: clamp(9px, 3vw, 16px);
+    padding-block: 10px;
 }
-#visitorArt {
-    width: 32%;
-    height: auto;
+.sighting + .sighting {
+    border-top: 1px solid var(--line);
+}
+.sighting canvas {
+    width: clamp(58px, 16.5vw, 78px);
+    padding: 3px;
+    border-radius: 9px;
+    background: #e2ebd5;
     flex: none;
 }
-#guide.rare .shore-entry {
-    flex-direction: column;
-    text-align: center;
-    gap: 8px;
+#ferryArt {
+    padding: 0;
 }
-#guide.rare #visitorArt {
+#birdArt,
+.catalog .bird {
+    background: linear-gradient(#afdae5, #ffe6bd);
+}
+#marineArt,
+.catalog .marine {
+    background: linear-gradient(#d5e8e1 44%, #8fc2c5);
+}
+#cameoArt {
     image-rendering: pixelated;
-    width: min(310px, 100%, 38svh);
+    background: #ffdea1;
+    padding: 0;
 }
-#guide.rare #vesselArt {
-    width: 78%;
-    margin: 10px auto;
-}
-#guide #shoreName {
-    font-size: clamp(18px, 4.9vw, 23px);
-    margin: 0;
-    line-height: 1.12;
+#guide h3 {
+    font: 580 clamp(16px, 4.4vw, 20px)/1.14 Fraunces, serif;
+    letter-spacing: -0.018em;
     text-wrap: balance;
 }
-#guide #shoreLabel {
-    font-size: 11px;
+.sighting p {
+    font-size: 10px;
+    letter-spacing: 0.14em;
     text-transform: uppercase;
     font-weight: 800;
-    color: var(--gold);
-    letter-spacing: 0.1em;
-    margin-bottom: 4px;
+    color: var(--muted);
+    margin-bottom: 2px;
 }
-#wildlifeGuide summary {
-    padding: 14px 0 0;
-    cursor: pointer;
-    font-size: 14px;
+.sighting span {
+    margin-left: auto;
+    font-size: 15px;
+    font-weight: 700;
+    font-variant-numeric: tabular-nums;
+    color: var(--gold);
+}
+.log-stub {
+    text-align: center;
+    background: var(--stub);
+    padding: 15px 12px 3px;
+    border-top: 2px dashed var(--line);
+}
+#guide #rarity {
+    color: var(--gold);
+    font-size: 18px;
+}
+#rarity::before,
+#rarity::after {
+    content: '';
+    display: inline-block;
+    width: 0.8em;
+    height: 0.8em;
+    margin-inline: 0.55em;
+    clip-path: polygon(50% 0, 62% 38%, 100% 50%, 62% 62%, 50% 100%, 38% 62%, 0 50%, 38% 38%);
+    background: currentColor;
+}
+.log-stub dl {
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    margin: 11px 0 0;
+}
+.log-stub dl div + div {
+    border-left: 1px solid var(--line);
+}
+.log-stub dt {
+    font-size: 13px;
+    color: var(--muted);
+    font-weight: 650;
+}
+.log-stub dd {
+    font: 580 clamp(19px, 5.6vw, 26px)/1.2 Fraunces, serif;
+    letter-spacing: -0.025em;
+    margin: 0;
+}
+.log-stub small {
+    display: block;
+    font: 550 12px/1.4 DM, sans-serif;
+    letter-spacing: normal;
+    color: var(--muted);
+}
+.log-links {
+    display: flex;
+    margin-top: 4px;
+    position: sticky;
+    top: 0;
+    background: var(--stub);
+}
+.log-links button {
+    flex: 1;
+    font-size: 13px;
+    min-height: 44px;
     text-decoration: underline;
     text-underline-offset: 3px;
 }
-#wildlifeGuide ul {
-    display: grid;
-    grid-template-columns: 1fr 1fr;
-    gap: 12px;
-    margin: 14px 0 0;
-    padding: 0;
-    list-style: none;
-    font-size: 13px;
+.log-links button::after {
+    content: '';
+    display: inline-block;
+    margin: 0 0 3px 6px;
+    width: 5px;
+    height: 5px;
+    transform: rotate(45deg);
+    border: solid currentColor;
+    border-width: 0 1.5px 1.5px 0;
 }
-#wildlifeGuide canvas {
+.log-links button[aria-expanded='true'] {
+    color: var(--gold);
+    font-weight: 800;
+}
+.log-links button[aria-expanded='true']::after {
+    transform: rotate(225deg);
+    margin-bottom: 0;
+}
+#oddsGuide p {
+    text-align: left;
+    padding: 0 12px 12px;
+    font-size: 14px;
+    line-height: 1.45;
+}
+.catalog {
+    display: grid;
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: 16px 12px;
+    margin: 0;
+    padding: 6px 6px 16px;
+    list-style: none;
+    font-size: 14px;
+    font-weight: 700;
+}
+.catalog canvas {
     display: block;
     width: 100%;
     background: #e0e9de;
     border-radius: 10px;
     margin-bottom: 5px;
 }
-#guide:not(.rare) #visitorArt {
-    background: #e0e9de;
-    border-radius: 10px;
+.catalog [aria-current='true'] canvas {
+    outline: 2px solid var(--gold);
+    outline-offset: 2px;
 }
-@media (max-width: 400px) {
-    #guide {
-        padding: 33px 18px 21px;
-    }
-    #guide .kicker {
-        font-size: 10px;
-    }
-    #guide p {
-        font-size: 15px;
-    }
-    #guide #shoreLabel {
-        font-size: 10px;
-    }
-}
-html:not(.day) #guide {
-    color: var(--paper);
-    background: #1c2040;
-    box-shadow: inset 0 0 0 1px #ffdb9e55;
-}
-html:not(.day) #guide .kicker {
+.catalog [aria-current='true'] {
     color: var(--gold);
 }
-#guide #dismiss:hover {
-    color: var(--gold);
+.catalog .bird,
+.catalog .marine,
+.catalog .shore {
+    padding: 4%;
+}
+@media (max-height: 740px) {
+    .log-heading {
+        padding-block: 11px;
+    }
+    .sighting {
+        padding-block: 7px;
+    }
+    .sighting canvas {
+        width: 60px;
+    }
+    #vesselArt {
+        max-height: 18svh;
+        object-fit: cover;
+    }
+    .log-stub {
+        padding-top: 10px;
+    }
+    .log-stub dl {
+        margin-top: 7px;
+    }
+}
+@media (max-height: 620px) {
+    .sighting {
+        padding-block: 5px;
+    }
+    .sighting p {
+        font-size: 9px;
+    }
+    #vesselArt {
+        max-height: 16svh;
+    }
 }
 html:has(dialog[open]) {
     overflow: hidden;
