@@ -124,10 +124,13 @@ graph TD
 
 ```mermaid
 flowchart LR
-    PR["Pull request"] --> PRCheck["pr-check.yml: npm ci + npm run build"]
-    Master["Push to master"] --> Publish["publish.yml: npm ci + npm run build"]
-    Publish --> Dist["dist/"]
-    Dist --> GHPages["GitHub Pages"]
+    PR["Pull request"] --> Verify["pr-check.yml"]
+    Master["Push to master"] --> Publish["publish.yml"]
+    Publish --> Verify
+    Verify --> Dist["Build site-dist once"]
+    Dist --> Links & Images & Chromium & WebKit
+    Links & Images & Chromium & WebKit --> Passed["All checks pass"]
+    Passed -->|Publish workflow only| GHPages["GitHub Pages"]
     GHPages --> Domain["shanemyrick.com"]
 ```
 
@@ -141,10 +144,11 @@ flowchart LR
 
 ## Testing and Verification
 
-There is no dedicated unit, integration, or end-to-end test suite. The primary verification path is:
+The Node and Playwright tests read the production build. Install the browsers as described in the README, then run both suites.
 
 ```bash
 npm run build
+npm test
 ```
 
 For visual changes, run:
@@ -189,8 +193,8 @@ Music defaults to off. The sound menu remembers the visitor's track choice, and 
 
 GitHub Actions owns deployment:
 
-- `.github/workflows/pr-check.yml` runs on pull requests and verifies `npm ci` plus `npm run build`.
-- `.github/workflows/publish.yml` runs on pushes to `master`, builds the site, and publishes `dist/` to GitHub Pages.
+- `.github/workflows/pr-check.yml` builds the site and distributes the same artifact to the four parallel test jobs. Pull requests invoke it directly.
+- `.github/workflows/publish.yml` calls that workflow for pushes to `master` and manual releases. Only the deploy job has Pages write access. It downloads the tested artifact from the same run, including hidden verification files.
 
 ## Maintenance Notes
 
