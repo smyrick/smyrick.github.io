@@ -1,0 +1,220 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <meta
+      name="description"
+      content="Explore the bedroom built-ins and narrow walk-in in an upstairs closet design concept."
+    />
+    <meta name="robots" content="noindex, nofollow" />
+    <meta name="referrer" content="no-referrer" />
+    <title>Upstairs Closet Concept</title>
+    <meta name="theme-color" content="#1d1b40" />
+    <link rel="icon" href="/passage/favicon.svg" type="image/svg+xml" />
+    <link rel="stylesheet" href="/passage/style.css" />
+    <link rel="stylesheet" href="/project.css" />
+  </head>
+  <body class="is-reading">
+    <header>
+      <a href="https://shanemyrick.com/#home" class="portrait" aria-label="Shane Myrick home"
+        ><img
+          src="/passage/portrait.webp"
+          alt="Shane Myrick"
+          loading="eager"
+          decoding="async"
+          width="160"
+          height="160"
+      /></a>
+      <nav aria-label="Primary">
+        <a href="https://shanemyrick.com/#home">Home</a><a href="https://shanemyrick.com/#writing">Writing</a
+        ><a href="https://shanemyrick.com/#talks">Talks</a><a href="/" aria-current="location">Sites</a
+        ><button type="button" id="light" aria-label="Switch to day" title="Switch to day">
+          <svg
+            viewBox="0 0 32 32"
+            aria-hidden="true"
+            fill="none"
+            stroke="currentColor"
+            stroke-width="2"
+            stroke-linecap="round"
+            stroke-linejoin="round"
+          >
+            <g class="sun">
+              <circle cx="16" cy="16" r="6.6"></circle>
+              <path d="M16 2v3m0 22v3M2 16h3m22 0h3M6 6l2 2m16 16 2 2M6 26l2-2M24 8l2-2"></path>
+            </g>
+            <path class="moon" d="M28 19A12.4 12.4 0 0 1 13 4 12.4 12.4 0 1 0 28 19Z"></path>
+          </svg>
+        </button>
+        <div class="options">
+          <button
+            id="tune"
+            type="button"
+            aria-controls="settings"
+            aria-expanded="false"
+            aria-label="Scene and sound settings"
+            title="Scene and sound settings"
+          >
+            <svg
+              viewBox="0 0 28 28"
+              aria-hidden="true"
+              fill="none"
+              stroke="currentColor"
+              stroke-width="1.9"
+              stroke-linecap="round"
+            >
+              <path d="M3 8h5m6 0h11M3 20h11m6 0h5"></path>
+              <circle cx="11" cy="8" r="3.1"></circle>
+              <circle cx="17" cy="20" r="3.1"></circle>
+            </svg>
+          </button>
+          <div id="settings" hidden role="group" aria-label="Scene and sound settings">
+            <div class="setting-row local"><span>Seattle</span><time id="localTime"></time></div>
+            <button id="sync" class="setting-row switch" role="switch" aria-checked="true">
+              Follow Seattle time
+            </button>
+            <div class="setting-title" id="skies">Jump to a scene</div>
+            <div id="scenes" role="group" aria-labelledby="skies">
+              <button data-scene="sunrise">Sunrise<time></time></button
+              ><button data-scene="sunset">Sunset<time></time></button
+              ><button data-scene="moonrise">Moonrise<time></time></button
+              ><button data-scene="moonset">Moonset<time></time></button>
+            </div>
+            <div class="setting-title" id="scoreLabel">Music</div>
+            <div id="score" role="group" aria-labelledby="scoreLabel">
+              <button data-score="off" aria-pressed="false">Off</button
+              ><button data-score="tide" aria-pressed="true">Low Tide</button
+              ><button data-score="pines" aria-pressed="false">Pines</button>
+            </div>
+            <button id="waves" class="setting-row switch" role="switch" aria-checked="false">
+              Shore sounds</button
+            ><label class="setting-row volume"
+              >Volume<input id="volume" type="range" min="0" max="100" value="18"
+            /></label>
+            <p id="audioError" role="status"></p>
+            <button type="button" data-resume-audio hidden>Resume audio</button>
+          </div>
+        </div>
+      </nav>
+    </header>
+    <div class="wrap">
+      <nav aria-label="Project navigation">
+        <span class="mark"><a href="/">← Sites</a> Upstairs closet concept</span
+        ><a href="/upstairs-closet/closet-model.html">Open 3D viewer</a>
+      </nav>
+      <main>
+        <section class="hero" aria-labelledby="title">
+          <div class="copy">
+            <p class="eyebrow">Bedroom built-ins and narrow walk-in</p>
+            <h1 id="title">Storage under the slope</h1>
+            <p>
+              See how full-height wardrobes, a TV wall, and a seated vanity could fit under the upstairs
+              roofline, plus a separate plan for the narrow walk-in.
+            </p>
+            <div class="actions">
+              <a class="btn primary" href="/upstairs-closet/closet-model.html">Explore the 3D model</a
+              ><a class="btn secondary" href="#renderings">See the renderings</a>
+            </div>
+            <p class="note">Concept only. Not for fabrication.</p>
+          </div>
+          <figure>
+            <a href="/upstairs-closet/assets/bedroom-built-ins.webp"
+              ><img
+                fetchpriority="high"
+                src="/upstairs-closet/assets/bedroom-built-ins.webp"
+                width="1312"
+                height="482"
+                alt="Closed bedroom built-ins under a sloped ceiling, with open shelves by the heat pump, a TV, wardrobes and a seated vanity"
+            /></a>
+            <figcaption>
+              Bedroom built-ins, doors closed. Open shelves leave the end next to the heat pump free of a
+              swinging door.
+            </figcaption>
+          </figure>
+        </section>
+        <section class="section" id="renderings" aria-labelledby="render-title">
+          <p class="eyebrow">Design views</p>
+          <h2 id="render-title">Inside the closets</h2>
+          <div class="grid">
+            <figure class="view">
+              <a href="/upstairs-closet/assets/wardrobe-interior.webp"
+                ><img
+                  loading="lazy"
+                  src="/upstairs-closet/assets/wardrobe-interior.webp"
+                  width="1322"
+                  height="474"
+                  alt="Bedroom wardrobes open, showing clothing rods, drawer storage, adjustable shelves and a pull-out hamper"
+              /></a>
+              <figcaption>
+                <h3>Wardrobes, doors open</h3>
+                <p>
+                  One layout with hanging space, shelves, concealed drawers and a pull-out hamper. In the 3D
+                  viewer, switch the wide bay between long hanging, two rods and shelves, or turn on the
+                  angled wall to see how the cabinetry sits below it.
+                </p>
+              </figcaption>
+            </figure>
+            <figure class="view">
+              <a href="/upstairs-closet/assets/upstairs-context.webp"
+                ><img
+                  loading="lazy"
+                  src="/upstairs-closet/assets/upstairs-context.webp"
+                  width="1321"
+                  height="713"
+                  alt="Upstairs cutaway showing the proposed closets, bathroom partition and a floor gap without modeled stair steps"
+              /></a>
+              <figcaption>
+                <h3>Upstairs context</h3>
+                <p>
+                  The teal wall shows the bathroom doorway beside the closets. The dashed floor gap marks
+                  missing scan geometry; the stair location and steps are not verified.
+                </p>
+              </figcaption>
+            </figure>
+            <figure class="view">
+              <a href="/upstairs-closet/assets/narrow-walk-in.webp"
+                ><img
+                  loading="lazy"
+                  src="/upstairs-closet/assets/narrow-walk-in.webp"
+                  width="1203"
+                  height="803"
+                  alt="Cutaway of the narrow walk-in with segmented hanging rods and a shallow rear shelving bay"
+              /></a>
+              <figcaption>
+                <h3>Narrow walk-in</h3>
+                <p>
+                  Segmented hanging rods and shallow rear shelves preserve the aisle. Final reach and
+                  clearance need on-site measurements.
+                </p>
+              </figcaption>
+            </figure>
+          </div>
+        </section>
+        <section class="download" aria-labelledby="download-title">
+          <h2 id="download-title">Take it with you</h2>
+          <div class="links">
+            <div class="files">
+              <a
+                href="/upstairs-closet/upstairs-closets-offline.html"
+                download="Upstairs_Closets_Interactive_Model.html"
+                >Download interactive HTML</a
+              ><a href="/upstairs-closet/assets/upstairs-closets.glb" download="Upstairs_Closets_Concept.glb"
+                >Download 3D model (.glb)</a
+              >
+            </div>
+            <p>The HTML works offline in a desktop browser. The GLB opens in compatible 3D software.</p>
+            <p>
+              Before building, check the heat pump’s clearance, how far the drawers and hamper can open, and
+              access around the walk-in.
+            </p>
+          </div>
+        </section>
+        <footer>Illustrative cabinetry and finishes. Measurements and hardware are not final.</footer>
+      </main>
+    </div>
+    <script src="/passage/suncalc.js" defer></script>
+    <script src="/passage/sound.js" defer></script>
+    <script src="/passage/sky.js" defer></script>
+    <script src="/passage/reader.js" defer></script>
+  </body>
+</html>
