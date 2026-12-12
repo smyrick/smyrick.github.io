@@ -3,7 +3,8 @@ const canvas = $('canvas');
 const homeTitle = document.title;
 const journey = $('#journey'),
     reader = $('article');
-const stops = ['home', 'writing', 'talks'];
+const stops = ['home', 'writing', 'talks', 'sites'];
+const sections = stops.map((stop) => $('#' + stop));
 const links = [...document.querySelectorAll('nav a[href^="#"]')];
 const mobile = matchMedia('(max-width:820px),(max-aspect-ratio:1/1)');
 const reduce = matchMedia('(prefers-reduced-motion:reduce)');
@@ -172,7 +173,7 @@ document.addEventListener('click', (event) => {
         event.shiftKey
     )
         return;
-    if (a.classList.contains('row')) {
+    if (a.hasAttribute('data-slug')) {
         event.preventDefault();
         const id = a.closest('section').id;
         history.replaceState(null, '', '#' + id);
@@ -1011,8 +1012,9 @@ function buildScene() {
     };
     return function paint(progress, time, shade, { phase, dusk }) {
         const a = ease(progress),
-            d = ease(progress - 1);
-        const sea = mix(depth, small ? H * 0.11 : H * 0.23, a),
+            d = ease(progress - 1),
+            arrival = ease(progress - 2);
+        const sea = mix(depth, small ? H * (0.11 + 0.09 * arrival) : H * 0.23, a),
             y = H - sea;
         const morning = phase > 1;
         const twilight = ease((dusk - 0.18) / 0.2),
@@ -1022,7 +1024,8 @@ function buildScene() {
         lighting = nextLighting;
         const palette = (day, evening, midnight) => blend(blend(day, evening, twilight), midnight, night);
         const east = morning ? -1 : 1;
-        const focus = mix(0.477, small ? 0.397 : 0.67, a) - d * (small ? -0.26 : 0.38);
+        const rightSide = d - arrival;
+        const focus = mix(0.477, small ? 0.397 : 0.67, a) - rightSide * (small ? -0.26 : 0.38);
         const sizeScale = unit * (1 - 0.26 * a);
         const sunR = 88 * sizeScale,
             moonR = 72 * sizeScale;
@@ -1111,7 +1114,7 @@ function buildScene() {
             });
             c.globalAlpha = 1;
         }
-        const pan = (a + d) * W * 0.22 + Math.sin(time * 0.16) * 18;
+        const pan = (a + d - arrival) * W * 0.22 + Math.sin(time * 0.16) * 18;
         c.globalAlpha = 0.82 - 0.5 * night;
         for (const [x, alt, k] of [
             [-0.21, 313, 1.15],
@@ -1128,8 +1131,10 @@ function buildScene() {
             cloud(W * x + pan, y - unit * alt, k, unit * k);
         }
         c.globalAlpha = 1;
-        rainier(W * (0.652 + 0.42 * a + 0.45 * d), y - 230 * unit, 0.8 * unit, 0.81 * unit);
-        coast(W * (a * 0.47 + d * 0.53), y, 1, unit);
+        // The last leg brings the Seattle waterfront back into view beside Sites.
+        const peakX = mix(0.652 + 0.42 * a + 0.45 * d, small ? 0.36 : 0.65, arrival);
+        rainier(W * peakX, y - 230 * unit, 0.8 * unit, 0.81 * unit);
+        coast(W * (a * 0.47 + d * 0.53) * (1 - arrival), y, 1, unit);
         c.globalAlpha = night * (0.5 + 0.18 * a + 0.12 * d);
         rect(
             gradient(y - 230 * unit, y, '#24245600', '#1b245566', '#0d193b'),
@@ -1139,11 +1144,13 @@ function buildScene() {
             231 * unit
         );
         c.globalAlpha = 1;
-        city(W * (0.769 + 0.59 * a), y, (small ? 0.57 : 0.66) * unit);
+        const cityX = mix(0.769 + 0.59 * a, small ? 0.52 : 0.76, arrival);
+        city(W * cityX, y, (small ? 0.57 : 0.66) * unit);
         // As the view pans past the lighthouse, the nearer boat moves faster than the hills.
-        const position = small
+        const outbound = small
             ? 0.57 - 0.31 * a - 0.78 * d
             : 0.63 + 0.145 * a - 0.145 * Math.sin(Math.PI * a) - 1.11 * d;
+        const position = arrival > 0 ? mix(1.4, small ? 0.51 : 0.75, arrival) : outbound;
         const boatX = W * position - Math.sin(time * 0.12) * 34;
         const boatY = y + sea * ((small ? 0.349 : 0.44) + 0.18 * a) + Math.sin(1.64 * time) * 2;
         const size =
@@ -1225,7 +1232,7 @@ function buildScene() {
             },
             size
         );
-        const whalesX = W * ((small ? 0.446 : 0.282) - 0.57 * (1 - d));
+        const whalesX = W * ((small ? 0.446 : 0.282) - 0.57 * (1 - d) - 0.84 * arrival);
         if (d > 0) {
             const pod = trip[2];
             const animalX = whalesX + 0.032 * W * Math.sin(time * 0.21);
@@ -1270,9 +1277,9 @@ function buildScene() {
                       [0.625, right],
                   ]
             ).forEach(([t, color]) => veil.addColorStop(t, color));
-            c.globalAlpha = shade * (1 - d);
+            c.globalAlpha = shade * (1 - rightSide);
             rect(veil, 0, 0, W, H);
-            c.globalAlpha = shade * d;
+            c.globalAlpha = shade * rightSide;
             at(W, 0, -1, () => rect(veil, 0, 0, W, H), 1);
             c.globalAlpha = 1;
         }
@@ -1291,9 +1298,14 @@ function frame(now) {
     if (!reduce.matches) clock += Math.min(60, now - previous) * 0.001;
     previous = now;
     const offset = window.scrollY;
-    const middle = $('#writing').offsetTop;
-    const end = $('#talks').offsetTop;
-    const progress = offset < middle ? clamp(offset / middle) : 1 + clamp((offset - middle) / (end - middle));
+    // Each list can grow past a screen. Follow its real scroll distance.
+    let progress = 0;
+    for (let i = 1; i < sections.length; i++) {
+        const start = sections[i - 1].offsetTop;
+        const end = sections[i].offsetTop;
+        progress += clamp((offset - start) / Math.max(1, end - start));
+        if (offset < end) break;
+    }
     active(stops[Math.round(progress)]);
     const shade = ease((progress - 0.3) * 2.72);
     document.body.classList.toggle('at-sea', progress > 0.37);
@@ -1455,7 +1467,7 @@ function initControls() {
         shore: Shore.wildlife.map((entry) => entry.name),
         cameo: ['Off', 'Shane, Breann & Diva'],
         time: ['Seattle time', ...options.time.slice(1).map((t) => t[0].toUpperCase() + t.slice(1))],
-        section: ['Home · Ferry', 'Writing · Shore', 'Talks · Sea'],
+        section: ['Home · Ferry', 'Writing · Shore', 'Talks · Sea', 'Sites · Seattle'],
         music: ['Off', 'Low Tide', 'Pines'],
         waves: ['Off', 'On'],
     };
@@ -1522,7 +1534,7 @@ const commands = {
     help: () => `passage.options() lists choices. passage.state() shows the current crossing.
 passage.set({boat: 'tacoma', animal: 'heron', cameo: true, section: 'writing', time: 'sunset'}) visits the lighthouse.
 passage.ferry('tacoma') changes one option. passage.ferry() reads it.
-Use home for the ferry and birds, writing for the shore, and talks for marine life.
+Use home for the ferry and birds, writing for the shore, talks for marine life, and sites for Seattle.
 passage.open() / passage.close() toggle the picker. passage.link() returns a visual scene URL.
 passage.randomize() shuffles the crossing. passage.reset() returns home with live time and quiet music.`,
     options: () => options,

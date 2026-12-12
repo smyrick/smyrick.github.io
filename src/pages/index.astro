@@ -69,6 +69,22 @@ const posts = await getPublishedPosts();
                 <div class="library">
                     <h2 id="talks-title">Talks</h2>
                     <PassageEntries posts={posts.filter((post) => post.data.type === 'talk')} />
+                    <a class="next" href="#sites">Continue to sites</a>
+                </div>
+            </section>
+            <section id="sites" aria-labelledby="sites-title">
+                <div class="library">
+                    <h2 id="sites-title">Sites</h2>
+                    <div class="entries">
+                        {
+                            site.projects.map(({ title, href, summary }) => (
+                                <a class="row" href={href} rel="noreferrer nofollow">
+                                    <span class="meta">{summary}</span>
+                                    <h3>{title}</h3>
+                                </a>
+                            ))
+                        }
+                    </div>
                     <a class="next" href="#home">Back to shore</a>
                 </div>
             </section>

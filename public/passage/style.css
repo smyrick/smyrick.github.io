@@ -685,9 +685,16 @@ html:has(dialog[open]) {
     }
 }
 #writing,
-#talks {
+#talks,
+#sites {
     padding: clamp(98px, 13svh, 220px) 8vw clamp(50px, 7svh, 150px);
     align-items: center;
+}
+#sites {
+    min-height: 100dvh;
+}
+#sites .meta {
+    text-wrap: balance;
 }
 #talks {
     justify-content: end;
@@ -917,7 +924,8 @@ blockquote {
         margin-top: 1.65svh;
     }
     #writing,
-    #talks {
+    #talks,
+    #sites {
         align-items: start;
         padding: 100px 7vw 35svh;
     }
