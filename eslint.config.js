@@ -8,11 +8,11 @@ const codeLines = { skipBlankLines: true, skipComments: true };
 
 // Let existing large files shrink without allowing growth or exempting new files.
 const existingSizes = {
-    'public/passage/ferries.js': 220,
-    'public/passage/script.js': 1651,
-    'public/passage/shore.js': 477,
-    'public/passage/sky.js': 188,
-    'public/passage/sound.js': 309,
+    'src/passage/ferries.js': 220,
+    'src/passage/script.js': 1651,
+    'src/passage/shore.js': 477,
+    'src/passage/sky.js': 188,
+    'src/passage/sound.js': 309,
     'tests/passage.spec.js': 154,
 };
 
@@ -24,7 +24,7 @@ export default defineConfig(
         'coverage/',
         'test-results/',
         'playwright-report/',
-        'public/passage/suncalc.js',
+        'src/passage/suncalc.js',
     ]),
     js.configs.recommended,
     {
@@ -32,7 +32,7 @@ export default defineConfig(
         languageOptions: { globals: globals.nodeBuiltin },
     },
     {
-        files: ['src/scripts/*.js', 'public/passage/*.js', 'tests/*.spec.js'],
+        files: ['src/scripts/*.js', 'src/passage/*.js', 'tests/*.spec.js'],
         languageOptions: { globals: globals.browser },
     },
     astro.configs.recommended,

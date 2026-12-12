@@ -1,7 +1,5 @@
-(function(global, factory) {
-	typeof exports === "object" && typeof module !== "undefined" ? factory(exports) : typeof define === "function" && define.amd ? define(["exports"], factory) : (global = typeof globalThis !== "undefined" ? globalThis : global || self, factory(global.SunCalc = {}));
-})(this, function(exports) {
-	Object.defineProperty(exports, Symbol.toStringTag, { value: "Module" });
+// SunCalc, adapted to an ES module. See public/passage/LICENSE-SunCalc.txt.
+export const SunCalc = (() => {
 	// index.js
 	const { PI, sin, cos, tan, asin, atan2: atan, acos, sqrt, abs, round, floor } = Math;
 	const rad = PI / 180;
@@ -1035,11 +1033,5 @@
 		}
 		return result;
 	}
-	exports.addTime = addTime;
-	exports.getMoonIllumination = getMoonIllumination;
-	exports.getMoonPosition = getMoonPosition;
-	exports.getMoonTimes = getMoonTimes;
-	exports.getPosition = getPosition;
-	exports.getTimes = getTimes;
-	exports.times = times;
-});
+	return { addTime, getMoonIllumination, getMoonPosition, getMoonTimes, getPosition, getTimes, times };
+})();

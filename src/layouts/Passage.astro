@@ -3,6 +3,7 @@ import { Image } from 'astro:assets';
 import Seo from '../components/Seo.astro';
 import { profileImage } from '../lib/images.js';
 import { postDescription } from '../lib/post-summary.js';
+import '../passage/style.css';
 import { site } from '../site.js';
 
 const { post } = Astro.props;
@@ -25,7 +26,6 @@ const root = home ? '' : '/';
             description={post ? postDescription(post) : site.description}
             article={!!post}
         />
-        <link rel="stylesheet" href="/passage/style.css?v=7" />
         <script src="../scripts/legacy-cache.js"></script>
     </head>
     <body class:list={{ 'is-reading': !home }}>
@@ -116,7 +116,6 @@ const root = home ? '' : '/';
             </nav>
         </header>
         <slot />
-        <script is:inline type="module" src="/passage/reader.js"></script>
-        {home && <script is:inline type="module" src="/passage/script.js?v=8" />}
+        <script src="../passage/reader.js"></script>
     </body>
 </html>
