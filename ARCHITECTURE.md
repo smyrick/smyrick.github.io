@@ -34,7 +34,7 @@ The site is intentionally small. Most changes should touch a page, a shared comp
 - `src/pages/blog.astro` renders the blog index.
 - `src/pages/blog/[...slug].astro` renders generated blog post pages from content collection entries.
 - `src/pages/404.astro` renders the not-found page.
-- `src/pages/sites/index.astro` lists public projects at `/sites/` using the Passage layout. Add each public Site to the `sites` array.
+- The homepage lists public projects after Talks at `/#sites`. Add each project to `site.projects` in `src/site.ts`. The old `/sites/` route redirects to this section.
 - `public/sites/upstairs-closet/index.html` redirects old bookmarks to the standalone ChatGPT Site. Existing downloads and preview images keep their original paths.
 
 ### Commands
@@ -169,12 +169,13 @@ passage.options()
 passage.state()
 passage.set({ boat: 'tacoma', animal: 'heron', cameo: true, section: 'writing', time: 'sunset' })
 passage.set({ marine: 'orcas', section: 'talks' })
+passage.set({ section: 'sites' })
 passage.link()
 passage.randomize()
 passage.reset()
 ```
 
-Ordinary visits randomize the ferry, birds, marine life and wildlife. A separate one-percent draw puts Shane, Breann and Diva on the lighthouse ledge. `boat` and `animal` are aliases for `ferry` and `shore`. The old `?shore=friends` link still enables the cameo. Use `passage.link()` to share exact visual choices. Music starts at 18% where the browser allows it, otherwise on the first interaction. Verify the three views with reduced motion enabled as well.
+Ordinary visits randomize the ferry, birds, marine life and wildlife. A separate one-percent draw puts Shane, Breann and Diva on the lighthouse ledge. `boat` and `animal` are aliases for `ferry` and `shore`. The old `?shore=friends` link still enables the cameo. Use `passage.link()` to share exact visual choices. Music starts at 18% where the browser allows it, otherwise on the first interaction. Verify all four views with reduced motion enabled as well.
 
 ## Deployment
 

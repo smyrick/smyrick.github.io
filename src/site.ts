@@ -8,6 +8,13 @@ export const site = {
     email,
     location: 'Seattle, WA',
     role: 'Software developer, engineering leader, and fitness coach.',
+    projects: [
+        {
+            title: 'Upstairs Closet',
+            href: 'https://sites.shanemyrick.com/',
+            summary: 'Bedroom built-ins, vanity and narrow walk-in',
+        },
+    ],
     social: [
         { label: 'GitHub', href: 'https://github.com/smyrick' },
         { label: 'LinkedIn', href: 'https://www.linkedin.com/in/shanemyrick/' },

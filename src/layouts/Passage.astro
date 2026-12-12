@@ -8,11 +8,10 @@ import { site } from '../site';
 
 interface Props {
     post?: BlogPost;
-    project?: { title: string; description: string };
 }
 
-const { post, project } = Astro.props;
-const section = project ? 'sites' : !post ? 'home' : post.data.type === 'talk' ? 'talks' : 'writing';
+const { post } = Astro.props;
+const section = !post ? 'home' : post.data.type === 'talk' ? 'talks' : 'writing';
 const home = section === 'home';
 const root = home ? '' : '/';
 ---
@@ -25,14 +24,12 @@ const root = home ? '' : '/';
         <meta name="theme-color" content="#1d1b40" />
         <link rel="icon" href="/favicon.svg" type="image/svg+xml" />
         <Seo
-            title={project?.title ?? post?.data.title}
-            path={project ? Astro.url.pathname : post?.data.path}
+            title={post?.data.title}
+            path={post?.data.path}
             image={post?.data.featuredImage}
-            description={post ? postDescription(post) : project?.description ?? site.description}
+            description={post ? postDescription(post) : site.description}
             article={!!post}
         />
-        {project && <meta name="robots" content="noindex, nofollow" />}
-        {project && <meta name="referrer" content="no-referrer" />}
         <link rel="stylesheet" href="/passage/style.css" />
         <LegacyCacheCleanup />
     </head>
@@ -51,7 +48,7 @@ const root = home ? '' : '/';
                 <a href={root + '#talks'} aria-current={section === 'talks' ? 'location' : undefined}
                     >Talks</a
                 >
-                <a href="/sites/" aria-current={project ? 'page' : undefined}>Sites</a>
+                <a href={root + '#sites'}>Sites</a>
                 <button type="button" id="light" aria-label="Switch to day" title="Switch to day">
                     <svg
                         viewBox="0 0 32 32"
