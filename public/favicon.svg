@@ -1,14 +1,36 @@
-<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 64 64" role="img" aria-label="SM">
-  <rect width="64" height="64" rx="14" fill="#fffaf3"/>
-  <circle cx="32" cy="32" r="23" fill="#2f6f65"/>
-  <text
-    x="32"
-    y="39"
-    fill="#fffaf3"
-    font-family="Inter, Arial, Helvetica, sans-serif"
-    font-size="22"
-    font-weight="800"
-    letter-spacing="-1"
-    text-anchor="middle"
-  >SM</text>
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 32 32" role="img">
+  <title>Shane Myrick · Puget Sound ferry</title>
+  <defs>
+    <linearGradient id="sky" x2="0" y2="1">
+      <stop stop-color="#1b204a"/>
+      <stop offset="1" stop-color="#b46782"/>
+    </linearGradient>
+    <linearGradient id="sun" x2="0" y2="1">
+      <stop stop-color="#ffdf8e"/>
+      <stop offset="1" stop-color="#ff815c"/>
+    </linearGradient>
+    <clipPath id="frame">
+      <rect width="32" height="32" rx="7"/>
+    </clipPath>
+  </defs>
+  <style>
+    @media (prefers-color-scheme: dark) {
+      #sky stop:first-child { stop-color: #17183a; }
+      #sky stop:last-child { stop-color: #6d5997; }
+      #sun stop:first-child { stop-color: #fff9df; }
+      #sun stop:last-child { stop-color: #ffd896; }
+    }
+  </style>
+  <g clip-path="url(#frame)">
+    <path fill="url(#sky)" d="M0 0h32v32H0z"/>
+    <circle fill="url(#sun)" cx="16" cy="10" r="7.5"/>
+    <path fill="#fff4c5" d="M5 3l.5 1.5L7 5l-1.5.5L5 7l-.5-1.5L3 5l1.5-.5zM26 2l.5 2L29 4.5l-2.5.6L26 7l-.5-1.9-2.5-.6 2.5-.5z"/>
+    <path fill="#192443" d="M5 10h7v3h8v-3h7v11H5zM2 20h28l-4 8H6z"/>
+    <path fill="#fff7df" d="M5 10h6v4h10v-4h6l-1 4h1v4H5v-4h1zM1 20h30l-3 4H4z"/>
+    <path fill="#142241" d="M6 10h4v2H6zm16 0h4v2h-4zM6 16h20v2H6z"/>
+    <path fill="#fff7df" d="M10 16h2v2h-2zm5 0h2v2h-2zm5 0h2v2h-2z"/>
+    <path fill="#68d0bb" d="M4 10l1-2h6l1 2zm16 0 1-2h6l1 2z"/>
+    <path fill="#6ad6ce" d="M0 26Q4 24 8 26T16 26T24 26T32 26V32H0z"/>
+    <path fill="#135675" d="M0 29Q4 27 8 29T16 29T24 29T32 29V32H0z"/>
+  </g>
 </svg>
