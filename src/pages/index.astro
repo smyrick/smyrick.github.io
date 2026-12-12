@@ -56,19 +56,6 @@ const posts = await getPublishedPosts();
                         <span id="vessel"></span>
                     </button>
                     <a href="#writing" class="scroll">Scroll to sail</a>
-                    <button class="shuffle" title="Choose another ferry and wildlife">
-                        <svg
-                            viewBox="0 0 24 24"
-                            aria-hidden="true"
-                            fill="none"
-                            stroke="currentColor"
-                            stroke-width="1.8"
-                            stroke-linecap="round"
-                            stroke-linejoin="round"
-                            ><path d="M20 9a8.3 8.3 0 1 0-.4 7M20 3v6h-6"></path></svg
-                        >
-                        New crossing
-                    </button>
                 </div>
             </section>
             <section id="writing" aria-labelledby="writing-title">
@@ -109,14 +96,15 @@ const posts = await getPublishedPosts();
         <div class="shore-entry">
             <canvas id="visitorArt" width="660" height="450" aria-hidden="true"></canvas>
             <div>
-                <p id="shoreLabel">At the lighthouse</p>
+                <p id="shoreLabel">Wildlife</p>
                 <h3 id="shoreName"></h3>
-                <a href="/passage/shore-visitors.png" target="_blank" rel="noopener">See all 10 animals</a
-                >
             </div>
         </div>
         <p id="sightings"></p>
-        <button class="shuffle">Sail on a different ferry</button>
+        <details id="wildlifeGuide">
+            <summary>See all 10 animals</summary>
+            <ul></ul>
+        </details>
     </dialog>
     <aside id="controls" aria-label="Scene controls" hidden>
         <div class="deck-heading">
@@ -135,7 +123,8 @@ const posts = await getPublishedPosts();
         <div class="deck-options">
             <label>Ferry<select data-option="ferry"></select></label>
             <label>Birds<select data-option="bird"></select></label>
-            <label>On shore<select data-option="shore"></select></label>
+            <label>Wildlife<select data-option="shore"></select></label>
+            <label>Lighthouse cameo<select data-option="cameo"></select></label>
             <label>At sea<select data-option="marine"></select></label>
             <label>Light<select data-option="time"></select></label>
             <label>View<select data-option="section"></select></label>
@@ -146,8 +135,8 @@ const posts = await getPublishedPosts();
             >Volume<input type="range" min="0" max="100" data-option="volume" /><output id="level"
             ></output></label
         >
+        <button type="button" data-resume-audio hidden>Resume audio</button>
         <div class="deck-actions">
-            <button id="deckRandom">Shuffle</button>
             <button id="deckReset">Reset</button>
             <button id="deckCopy">Copy scene link</button>
         </div>

@@ -272,6 +272,14 @@ nav a[aria-current]:after {
     accent-color: var(--accent);
     cursor: pointer;
 }
+[data-resume-audio] {
+    width: 100%;
+    min-height: 44px;
+    margin-block: 8px;
+    border: 1px solid currentColor;
+    border-radius: 9px;
+    color: var(--accent);
+}
 #audioError:not(:empty) {
     margin-top: 6px;
     font-size: 13px;
@@ -392,9 +400,6 @@ h2,
 }
 .crossing button:first-child {
     justify-self: start;
-}
-.crossing button:last-child {
-    justify-self: end;
 }
 .crossing .scroll {
     font-size: 12px;
@@ -547,7 +552,6 @@ body.at-sea.is-reading header {
 #visitorArt {
     width: 32%;
     height: auto;
-    image-rendering: pixelated;
     flex: none;
 }
 #guide.rare .shore-entry {
@@ -556,6 +560,7 @@ body.at-sea.is-reading header {
     gap: 8px;
 }
 #guide.rare #visitorArt {
+    image-rendering: pixelated;
     width: min(310px, 100%, 38svh);
 }
 #guide.rare #vesselArt {
@@ -576,12 +581,32 @@ body.at-sea.is-reading header {
     letter-spacing: 0.1em;
     margin-bottom: 4px;
 }
-.shore-entry a {
-    display: inline-block;
+#wildlifeGuide summary {
+    padding: 14px 0 0;
+    cursor: pointer;
     font-size: 14px;
-    padding-top: 6px;
     text-decoration: underline;
     text-underline-offset: 3px;
+}
+#wildlifeGuide ul {
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    gap: 12px;
+    margin: 14px 0 0;
+    padding: 0;
+    list-style: none;
+    font-size: 13px;
+}
+#wildlifeGuide canvas {
+    display: block;
+    width: 100%;
+    background: #e0e9de;
+    border-radius: 10px;
+    margin-bottom: 5px;
+}
+#guide:not(.rare) #visitorArt {
+    background: #e0e9de;
+    border-radius: 10px;
 }
 @media (max-width: 400px) {
     #guide {
@@ -597,15 +622,6 @@ body.at-sea.is-reading header {
         font-size: 10px;
     }
 }
-#guide .shuffle {
-    background: #12404a;
-    color: #fff4dc;
-    font-size: 16px;
-    font-weight: 650;
-    padding: 12px 22px;
-    border-radius: 30px;
-    margin-top: 24px;
-}
 html:not(.day) #guide {
     color: var(--paper);
     background: #1c2040;
@@ -613,13 +629,6 @@ html:not(.day) #guide {
 }
 html:not(.day) #guide .kicker {
     color: var(--gold);
-}
-html:not(.day) #guide .shuffle {
-    background: var(--gold);
-    color: var(--ink);
-}
-#guide .shuffle:hover {
-    filter: brightness(1.1);
 }
 #guide #dismiss:hover {
     color: var(--gold);
@@ -629,14 +638,18 @@ html:has(dialog[open]) {
 }
 @media (max-width: 630px) {
     .crossing {
-        grid-template-columns: 1fr 1fr;
+        grid-template-columns: 1fr;
+        justify-items: center;
         bottom: max(4px, env(safe-area-inset-bottom));
     }
     .crossing .scroll {
-        grid-area: 1/1/2/3;
+        grid-area: 1/1/2/2;
         min-height: 20px;
         gap: 3px;
         letter-spacing: 0.1em;
+    }
+    .crossing button:first-child {
+        justify-self: center;
     }
     .crossing button {
         font-size: 14px;
@@ -1098,7 +1111,8 @@ body.at-sea:not(.is-reading) .portrait img {
 }
 @media (max-height: 675px) and (max-width: 630px) {
     .crossing {
-        grid-template-columns: 1fr 1fr;
+        grid-template-columns: 1fr;
+        justify-items: center;
     }
     .crossing .scroll {
         display: none;
