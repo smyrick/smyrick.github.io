@@ -630,7 +630,6 @@ html:not(.day) #guide {
     width: clamp(78px, 21vw, 98px);
     padding: 0;
     background: transparent;
-    image-rendering: pixelated;
 }
 #cameoChance {
     font-size: 18px;

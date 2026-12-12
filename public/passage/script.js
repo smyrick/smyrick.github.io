@@ -96,7 +96,6 @@ const draws = collections.map((group) => crossingDraw(group.map((entry) => entry
 const cameoRate = 0.01;
 // Every sighting is followed by one ineligible trip.
 const cameoFrequency = cameoRate / (1 + cameoRate);
-const trio = Shore.trio();
 let trip, visitor, paintedShip;
 const hasCameo = () => trip[4] === 1;
 function planTrip() {
@@ -152,14 +151,9 @@ function paintCameo(time) {
     const portrait = $('#cameoArt');
     const entry = portrait.getContext('2d');
     entry.clearRect(0, 0, portrait.width, portrait.height);
-    const zoom = Math.floor(Math.min((portrait.width - 4) / trio.width, (portrait.height - 2) / trio.height));
-    trio.draw(
-        entry,
-        portrait.width / 2,
-        (portrait.height + zoom * trio.height) / 2,
-        zoom * trio.height,
-        time
-    );
+    const { width, height, seat, draw } = Shore.cameo;
+    const scale = Math.min(portrait.width / width, portrait.height / height);
+    draw(entry, portrait.width / 2, (portrait.height - height * scale) / 2 + seat * scale, scale, time);
 }
 function showLog() {
     if (!draw || paintedShip !== trip[0]) rebuild();
@@ -1312,9 +1306,13 @@ function buildScene() {
             rect(light, shineX + x * (80 + t * 130), y + t * sea, w, 1 + t * 3);
         }
         c.globalAlpha = 1;
-        const lx = W * ((small ? 0.212 : 0.224) + 0.55 * a + 0.75 * d);
+        const homeX = small ? 0.212 : 0.224;
+        const lx = W * (homeX + 0.55 * a + 0.75 * d);
+        // Frame the full ledge at Writing, including Diva's wagging tail.
+        const writingZoom = small ? Math.min(H * 0.00086, 1.89) : H * 0.00228;
+        const ledgeZoom = (W * (1 - homeX - 0.55)) / 120;
+        const zoom = mix(unit, hasCameo() ? Math.min(writingZoom, ledgeZoom) : writingZoom, a);
         const ly = y + sea * (0.17 + 0.07 * a);
-        const zoom = mix(unit, small ? Math.min(H * 0.00086, 1.89) : H * 0.00228, a);
         if (d < 1)
             at(lx, ly, zoom, () => {
                 beacon(0, 0);
@@ -1334,7 +1332,7 @@ function buildScene() {
                 );
                 const motionTime = reduce.matches ? 0 : time;
                 Shore.habitat(c, visitor, motionTime, lighting);
-                if (hasCameo()) trio.draw(c, 66, -48, Shore.cameo.height, motionTime);
+                if (hasCameo()) Shore.cameo.draw(c, 69, -48, 0.38, motionTime, lighting);
                 at(0, -234, 1, () => {
                     c.rotate(0.09 * Math.sin(time * 0.46));
                     const beam = c.createLinearGradient(0, 0, 440, 0);
