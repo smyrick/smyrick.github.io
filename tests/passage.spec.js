@@ -44,6 +44,34 @@ test('header, portrait and navigation stay usable', async ({ page }, info) => {
     }
 });
 
+test('the scene stays the same size when the mobile toolbar moves', async ({
+    page,
+}) => {
+    // Playwright resizes all viewport units together. A toolbar changes only dvh.
+    await page.route('**/passage/style.css*', async (route) => {
+        const response = await route.fetch();
+        const body = (await response.text())
+            .replaceAll('100lvh', '830px')
+            .replace(/([\d.]+)svh/g, (_, n) => Number(n) * 7.5 + 'px');
+        await route.fulfill({ response, body });
+    });
+    await page.emulateMedia({ reducedMotion: 'no-preference' });
+    await page.setViewportSize({ width: 390, height: 750 });
+    await page.reload();
+    await page.waitForFunction(() => window.passage?.time() === 'day');
+    await page.evaluate(() =>
+        window.scrollTo({ top: 100, behavior: 'instant' })
+    );
+
+    const canvas = page.locator('#journey canvas');
+    const pixels = await canvas.evaluate((element) => element.height);
+    for (const height of [750, 830, 750]) {
+        await page.setViewportSize({ width: 390, height });
+        await expect(canvas).toHaveCSS('height', '830px');
+        await expect(canvas).toHaveJSProperty('height', pixels);
+    }
+});
+
 test('writing and talk readers return to the correct section and Sites retains the project link', async ({
     page,
 }) => {

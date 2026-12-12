@@ -290,7 +290,10 @@ nav a[aria-current]:after {
 #journey canvas {
     position: fixed;
     width: 100%;
-    height: 100svh;
+    /* Cover the largest viewport. The camera uses the always-visible minimum. */
+    height: 100vh;
+    height: 100lvh;
+    min-height: 100svh;
     top: 0;
     left: 0;
     pointer-events: none;
@@ -910,7 +913,7 @@ html:has(dialog[open]) {
     align-items: center;
 }
 #sites {
-    min-height: 100dvh;
+    min-height: 100lvh;
 }
 #sites .meta {
     text-wrap: balance;
@@ -1356,11 +1359,6 @@ body.at-sea:not(.is-reading) .portrait img {
     }
     .crossing button {
         white-space: nowrap;
-    }
-}
-@supports (height: 100dvh) {
-    #journey canvas {
-        height: 100dvh;
     }
 }
 .day .library .row:hover {

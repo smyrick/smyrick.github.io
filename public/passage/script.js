@@ -309,10 +309,12 @@ function buildScene() {
     const vesselScale = (index) => FerryArt.classes[fleet[index][1]].scale;
     const W = small ? 1000 : 1600,
         viewportWidth = canvas.clientWidth;
-    let H = (canvas.clientHeight * W) / viewportWidth;
-    const px = (Math.min(2, window.devicePixelRatio, 2400 / viewportWidth) * viewportWidth) / W;
+    const units = W / viewportWidth;
+    let fullHeight = canvas.clientHeight * units;
+    // Limit the pixels repainted on high-density phones. Text stays native resolution.
+    const px = Math.min(small ? 1.5 : 2, window.devicePixelRatio, 2400 / viewportWidth) / units;
     canvas.width = Math.round(W * px);
-    canvas.height = Math.round(H * px);
+    canvas.height = Math.round(fullHeight * px);
     let c = canvas.getContext('2d', { alpha: false });
     c.scale(px, px);
     let seed = 187;
@@ -1109,17 +1111,19 @@ function buildScene() {
     }
     const stars = Array.from({ length: 430 }, () => [rand(-W * 0.35, W), rand(0, 0.7), rand(0.45, 1.75)]);
     const ripples = Array.from({ length: 80 }, () => [rand(-1, 1), rand(), rand(2, 30)]);
-    let b, unit, depth;
-    // Changes to the height of a mobile browser's toolbar only affect the camera.
+    let H, b, unit, depth;
     resizeScene = () => {
         if (journey.hidden || small !== mobile.matches || canvas.clientWidth !== viewportWidth)
             return rebuild();
-        H = (canvas.clientHeight * W) / viewportWidth;
-        if (canvas.height !== Math.round(H * px)) {
-            canvas.height = Math.round(H * px);
+        // Keep the ferry and wildlife inside 100svh. Only water and foreground
+        // extend into the extra space revealed when the browser toolbar retracts.
+        fullHeight = canvas.clientHeight * units;
+        H = (parseFloat(getComputedStyle(canvas).minHeight) || canvas.clientHeight) * units;
+        if (canvas.height !== Math.round(fullHeight * px)) {
+            canvas.height = Math.round(fullHeight * px);
             c.scale(px, px);
         }
-        b = (($('.social').getBoundingClientRect().bottom + window.scrollY) * W) / viewportWidth;
+        b = ($('.social').getBoundingClientRect().bottom + window.scrollY) * units;
         unit = Math.max(0.48, Math.min(small ? 1.18 : 1.38, (H - b) / 548));
         depth = small
             ? Math.max(H * 0.17, Math.min((H - b) * 0.55, H * 0.27, 545))
@@ -1281,10 +1285,11 @@ function buildScene() {
         const departureX = mix(W * approach - drift, offscreen, d);
         const boatX = mix(departureX, W * (small ? 0.51 : 0.75) - drift, arrival);
         const boatY = y + sea * ((small ? 0.349 : 0.44) + 0.18 * a) + Math.sin(1.64 * time) * 2;
+        const waterHeight = fullHeight - y;
         rect(
             gradient(
                 y,
-                H,
+                fullHeight,
                 palette('#fce7b0', '#f69972', '#ca9395'),
                 palette('#7dcbbd', '#c55c78', '#635481'),
                 palette('#248693', '#744469', '#363b70'),
@@ -1294,16 +1299,16 @@ function buildScene() {
             0,
             y,
             W,
-            sea
+            waterHeight
         );
-        waves((a + d) * 35 + Math.sin(time * 0.45) * 7, y, 1, sea / 360);
+        waves((a + d) * 35 + Math.sin(time * 0.45) * 7, y, 1, waterHeight / 360);
         const shineX = mix(sunX, moonX, ease((dusk - 0.45) / 0.1));
         const shineStrength = (1 - 0.69 * a + 0.52 * d) * (0.08 + 0.92 * sunGlow + 0.82 * moonGlow);
         c.globalAlpha = shineStrength;
-        shine(shineX, y, 1, sea / 360);
+        shine(shineX, y, 1, waterHeight / 360);
         for (const [x, t, w] of ripples) {
             c.globalAlpha = shineStrength * (0.5 + 0.5 * Math.sin(t * 270 + time * 2)) * (1 - t);
-            rect(light, shineX + x * (80 + t * 130), y + t * sea, w, 1 + t * 3);
+            rect(light, shineX + x * (80 + t * 130), y + t * waterHeight, w, 1 + t * 3);
         }
         c.globalAlpha = 1;
         const homeX = small ? 0.212 : 0.224;
@@ -1375,12 +1380,13 @@ function buildScene() {
         }
         const shoreWidth = small ? 0.79 : 1,
             offset = small ? 117 : 0;
-        trees(-offset - W * 0.43 * a, H, shoreWidth, Math.min(H / 1060, 1.39));
-        at(W + offset + W * 0.45 * a, H, -shoreWidth, () => trees(0, 0), Math.min(H / 1210, 1.34));
+        trees(-offset - W * 0.43 * a, fullHeight, shoreWidth, Math.min(H / 1060, 1.39));
+        at(W + offset + W * 0.45 * a, fullHeight, -shoreWidth, () => trees(0, 0), Math.min(H / 1210, 1.34));
         if (d > 0)
-            trees(-W * 0.42 * (1 - d) - W * 0.035 - offset, H, shoreWidth * 0.94, Math.min(H / 1200, 1.39));
+            trees(-W * 0.42 * (1 - d) - W * 0.035 - offset, fullHeight, shoreWidth * 0.94, Math.min(H / 1200, 1.39));
         skyLife(progress, time, y, unit);
-        rect(gradient(H - sea * 0.64, H, '#10102700', '#090d21e8'), 0, H - sea * 0.64, W, sea * 0.64);
+        const fade = H - sea * 0.64;
+        rect(gradient(fade, H, '#10102700', '#090d21e8'), 0, fade, W, fullHeight - fade);
         if (shade > 0) {
             const veil = small ? c.createLinearGradient(0, 0, 0, H) : c.createLinearGradient(0, 0, W, 0);
             const dim = ease((dusk - 0.26) / 0.1);
