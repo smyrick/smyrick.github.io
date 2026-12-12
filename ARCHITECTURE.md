@@ -34,8 +34,8 @@ The site is intentionally small. Most changes should touch a page, a shared comp
 - `src/pages/blog.astro` renders the blog index.
 - `src/pages/blog/[...slug].astro` renders generated blog post pages from content collection entries.
 - `src/pages/404.astro` renders the not-found page.
-- `src/pages/sites/index.astro` opens the project gallery directly at `/sites/` with the shared Passage header and reader controls.
-- `public/sites/upstairs-closet/` contains the self-contained WebGL viewer, offline HTML, GLB and renderings. GitHub Pages serves these with the main build. The gallery and viewer keep their noindex directives.
+- `src/pages/sites/index.astro` lists public projects at `/sites/` using the Passage layout. Add each public Site to the `sites` array.
+- `public/sites/upstairs-closet/index.html` redirects old bookmarks to the standalone ChatGPT Site. Existing downloads and preview images keep their original paths.
 
 ### Commands
 

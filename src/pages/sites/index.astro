@@ -1,145 +1,106 @@
 ---
 import Passage from '../../layouts/Passage.astro';
-import '../../styles/project.css';
 
-const projectRoot = '/sites/upstairs-closet/';
 const project = {
-    title: 'Upstairs Closet Concept',
-    description:
-        'Explore the bedroom built-ins and narrow walk-in in an upstairs closet design concept.',
+    title: 'Sites',
+    description: 'Shane Myrick’s public projects on ChatGPT Sites.',
 };
+
+const sites = [
+    {
+        title: 'Upstairs Closet',
+        href: 'https://upstairs-closet-concept.accounts320611.chatgpt.site/',
+        summary: 'Bedroom built-ins, vanity and narrow walk-in',
+        image: '/sites/upstairs-closet/assets/bedroom-built-ins.webp',
+    },
+];
 ---
 
 <Passage project={project}>
-    <main class="wrap">
-        <section class="hero" aria-labelledby="title">
-            <div class="copy">
-                <p class="eyebrow">Upstairs closet concept</p>
-                <h1 id="title">Storage under the slope</h1>
-                <p>
-                    See how full-height wardrobes, a TV wall, and a seated
-                    vanity could fit under the bedroom roofline, plus a separate
-                    plan for the narrow walk-in.
-                </p>
-                <div class="actions">
-                    <a class="btn primary" href={projectRoot}
-                        >Explore the 3D model</a
-                    ><a class="btn secondary" href="#renderings"
-                        >See the renderings</a
-                    >
-                </div>
-                <p class="note">Concept only. Not for fabrication.</p>
-            </div>
-            <figure>
-                <a href={projectRoot + 'assets/bedroom-built-ins.webp'}
-                    ><img
-                        fetchpriority="high"
-                        src={projectRoot + 'assets/bedroom-built-ins.webp'}
-                        width="1312"
-                        height="482"
-                        alt="Closed bedroom built-ins under a sloped ceiling, with open shelves by the heat pump, a TV, wardrobes and a seated vanity"
-                    /></a
-                >
-                <figcaption>
-                    Bedroom built-ins, doors closed. Open shelves leave the end
-                    next to the heat pump free of a swinging door.
-                </figcaption>
-            </figure>
-        </section>
-        <section class="section" id="renderings" aria-labelledby="render-title">
-            <p class="eyebrow">Design views</p>
-            <h2 id="render-title">Inside the closets</h2>
-            <div class="grid">
-                <figure class="view">
-                    <a href={projectRoot + 'assets/wardrobe-interior.webp'}
-                        ><img
-                            loading="lazy"
-                            src={projectRoot + 'assets/wardrobe-interior.webp'}
-                            width="1322"
-                            height="474"
-                            alt="Bedroom wardrobes open, showing clothing rods, drawer storage, adjustable shelves and a pull-out hamper"
-                        /></a
-                    >
-                    <figcaption>
-                        <h3>Wardrobes, doors open</h3>
-                        <p>
-                            One layout with hanging space, shelves, concealed
-                            drawers and a pull-out hamper. In the 3D viewer,
-                            switch the wide bay between long hanging, two rods
-                            and shelves, or turn on the angled wall to see how
-                            the cabinetry sits below it.
-                        </p>
-                    </figcaption>
-                </figure>
-                <figure class="view">
-                    <a href={projectRoot + 'assets/upstairs-context.webp'}
-                        ><img
-                            loading="lazy"
-                            src={projectRoot + 'assets/upstairs-context.webp'}
-                            width="1321"
-                            height="713"
-                            alt="Upstairs cutaway showing the proposed closets, bathroom partition and a floor gap without modeled stair steps"
-                        /></a
-                    >
-                    <figcaption>
-                        <h3>Upstairs context</h3>
-                        <p>
-                            The teal wall shows the bathroom doorway beside the
-                            closets. The dashed floor gap marks missing scan
-                            geometry; the stair location and steps are not
-                            verified.
-                        </p>
-                    </figcaption>
-                </figure>
-                <figure class="view">
-                    <a href={projectRoot + 'assets/narrow-walk-in.webp'}
-                        ><img
-                            loading="lazy"
-                            src={projectRoot + 'assets/narrow-walk-in.webp'}
-                            width="1203"
-                            height="803"
-                            alt="Cutaway of the narrow walk-in with segmented hanging rods and a shallow rear shelving bay"
-                        /></a
-                    >
-                    <figcaption>
-                        <h3>Narrow walk-in</h3>
-                        <p>
-                            Segmented hanging rods and shallow rear shelves
-                            preserve the aisle. Final reach and clearance need
-                            on-site measurements.
-                        </p>
-                    </figcaption>
-                </figure>
-            </div>
-        </section>
-        <section class="download" aria-labelledby="download-title">
-            <h2 id="download-title">Take it with you</h2>
-            <div class="links">
-                <div class="files">
-                    <a
-                        href={projectRoot + 'upstairs-closets-offline.html'}
-                        download="Upstairs_Closets_Interactive_Model.html"
-                        >Download interactive HTML</a
-                    ><a
-                        href={projectRoot + 'assets/upstairs-closets.glb'}
-                        download="Upstairs_Closets_Concept.glb"
-                        >Download 3D model (.glb)</a
-                    >
-                </div>
-                <p>
-                    The HTML works offline in a desktop browser. The GLB opens
-                    in compatible 3D software.
-                </p>
-                <p>
-                    Before building, check the heat pump’s clearance, how far
-                    the drawers and hamper can open, and access around the
-                    walk-in.
-                </p>
-            </div>
-        </section>
-        <footer>
-            Illustrative cabinetry and finishes. Measurements and hardware are
-            not final.
-        </footer>
+    <main class="directory" aria-labelledby="title">
+        <p class="meta">Shane Myrick</p>
+        <h1 id="title">Sites</h1>
+        <ul role="list" aria-label="Projects">
+            {
+                sites.map(({ title, href, summary, image }) => (
+                    <li>
+                        <a href={href}>
+                            <img src={image} width="1312" height="482" alt="" />
+                            <div>
+                                <h2>{title}</h2>
+                                <p>{summary}</p>
+                            </div>
+                        </a>
+                    </li>
+                ))
+            }
+        </ul>
     </main>
 </Passage>
+
+<style>
+    .directory {
+        width: min(920px, 100% - 2 * var(--edge));
+        margin: 0 auto;
+        padding: clamp(44px, 9vh, 112px) 0;
+    }
+    .meta {
+        color: var(--gold);
+        font-weight: 700;
+        letter-spacing: 0.12em;
+        text-transform: uppercase;
+        font-size: 0.9rem;
+    }
+    h1, h2 {
+        font-family: Fraunces, serif;
+        letter-spacing: -0.03em;
+        line-height: 1.1;
+    }
+    h1 {
+        font-size: clamp(3.5rem, 8vw, 6.5rem);
+        margin: 0.1em 0 0.45em;
+    }
+    ul {
+        list-style: none;
+        margin: 0;
+        padding: 0;
+        border-top: 1px solid var(--rule);
+    }
+    li {
+        border-bottom: 1px solid var(--rule);
+    }
+    a {
+        display: grid;
+        grid-template-columns: 38% 1fr;
+        align-items: center;
+        gap: clamp(20px, 4vw, 44px);
+        padding: 28px 0;
+        color: inherit;
+        text-decoration: none;
+    }
+    a:hover h2, a:focus-visible h2 {
+        color: var(--gold);
+        text-decoration: underline;
+        text-underline-offset: 0.15em;
+    }
+    img {
+        display: block;
+        width: 100%;
+        height: auto;
+        border-radius: 10px;
+    }
+    h2 {
+        font-size: clamp(1.65rem, 3.5vw, 2.5rem);
+        font-weight: 550;
+    }
+    h2 + p {
+        margin-top: 0.55rem;
+        line-height: 1.5;
+        font-size: 1.05rem;
+    }
+    @media (max-width: 600px) {
+        a {
+            grid-template-columns: 1fr;
+        }
+    }
+</style>
