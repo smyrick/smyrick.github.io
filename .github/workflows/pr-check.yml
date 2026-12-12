@@ -1,23 +1,70 @@
 name: Verify PR Changes
 
-on: [pull_request]
+on: [pull_request, workflow_call]
+
+permissions:
+    contents: read
 
 jobs:
     build:
         runs-on: ubuntu-latest
-
+        timeout-minutes: 10
         steps:
             - uses: actions/checkout@v7
-
             - uses: actions/setup-node@v7
               with:
                   node-version-file: .nvmrc
                   cache: npm
-
             - run: npm install -g npm@11.19.1
-
             - run: npm ci
-
             - run: npm run validate:content
-
             - run: npm run build
+            - uses: actions/upload-artifact@v7
+              with:
+                  name: site-dist
+                  path: dist/
+                  include-hidden-files: true
+                  if-no-files-found: error
+                  retention-days: 7
+
+    test:
+        name: ${{ matrix.name }}
+        needs: build
+        runs-on: ubuntu-latest
+        timeout-minutes: 15
+        strategy:
+            fail-fast: false
+            matrix:
+                include:
+                    - name: Routes, links and metadata
+                      command: npm run test:site
+                    - name: Images, icons and 3D model
+                      command: npm run test:images
+                    - name: Desktop Chromium
+                      browser: chromium
+                      command: npm run test:browser -- --project=chromium
+                    - name: Mobile WebKit
+                      browser: webkit
+                      command: npm run test:browser -- --project=webkit
+        steps:
+            - uses: actions/checkout@v7
+            - uses: actions/setup-node@v7
+              with:
+                  node-version-file: .nvmrc
+                  cache: npm
+            - run: npm install -g npm@11.19.1
+            - run: npm ci
+            - uses: actions/download-artifact@v8
+              with:
+                  name: site-dist
+                  path: dist/
+            - if: matrix.browser
+              run: npx playwright install --with-deps --only-shell ${{ matrix.browser }}
+            - run: ${{ matrix.command }}
+            - name: Save browser screenshots and failure traces
+              if: ${{ !cancelled() && matrix.browser }}
+              uses: actions/upload-artifact@v7
+              with:
+                  name: passage-${{ matrix.browser }}
+                  path: test-results/
+                  retention-days: 7

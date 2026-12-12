@@ -67,19 +67,31 @@ Common frontmatter fields:
 
 Site-wide identity, social links, and default metadata are in `src/site.ts`.
 
-## Build and Deployment
+## Testing and Deployment
 
-Pull requests run:
+After `npm ci`, install the Playwright browsers once and test the production output.
 
 ```bash
-npm ci
+npx playwright install --only-shell chromium webkit
 npm run build
+npm test
 ```
 
-Pushes to `master` build the Astro site and deploy `dist/` to GitHub Pages. `public/CNAME` preserves the `shanemyrick.com` custom domain.
+On Linux, add `--with-deps` to the browser install command if system libraries are missing.
+Playwright starts and stops its own Astro preview on `127.0.0.1:4328`.
+
+Pull requests and Pages builds run these checks in parallel against one copy of `dist/`.
+
+| Command | Coverage |
+| --- | --- |
+| `npm run test:site` | Routes, local links, anchors, social images, sitemap and domain verification files |
+| `npm run test:images` | Image decoding, cameo transparency, icon sizes and the closet model |
+| `npm run test:browser -- --project=chromium` | Desktop navigation, layout, reader and canvas rendering |
+| `npm run test:browser -- --project=webkit` | The same browser checks with an emulated iPhone viewport and touch input |
+
+The Actions run keeps browser screenshots and failure traces for seven days. Pushes to `master` publish the tested artifact to GitHub Pages only after all checks pass. `public/CNAME` preserves the custom domain.
 
 ## Maintenance Notes
 
-- There is no dedicated test suite; `npm run build` is the main regression check.
 - The site intentionally has no client framework runtime.
 - The live site updates only after GitHub Actions rebuilds and publishes from `master`.

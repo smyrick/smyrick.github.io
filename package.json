@@ -18,6 +18,10 @@
     "format": "prettier --write .",
     "start": "ASTRO_TELEMETRY_DISABLED=1 astro dev",
     "serve": "ASTRO_TELEMETRY_DISABLED=1 astro preview",
+    "test": "npm run test:site && npm run test:images && npm run test:browser",
+    "test:site": "node --test --test-isolation=none tests/site.test.mjs",
+    "test:images": "node --test --test-isolation=none tests/images.test.mjs",
+    "test:browser": "playwright test",
     "validate:content": "ASTRO_TELEMETRY_DISABLED=1 astro sync"
   },
   "dependencies": {
@@ -28,6 +32,8 @@
     "tailwindcss": "^4.3.5"
   },
   "devDependencies": {
+    "@playwright/test": "1.66.0",
+    "parse5": "8.1.1",
     "prettier": "^3.8.4",
     "prettier-plugin-astro": "^0.14.1"
   }
