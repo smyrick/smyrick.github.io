@@ -181,6 +181,8 @@ The Crossing log opens on demand. Its percentages are long-run frequencies, incl
 
 Whole percentages in each group use largest-remainder rounding to total 100%. Combinations below 1% show `<1%` alongside their one-in-N odds. Only a crossing with the trio on the ledge adds a fifth row. The row sparkles on opening and uses static stars with reduced motion.
 
+`public/passage/ferries.js` draws the same vessel in the scene, Crossing log and ferry gallery. The ten names and three-letter codes follow [WSDOT’s VesselWatch app](https://github.com/WSDOT/wsdot-ios-app/blob/042fe63b2488130d3d51c054cc4145f3706468e5/wsdot/VesselWatchViewController.swift). The [archived VesselWatch manifest](https://github.com/anstosa/ferry.fyi/blob/d28cd84399c7442a7123e82dedbc647e4da50953/client/lib/generated/vessel-assets.json) links each vessel to its WSDOT profile. The [side elevations](https://github.com/anstosa/ferry.fyi/tree/d28cd84399c7442a7123e82dedbc647e4da50953/client/static/images/vessels) share an outline within each class. Our illustrations use those class silhouettes with enlarged names and compressed size differences for readability. Cabin lights, gallery backdrops and selection weights are artistic choices independent of service assignments.
+
 Music defaults to off. The sound menu remembers the visitor's track choice, and volume starts at 18%. Verify all four views with reduced motion enabled as well.
 
 ## Deployment

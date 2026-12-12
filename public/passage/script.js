@@ -20,17 +20,18 @@ const sky = SeattleSky.connect(requestPaint, reduce);
 const soundtrack = PassageSound.connect();
 
 // The weights are for this illustration, independent of actual WSF assignments.
+// Name, class, draw weight, and WSDOT VesselWatch abbreviation.
 const fleet = [
-    ['Tacoma', 'Jumbo Mark II', 17],
-    ['Wenatchee', 'Jumbo Mark II', 15],
-    ['Puyallup', 'Jumbo Mark II', 14],
-    ['Chimacum', 'Olympic', 12],
-    ['Suquamish', 'Olympic', 9],
-    ['Tokitae', 'Olympic', 10],
-    ['Samish', 'Olympic', 8],
-    ['Salish', 'Kwa-di Tabil', 6],
-    ['Kennewick', 'Kwa-di Tabil', 5],
-    ['Chetzemoka', 'Kwa-di Tabil', 4],
+    ['Tacoma', 'Jumbo Mark II', 17, 'TAC'],
+    ['Wenatchee', 'Jumbo Mark II', 15, 'WEN'],
+    ['Puyallup', 'Jumbo Mark II', 14, 'PUY'],
+    ['Chimacum', 'Olympic', 12, 'CHI'],
+    ['Suquamish', 'Olympic', 9, 'SUQ'],
+    ['Tokitae', 'Olympic', 10, 'TOK'],
+    ['Samish', 'Olympic', 8, 'SAM'],
+    ['Salish', 'Kwa-di Tabil', 6, 'SAL'],
+    ['Kennewick', 'Kwa-di Tabil', 5, 'KEN'],
+    ['Chetzemoka', 'Kwa-di Tabil', 4, 'CHZ'],
 ];
 const birds = [
     ['Glaucous-winged gulls', 54],
@@ -128,7 +129,8 @@ function describeTrip() {
     const [ferry, bird, marine, shore] = chances;
     const wildlife = bird * marine * shore;
     const full = ferry * wildlife * (hasCameo() ? cameoFrequency : 1 - cameoFrequency);
-    $('#ferryLabel').textContent = 'Ferry · ' + fleet[trip[0]][1] + ' class';
+    const [, kind, , code] = fleet[trip[0]];
+    $('#ferryLabel').textContent = code + ' · ' + kind + ' class';
     updateCameoEntry();
     draws.forEach((draw, i) => {
         $('#' + subjects[i] + 'Name').textContent = collections[i][trip[i]].name;
@@ -180,14 +182,24 @@ function fillCatalog(list) {
         collections[group].forEach(({ name, place }, index) => {
             const item = document.createElement('li');
             const picture = document.createElement('canvas');
-            picture.width = 300;
-            picture.height = 200;
+            const ship = group === 0;
+            picture.width = ship ? 900 : 300;
+            picture.height = ship ? 312 : 200;
             picture.className = subjects[group];
             picture.setAttribute('aria-hidden', 'true');
             paintPortrait(picture, subjects[group], index);
             const label = document.createElement('small');
-            label.textContent = place + ' · ' + draws[group].label(index);
+            const category = ship ? fleet[index][3] + ' · ' + place : place;
+            label.textContent = category + ' · ' + draws[group].label(index);
             item.append(picture, name, label);
+            if (ship && fleet[index - 1]?.[1] !== place) {
+                const clue = document.createElement('p');
+                clue.className = 'fleet-clue';
+                const heading = document.createElement('strong');
+                heading.textContent = place + ' class';
+                clue.append(heading, FerryArt.classes[place].clue);
+                item.prepend(clue);
+            }
             item.dataset.group = group;
             item.dataset.index = index;
             list.append(item);
@@ -311,10 +323,7 @@ function buildScene() {
     const ship = trip[0];
     paintedShip = ship;
     let lighting = 0;
-    const vesselScale = (index) => {
-        const kind = fleet[index][1];
-        return kind === 'Kwa-di Tabil' ? 0.84 : kind === 'Jumbo Mark II' ? 1.12 : 0.98;
-    };
+    const vesselScale = (index) => FerryArt.classes[fleet[index][1]].scale;
     const W = small ? 1000 : 1600,
         viewportWidth = canvas.clientWidth;
     let H = (canvas.clientHeight * W) / viewportWidth;
@@ -625,8 +634,7 @@ function buildScene() {
         });
     });
     const ferry = litPlate(-450, -124, 645, 180, 3, (palette) => drawFerry(ship, palette));
-    function drawFerry(index, { glow, peach, fir, deep, harbor }) {
-        const [name, kind] = fleet[index];
+    function drawFerry(index, { day, glow, fir }) {
         scatter(72, () => {
             c.globalAlpha = rand(0.22, 0.88);
             wave(rand() > 0.36 ? light : glow, rand(-368, -75), rand(1, 17), rand(12, 113), rand(1, 3));
@@ -636,72 +644,45 @@ function buildScene() {
             wave(rand() > 0.25 ? fir : light, rand(-105, 105), rand(2, 36), rand(5, 56), rand(1, 4));
         });
         c.globalAlpha = 1;
-        fill(deep, 'M-132 -21L-89 -12H92L132 -21L111 0H-112Z');
-        fill(
-            light,
-            'M-118 -15H118L111 -10H-111Z M-88 -16V-37L-77 -48H77L88 -37V-16Z M-65 -48V-60H65V-48Z M-73 -60L-76 -71H-43L-46 -60Z M46 -60L43 -71H76L73 -60Z'
-        );
-        fill(
-            fir,
-            'M-123 -20H123V-16H-123Z M-98 -40H98L89 -37H-89Z M-83 -51H83V-48H-83Z M-76 -73H-43V-70H-76Z M43 -73H76V-70H43Z M-41 -60V-79H-27V-60Z M27 -60V-79H41V-60Z M-88 -29H88V-20H-88Z'
-        );
-        fill(peach, 'M-41 -77H-27V-74H-41Z M27 -77H41V-74H27Z');
-        for (let x = -83; x < 86; x += 12) rect(light, x, -29, 2, 9);
-        for (let x = -82; x < 84; x += 6) rect(rand() > 0.45 ? peach : harbor, x, -35, 4, 4);
-        for (let x = -63; x < 64; x += 6) rect(harbor, x, -58, 4, 5);
-        for (let x = -71; x < -45; x += 6) {
-            rect(harbor, x, -68, 4, 6);
-            rect(harbor, x + 119, -68, 4, 6);
-        }
-        line(fir, 'M0 -60V-103M-11 -87H11M-7 -96H7M-9 -60L0 -89L9 -60M58 -73V-81M-58 -73V-81', 1.8);
-        if (kind === 'Jumbo Mark II') {
-            for (const sign of [-1, 1])
-                at(
-                    0,
-                    0,
-                    sign,
-                    () => {
-                        rect('#fff5d6', 78, -46, 24, 10);
-                        rect('#154746', 75, -49, 31, 4);
-                        rect(fir, 82, -44, 17, 4);
-                        rect(fir, 49, -85, 16, 11);
-                        rect(peach, 51, -82, 12, 3);
-                        rect(light, 101, -30, 3, 13);
-                    },
-                    1
-                );
-        } else if (kind === 'Kwa-di Tabil') {
-            rect('#ffe4b6', -47, -72, 94, 9);
-            rect('#174644', -47, -74, 94, 4);
-            rect(fir, -28, -69, 56, 6);
-        } else {
-            for (const sign of [-1, 1])
-                at(
-                    0,
-                    0,
-                    sign,
-                    () => {
-                        rect(fir, 12, -89, 8, 29);
-                        rect(peach, 12, -85, 8, 4);
-                        rect(light, 60, -93, 1.7, 20);
-                        rect(light, 56, -88, 10, 1.5);
-                    },
-                    1
-                );
-        }
-        rect('#146351', -86, -18, 172, 3);
-        rect('#fff4d9', -37, -13, 74, 11);
-        c.save();
-        c.scale(-1, 1);
-        c.font = 'bold 9px DM,sans-serif';
-        c.textAlign = 'center';
-        c.fillStyle = '#123844';
-        c.fillText(name.toUpperCase(), 0, -4, 70);
-        c.restore();
-        fill('#ff5755', 'M0 -103L-23 -99L0 -96Z');
-        line(deep, 'M-85 -20L-93 -37M85 -20L93 -37M117 -20V-33M-117 -20V-33', 2);
+        FerryArt.draw(c, fleet[index], day);
         wave(light, 83, 1, 121, 4);
         wave(light, -92, 1, 84, 3);
+    }
+    // Sister ships share a hull. The gallery gives each a different sky and viewpoint.
+    const portraitSkies = {
+        TAC: ['#82c9df', 0.17, 'rainier'],
+        WEN: ['#f39d80', 0.81, 'city'],
+        PUY: ['#b4aadb', 0.32, 'beacon'],
+        CHI: ['#71bfb4', 0.13, 'rainier'],
+        SUQ: ['#e1a3ae', 0.80, 'city'],
+        TOK: ['#80bed4', 0.68, 'beacon'],
+        SAM: ['#ababc9', 0.22, 'rainier'],
+        SAL: ['#f4b281', 0.26, 'city'],
+        KEN: ['#8acbd1', 0.76, 'beacon'],
+        CHZ: ['#a7b2e0', 0.18, 'rainier'],
+    };
+    function ferryPortrait(index, wide) {
+        const width = wide ? 600 : 300;
+        const horizon = wide ? 135 : 130;
+        const [tint, sun, view] = portraitSkies[fleet[index][3]];
+        c.save();
+        if (wide) c.scale(1.5, 1.5);
+        rect(gradient(0, horizon, tint, '#ffe8bb'), 0, 0, width, horizon);
+        const x = width * sun;
+        const y = 49 + (index % 3) * 15;
+        halo(x, y, 94, '#ffecb491');
+        circle(light, x, y, 34);
+        if (wide && view === 'rainier') rainier(width - x, 30, 0.36);
+        coast(0, horizon, width / W, wide ? 0.32 : 0.23);
+        if (wide && view === 'city') city(width - x - 54, horizon, 0.25);
+        rect(gradient(horizon, 208, '#97d4c4', '#246277'), 0, horizon, width, 208 - horizon);
+        if (wide && view === 'beacon') {
+            const side = sun > 0.5 ? 1 : -1;
+            at(side === 1 ? 45 : 555, 142, side * 0.37, () => beacon(0, 0), 0.37);
+        }
+        const scale = wide ? 0.66 + vesselScale(index) : 1.02;
+        at(width / 2, wide ? 169 : 156, -scale, () => drawFerry(index, dayPaint), scale);
+        c.restore();
     }
     // A portrait reuses the scene's drawing routines without rolling a new trip
     // or advancing the landscape's seeded stream of window lights and ripples.
@@ -709,15 +690,10 @@ function buildScene() {
         const sceneContext = c;
         const sceneSeed = seed;
         c = canvas.getContext('2d');
-        c.clearRect(0, 0, 300, 200);
+        c.clearRect(0, 0, canvas.width, canvas.height);
         if (subject === 'ferry') {
             seed = 187 + index;
-            const tint = ['#96d6e1', '#f19c86', '#bdb3d9', '#86c8be'][index % 4];
-            rect(gradient(0, 145, tint, '#ffe7c0'), 0, 0, 300, 145);
-            circle(light, index % 2 ? 223 : 77, 60, 36);
-            coast(0, 136, 300 / W, 0.23);
-            rect(gradient(136, 200, '#8cc7c5', '#367b8b'), 0, 136, 300, 64);
-            at(150, 161, -0.94 * vesselScale(index), () => drawFerry(index, dayPaint), 1.08);
+            ferryPortrait(index, canvas.width > 300);
         } else if (subject === 'bird') {
             const [x, y, scale] = [
                 [87, 110, 1.23],
@@ -776,7 +752,11 @@ function buildScene() {
         beacon(112, 202, 0.56);
         drawFlock(trip[1], 350, 47, 0.62, 0.5, 1);
         at(859, 202, -0.26, () => trees(0, 0), 0.26);
-        at(481, 238, -1.45 * vesselScale(ship), () => ferry(0, 0), 1.45);
+        const scale = 1.57 * vesselScale(ship);
+        const sceneSeed = seed;
+        seed = 187 + ship;
+        at(482, 238, -scale, () => drawFerry(ship, day ? dayPaint : nightPaint), scale);
+        seed = sceneSeed;
         c = sceneContext;
         draws.forEach((_, i) => paintPortrait($('#' + subjects[i] + 'Art'), subjects[i], trip[i]));
         if (hasCameo()) paintCameo(0);
