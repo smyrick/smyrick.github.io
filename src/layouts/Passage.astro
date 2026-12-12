@@ -8,11 +8,13 @@ import { site } from '../site';
 
 interface Props {
     post?: BlogPost;
+    project?: { title: string; description: string };
 }
 
-const { post } = Astro.props;
-const root = post ? '/' : '';
-const section = !post ? 'home' : post.data.type === 'talk' ? 'talks' : 'writing';
+const { post, project } = Astro.props;
+const section = project ? 'sites' : !post ? 'home' : post.data.type === 'talk' ? 'talks' : 'writing';
+const home = section === 'home';
+const root = home ? '' : '/';
 ---
 
 <!doctype html>
@@ -23,16 +25,18 @@ const section = !post ? 'home' : post.data.type === 'talk' ? 'talks' : 'writing'
         <meta name="theme-color" content="#1d1b40" />
         <link rel="icon" href="/favicon.svg" type="image/svg+xml" />
         <Seo
-            title={post?.data.title}
-            path={post?.data.path}
+            title={project?.title ?? post?.data.title}
+            path={project ? Astro.url.pathname : post?.data.path}
             image={post?.data.featuredImage}
-            description={post ? postDescription(post) : site.description}
+            description={post ? postDescription(post) : project?.description ?? site.description}
             article={!!post}
         />
+        {project && <meta name="robots" content="noindex, nofollow" />}
+        {project && <meta name="referrer" content="no-referrer" />}
         <link rel="stylesheet" href="/passage/style.css" />
         <LegacyCacheCleanup />
     </head>
-    <body class:list={{ 'is-reading': !!post }}>
+    <body class:list={{ 'is-reading': !home }}>
         <header>
             <a href={root + '#home'} class="portrait" aria-label={site.name + ' home'}>
                 <Image src={profileImage} alt={site.name} width={160} height={160} loading="eager" />
@@ -47,7 +51,7 @@ const section = !post ? 'home' : post.data.type === 'talk' ? 'talks' : 'writing'
                 <a href={root + '#talks'} aria-current={section === 'talks' ? 'location' : undefined}
                     >Talks</a
                 >
-                <a href="https://sites.shanemyrick.com/">Sites</a>
+                <a href="/sites/" aria-current={project ? 'page' : undefined}>Sites</a>
                 <button type="button" id="light" aria-label="Switch to day" title="Switch to day">
                     <svg
                         viewBox="0 0 32 32"
@@ -125,7 +129,7 @@ const section = !post ? 'home' : post.data.type === 'talk' ? 'talks' : 'writing'
         <script is:inline src="/passage/sky.js" defer></script>
         <script is:inline src="/passage/reader.js" defer></script>
         {
-            !post && (
+            home && (
                 <Fragment>
                     <script is:inline src="/passage/shore.js" defer />
                     <script is:inline src="/passage/script.js" defer />
