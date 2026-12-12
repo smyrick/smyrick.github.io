@@ -4,7 +4,9 @@ Astro renders the site to static HTML at build time. Tailwind runs through Vite.
 
 ## JavaScript modules
 
-The project uses native ES modules (`"type": "module"` in `package.json`). Keep shared logic in `src/lib/` and shared browser scripts in `src/scripts/`. Astro bundles those scripts. Passage serves its own browser modules and local fonts directly from `public/passage/`.
+The project uses native ES modules (`"type": "module"` in `package.json`). Keep shared logic in `src/lib/`, shared browser scripts in `src/scripts/`, and the crossing in `src/passage/`.
+
+Astro and Vite bundle the scripts, stylesheet, fonts and artwork into `dist/_astro/`. Each filename includes a content hash. When an asset changes, the build updates its URL and the files that reference it. Browsers can reuse unchanged files. GitHub Pages controls how long browsers may reuse the HTML that points to each build.
 
 ## Routes and layout
 
@@ -78,7 +80,7 @@ The Crossing log opens on demand. Its percentages are long-run frequencies, incl
 
 Whole percentages in each group use largest-remainder rounding to total 100%. Combinations below 1% show `<1%` alongside their one-in-N odds. Only a crossing with the trio on the ledge adds a fifth row. The row sparkles on opening and uses static stars with reduced motion.
 
-`public/passage/ferries.js` draws the same vessel in the scene, Crossing log and ferry gallery. The ten names and three-letter codes follow [WSDOT’s VesselWatch app](https://github.com/WSDOT/wsdot-ios-app/blob/042fe63b2488130d3d51c054cc4145f3706468e5/wsdot/VesselWatchViewController.swift). The [archived VesselWatch manifest](https://github.com/anstosa/ferry.fyi/blob/d28cd84399c7442a7123e82dedbc647e4da50953/client/lib/generated/vessel-assets.json) links each vessel to its WSDOT profile. The [side elevations](https://github.com/anstosa/ferry.fyi/tree/d28cd84399c7442a7123e82dedbc647e4da50953/client/static/images/vessels) share an outline within each class. Our illustrations use those class silhouettes with enlarged names and compressed size differences for readability. Cabin lights, gallery backdrops and selection weights are artistic choices independent of service assignments.
+`src/passage/ferries.js` draws the same vessel in the scene, Crossing log and ferry gallery. The ten names and three-letter codes follow [WSDOT’s VesselWatch app](https://github.com/WSDOT/wsdot-ios-app/blob/042fe63b2488130d3d51c054cc4145f3706468e5/wsdot/VesselWatchViewController.swift). The [archived VesselWatch manifest](https://github.com/anstosa/ferry.fyi/blob/d28cd84399c7442a7123e82dedbc647e4da50953/client/lib/generated/vessel-assets.json) links each vessel to its WSDOT profile. The [side elevations](https://github.com/anstosa/ferry.fyi/tree/d28cd84399c7442a7123e82dedbc647e4da50953/client/static/images/vessels) share an outline within each class. Our illustrations use those class silhouettes with enlarged names and compressed size differences for readability. Cabin lights, gallery backdrops and selection weights are artistic choices independent of service assignments.
 
 Music defaults to off. The sound menu remembers the visitor's track choice, and volume starts at 18%. Verify all four views with reduced motion enabled as well.
 

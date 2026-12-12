@@ -48,7 +48,7 @@ test('the scene stays the same size when the mobile toolbar moves', async ({
     page,
 }) => {
     // Playwright resizes all viewport units together. A toolbar changes only dvh.
-    await page.route('**/passage/style.css*', async (route) => {
+    await page.route('**/*.css', async (route) => {
         const response = await route.fetch();
         const body = (await response.text())
             .replaceAll('100lvh', '830px')

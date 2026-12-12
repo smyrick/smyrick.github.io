@@ -46,6 +46,13 @@ function checkReference(source, ref) {
         path + '.html',
     ].find((key) => files.has(key));
     assert.ok(target, `${source} links to missing ${ref}`);
+    if (/\.(js|css)$/.test(path)) {
+        assert.match(
+            path,
+            /^\/_astro\/.+\.[\w-]+\.(js|css)$/,
+            `${source} should use a hashed build URL for ${ref}`
+        );
+    }
     if (url.hash && pages.has(target)) {
         const id = decodeURIComponent(url.hash.slice(1));
         assert.ok(

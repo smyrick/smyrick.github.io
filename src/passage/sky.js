@@ -1,8 +1,7 @@
-import './suncalc.js';
+import { SunCalc } from './suncalc.js';
 
 // Local Seattle ephemeris. These illustrated stops deliberately compress the twilight hours.
 export const SeattleSky = (() => {
-    const { SunCalc } = globalThis;
     const lat = 47.6062,
         lon = -122.3321,
         zone = 'America/Los_Angeles';

@@ -1,5 +1,5 @@
 {
-  "public/passage/ferries.js": {
+  "src/passage/ferries.js": {
     "complexity": {
       "count": 1
     },
@@ -13,7 +13,7 @@
       "count": 1
     }
   },
-  "public/passage/script.js": {
+  "src/passage/script.js": {
     "complexity": {
       "count": 10
     },
@@ -33,12 +33,9 @@
       "count": 2
     }
   },
-  "public/passage/shore.js": {
+  "src/passage/shore.js": {
     "complexity": {
       "count": 1
-    },
-    "max-lines-per-function": {
-      "count": 2
     },
     "max-params": {
       "count": 5
@@ -47,7 +44,7 @@
       "count": 1
     }
   },
-  "public/passage/sky.js": {
+  "src/passage/sky.js": {
     "complexity": {
       "count": 2
     },
@@ -64,7 +61,7 @@
       "count": 1
     }
   },
-  "public/passage/sound.js": {
+  "src/passage/sound.js": {
     "complexity": {
       "count": 4
     },

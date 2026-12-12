@@ -22,7 +22,7 @@ Primary source areas:
 - `src/lib/` - Small helpers for posts and formatting.
 - `src/scripts/` - Browser behavior loaded by Astro templates.
 - `src/styles/` - Global CSS and Tailwind import.
-- `public/passage/` - Passage browser modules, art, fonts, and styles.
+- `src/passage/` - Passage browser modules, art, fonts, and styles bundled by Astro.
 - `public/` - Files copied directly to the published site.
 - `research/` - Pre-draft research and notes (not built or validated; see `research/README.md`).
 

@@ -1,4 +1,5 @@
 ---
+import favicon from '../assets/favicon.svg?url&no-inline';
 import { profileImage, socialImageUrl } from '../lib/images.js';
 import { site } from '../site.js';
 
@@ -19,7 +20,7 @@ const imageUrl = await socialImageUrl(image);
 <meta name="description" content={description} />
 <link rel="canonical" href={canonical} />
 <link rel="icon" href="/favicon.ico" sizes="16x16 32x32 48x48" />
-<link rel="icon" href="/favicon.svg?v=2" type="image/svg+xml" sizes="any" />
+<link rel="icon" href={favicon} type="image/svg+xml" sizes="any" />
 <link rel="apple-touch-icon" href="/apple-touch-icon.png" sizes="180x180" />
 <meta property="og:url" content={canonical} />
 <meta property="og:type" content={article ? 'article' : 'website'} />

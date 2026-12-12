@@ -7,6 +7,10 @@ test('names match the purpose of each directory', () => {
         'src/components/PostCard.astro',
         'src/pages/blog/[...slug].astro',
         'src/lib/post-meta.js',
+        'src/passage/reader.js',
+        'src/passage/style.css',
+        'src/passage/fraunces.woff2',
+        'src/passage/ledge.webp',
         'tests/blog-links.test.js',
         'public/CNAME',
     ]) {
@@ -17,6 +21,7 @@ test('names match the purpose of each directory', () => {
 test('unknown types, hidden files and inconsistent names fail closed', () => {
     for (const path of [
         'public/photo.avif',
+        'public/passage/reader.js',
         'public/.env',
         'public/images/.svg',
         'public/README',

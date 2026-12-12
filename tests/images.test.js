@@ -19,7 +19,9 @@ for (const file of images) {
 }
 
 test('The ledge cutout preserves its transparent background and the coordinates used by shore.js', async () => {
-    const painting = sharp('dist/passage/ledge.webp');
+    const [ledge] = globSync('dist/_astro/ledge.*.webp');
+    assert.ok(ledge, 'Missing ledge artwork');
+    const painting = sharp(ledge);
     const { width, height, hasAlpha } = await painting.metadata();
     assert.equal(width / height, 3 / 2);
     assert.ok(hasAlpha);

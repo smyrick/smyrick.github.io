@@ -4,7 +4,7 @@ Follow the [quick start](README.md#quick-start) to install dependencies and star
 
 ## JavaScript
 
-Use `.js` files with `import` and `export`. Include the file extension on relative imports, for example `import { site } from '../site.js'`. Keep templates in `.astro` files and shared browser behavior in `src/scripts/`. Passage modules live in `public/passage/`.
+Use `.js` files with `import` and `export`. Include the file extension on relative imports, for example `import { site } from '../site.js'`. Keep templates in `.astro` files and shared browser behavior in `src/scripts/`. Passage modules and assets live in `src/passage/`. Import them with relative paths so the build updates their URLs automatically.
 
 ## Reviewable changes
 

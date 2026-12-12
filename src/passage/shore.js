@@ -1,3 +1,6 @@
+import { cutOutLedge } from './ledge.js';
+import ledgeUrl from './ledge.webp?url';
+
 // The ledge and shoreline share the same hand-drawn profiles and landscape palette.
 export const Shore = (() => {
     // Local coordinates are relative to the foot of the lighthouse. Keep the
@@ -411,26 +414,7 @@ export const Shore = (() => {
         if (painting) return;
         painting = new Image();
         painting.onload = () => {
-            // The log keeps the full painting. In the scene, follow the palm, boots
-            // and paws so the existing basalt, grass and highlights show through.
-            sunlit = document.createElement('canvas');
-            sunlit.width = painting.naturalWidth;
-            sunlit.height = painting.naturalHeight;
-            const day = sunlit.getContext('2d');
-            day.scale(sunlit.width / 1536, sunlit.height / 1024);
-            day.clip(new Path2D(
-                'M0 0H1536V580L1412 593L1397 708Q1464 736 1495 715L1485 683L1519 691V730' +
-                'L1491 751L1437 757L1364 752L1173 755L1165 743L1188 721L1245 719L1167 680' +
-                'L1155 740L1148 769L1099 770L1091 749L1115 728L1122 680L1086 679L1090 753' +
-                'L1063 762L1027 757L1027 740L1049 721L1054 680' +
-                'L967 670L994 830L984 843L1011 884L1062 902L1076 942L1058 962L942 965L908 949' +
-                'L908 885L884 787L848 658L818 681L836 865L818 874L846 915L883 926L898 966L890 996' +
-                'L825 999L719 982L715 894L706 866L680 725L589 706L607 831L601 840L637 899L678 912' +
-                'L696 943L693 972L615 976L503 957L498 835L513 793L476 705L405 710L372 846L362 871' +
-                'L399 915L439 937L455 987L446 1000L346 1005L250 984L262 833L277 727L230 702L140 678' +
-                'L158 693L147 698L107 694L82 710L53 710L29 702Q39 682 64 674L83 649L58 584L0 570Z'
-            ));
-            day.drawImage(painting, 0, 0, 1536, 1024);
+            sunlit = cutOutLedge(painting);
             moonlit = document.createElement('canvas');
             moonlit.width = sunlit.width;
             moonlit.height = sunlit.height;
@@ -455,7 +439,7 @@ export const Shore = (() => {
             ctx.fillRect(0, 70, 44, 72);
             repaint();
         };
-        painting.src = '/passage/ledge.webp';
+        painting.src = ledgeUrl;
     }
     function drawCameo(ctx, x, y, scale, time, lighting) {
         if (!moonlit) return;
@@ -470,8 +454,14 @@ export const Shore = (() => {
         } else {
             // Small contact shadows on the two shelves.
             const { fill } = brushes(ctx, time);
-            fill('#0b112b99', 'M4 112L17 109L43 113L69 117L39 117L23 113L11 115Z M57 111L136 109L168 113L151 118L81 117Z M159 121L199 117L232 118L241 121L214 122L176 124Z');
-            fill('#090f2599', 'M37 157L65 155L82 159L74 162L45 161ZM76 153L101 151L119 155L109 158L88 157ZM112 157L137 154L154 158L143 162L120 161ZM143 152L163 150L179 153L168 156L150 156Z');
+            fill(
+                '#0b112b99',
+                'M4 112L17 109L43 113L69 117L39 117L23 113L11 115Z M57 111L136 109L168 113L151 118L81 117Z M159 121L199 117L232 118L241 121L214 122L176 124Z'
+            );
+            fill(
+                '#090f2599',
+                'M37 157L65 155L82 159L74 162L45 161ZM76 153L101 151L119 155L109 158L88 157ZM112 157L137 154L154 158L143 162L120 161ZM143 152L163 150L179 153L168 156L150 156Z'
+            );
             if (lighting < 1) ctx.drawImage(sunlit, 0, 0, width, height);
         }
         if (lighting > 0) {
