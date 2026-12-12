@@ -49,30 +49,29 @@ const pick = (n, skip) => {
     const x = Math.floor(Math.random() * (n - (skip >= 0 ? 1 : 0)));
     return skip >= 0 && x >= skip ? x + 1 : x;
 };
-let trip, visitor, visitorArt, paintedShip;
+const trio = Shore.trio();
+let trip, visitor, paintedShip;
+const hasCameo = () => trip[4] === 1;
 function planTrip() {
     const last = trip || readSetting('trip')?.split(',').map(Number) || [];
     const different = (n, i) => pick(n, last[i] >= 0 && last[i] < n ? last[i] : -1);
-    const rare = Shore.wildlife.length;
-    const shore = Math.random() < 0.01 ? rare : different(rare, 3);
+    const cameo = last[4] !== 1 && Math.random() < 0.01;
     chooseTrip([
         different(fleet.length, 0),
         different(birds.length, 1),
         different(swimmers.length, 2),
-        shore,
+        different(Shore.wildlife.length, 3),
+        Number(cameo),
     ]);
     remember('trip', trip.join(','));
 }
 function chooseTrip(next) {
     const [ship, flock, pod, shore] = next;
-    if (trip?.[3] !== shore) {
-        visitor = Shore.wildlife[shore] || Shore.cameo;
-        visitorArt = Shore.sprite(visitor);
-        guide.classList.toggle('rare', visitor === Shore.cameo);
-        $('#shoreLabel').textContent = visitor === Shore.cameo ? 'Rare sighting' : 'At the lighthouse';
-        $('#shoreName').textContent = visitor.name;
-    }
     trip = next;
+    visitor = Shore.wildlife[shore];
+    guide.classList.toggle('rare', hasCameo());
+    $('#shoreLabel').textContent = hasCameo() ? 'Rare sighting' : visitor.place;
+    $('#shoreName').textContent = hasCameo() ? Shore.cameo.name : visitor.name;
     const [name, kind] = fleet[ship];
     $('#vessel').textContent = $('#guideName').textContent = 'M/V ' + name;
     $('#log').setAttribute('aria-label', 'Crossing log for M/V ' + name);
@@ -82,21 +81,21 @@ function chooseTrip(next) {
         birds[flock].toLowerCase() +
         ' over the Sound and ' +
         swimmers[pod] +
-        ' beyond the lighthouse.';
+        ' beyond the lighthouse.' +
+        (hasCameo() ? ' Also spotted: ' + visitor.name + ' ' + visitor.place.toLowerCase() + '.' : '');
     requestPaint();
 }
 function paintVisitor(time) {
     const portrait = $('#visitorArt');
     const entry = portrait.getContext('2d');
-    const zoom = Math.floor(
-        Math.min((portrait.width - 4) / visitorArt.width, (portrait.height - 2) / visitorArt.height)
-    );
     entry.clearRect(0, 0, portrait.width, portrait.height);
-    visitorArt.draw(
+    if (!hasCameo()) return Shore.portrait(entry, visitor);
+    const zoom = Math.floor(Math.min((portrait.width - 4) / trio.width, (portrait.height - 2) / trio.height));
+    trio.draw(
         entry,
         portrait.width / 2,
-        (portrait.height + zoom * visitorArt.height) / 2,
-        zoom * visitorArt.height,
+        (portrait.height + zoom * trio.height) / 2,
+        zoom * trio.height,
         time
     );
 }
@@ -113,17 +112,20 @@ guide.addEventListener('click', (e) => {
     const r = guide.getBoundingClientRect();
     if (e.clientX < r.left || e.clientX > r.right || e.clientY < r.top || e.clientY > r.bottom) guide.close();
 });
-document.querySelectorAll('.shuffle').forEach(
-    (button) =>
-        (button.onclick = () => {
-            window.passage.randomize();
-            if (!reduce.matches) $('#vessel').animate([{ opacity: 0 }, { opacity: 1 }], { duration: 460 });
-            const notice = $('#message');
-            clearTimeout(clearMessage);
-            notice.textContent = 'Now sailing on ' + $('#vessel').textContent;
-            clearMessage = setTimeout(() => (notice.textContent = ''), 1650);
-        })
-);
+$('#wildlifeGuide').addEventListener('toggle', function () {
+    const list = this.querySelector('ul');
+    if (!this.open || list.children.length) return;
+    for (const animal of Shore.wildlife) {
+        const item = document.createElement('li');
+        const picture = document.createElement('canvas');
+        picture.width = 300;
+        picture.height = 200;
+        picture.setAttribute('aria-hidden', 'true');
+        Shore.portrait(picture.getContext('2d'), animal);
+        item.append(picture, animal.name);
+        list.append(item);
+    }
+});
 
 function active(stop) {
     if (stop === lastStop) return;
@@ -154,7 +156,7 @@ function route() {
         $('#' + stop).scrollIntoView();
         active(stop);
         requestPaint();
-        if (visitor === Shore.cameo && location.hash === '#portrait') requestAnimationFrame(showLog);
+        if (hasCameo() && location.hash === '#portrait') requestAnimationFrame(showLog);
         else if (guide.open) guide.close();
     }
 }
@@ -1194,7 +1196,9 @@ function buildScene() {
                     '#52664d',
                     'M27 -49L23 -57L31 -53L31 -59L36 -52L41 -53L38 -48Z M95 -49L99 -56L100 -51L110 -54L103 -47Z'
                 );
-                visitorArt.draw(c, 66, -48, visitor.height, reduce.matches ? 0 : time);
+                const motionTime = reduce.matches ? 0 : time;
+                Shore.habitat(c, visitor, motionTime, lighting);
+                if (hasCameo()) trio.draw(c, 66, -48, Shore.cameo.height, motionTime);
                 at(0, -234, 1, () => {
                     c.rotate(0.09 * Math.sin(time * 0.46));
                     const beam = c.createLinearGradient(0, 0, 440, 0);
@@ -1263,7 +1267,7 @@ function buildScene() {
                 : [
                       [0, left],
                       [0.49, mid],
-                      [0.73, right],
+                      [0.625, right],
                   ]
             ).forEach(([t, color]) => veil.addColorStop(t, color));
             c.globalAlpha = shade * (1 - d);
@@ -1298,7 +1302,7 @@ function frame(now) {
         paintLog();
         logDirty = false;
     }
-    if (guide.open && visitor === Shore.cameo) paintVisitor(reduce.matches ? 0 : clock);
+    if (guide.open && hasCameo()) paintVisitor(reduce.matches ? 0 : clock);
     $('.bio').style.opacity = 1 - ease((progress - 0.03) * 3.55);
     $('.crossing').style.opacity = 1 - ease(progress * 4);
     $('.crossing').inert = progress > 0.22;
@@ -1316,12 +1320,14 @@ function rebuild() {
     requestPaint();
 }
 // The public controls use the same scene state as the optional console and phone picker.
-const subjects = ['ferry', 'bird', 'marine', 'shore'];
+const subjects = ['ferry', 'bird', 'marine', 'shore', 'cameo'];
+const aliases = { boat: 'ferry', animal: 'shore' };
 const options = {
     ferry: fleet.map(([name]) => name.toLowerCase()),
     bird: ['gulls', 'eagle', 'geese'],
     marine: ['orcas', 'seals', 'humpback'],
-    shore: [...Shore.wildlife, Shore.cameo].map((item) => item.id),
+    shore: Shore.wildlife.map((item) => item.id),
+    cameo: [false, true],
     time: SeattleSky.modes,
     section: [...stops],
     music: PassageSound.tracks,
@@ -1367,7 +1373,12 @@ function setScene(changes) {
         throw new TypeError('Expected a scene options object');
     const patch = {};
     // Validate the whole change before touching the current crossing or starting sound.
-    for (const [key, value] of Object.entries(changes)) {
+    for (const [name, value] of Object.entries(changes)) {
+        const key = Object.hasOwn(aliases, name) ? aliases[name] : name;
+        if (key === 'shore' && normalize(key, value) === 'friends') {
+            patch.cameo = true;
+            continue;
+        }
         if (!Object.hasOwn(options, key))
             throw new TypeError('Unknown option ' + key + '. See passage.options()');
         const next = normalize(key, value);
@@ -1396,14 +1407,14 @@ function sceneLink() {
 function randomize(reset = false) {
     if (guide.open) guide.close();
     const url = new URL(location.href);
-    for (const key of subjects) url.searchParams.delete(key);
+    for (const key of [...subjects, ...Object.keys(aliases)]) url.searchParams.delete(key);
     if (reset) url.searchParams.delete('time');
     if (url.hash === '#portrait') url.hash = 'home';
     if (url.href !== location.href) history.replaceState(null, '', url.href);
     planTrip();
     if (reset) {
         sky.select('live');
-        return setScene({ music: 'off', waves: false, volume: 42, section: 'home' });
+        return setScene({ music: 'tide', waves: false, volume: 18, section: 'home' });
     }
     syncControls();
     return sceneState();
@@ -1441,7 +1452,8 @@ function initControls() {
         ferry: fleet.map(([name]) => name),
         bird: ['Gulls', 'Bald eagle', 'Canada geese'],
         marine: ['Orcas', 'Harbor seals', 'Humpback'],
-        shore: [...Shore.wildlife.map((entry) => entry.name), 'Shane, Breann & Diva'],
+        shore: Shore.wildlife.map((entry) => entry.name),
+        cameo: ['Off', 'Shane, Breann & Diva'],
         time: ['Seattle time', ...options.time.slice(1).map((t) => t[0].toUpperCase() + t.slice(1))],
         section: ['Home · Ferry', 'Writing · Shore', 'Talks · Sea'],
         music: ['Off', 'Low Tide', 'Pines'],
@@ -1459,17 +1471,17 @@ function initControls() {
             item.value = String(value);
             input.append(item);
         });
-        input.onchange = () => setScene({ [key]: key === 'waves' ? input.value === 'true' : input.value });
+        input.onchange = () =>
+            setScene({ [key]: typeof options[key][0] === 'boolean' ? input.value === 'true' : input.value });
     }
     toggle.onclick = () => showControls(true);
     $('#collapse').onclick = () => showControls(false, true);
-    $('#deckRandom').onclick = () => randomize();
     $('#deckReset').onclick = () => randomize(true);
     $('#deckCopy').onclick = async () => {
         const url = sceneLink();
         try {
             await navigator.clipboard.writeText(url);
-            $('#deckNotice').textContent = 'Scene link copied. Sound stays off.';
+            $('#deckNotice').textContent = 'Scene link copied.';
         } catch {
             const field = $('#sceneLink');
             field.value = url;
@@ -1491,21 +1503,28 @@ function initControls() {
 }
 function loadScene() {
     const patch = {};
-    for (const key of [...subjects, 'time']) {
-        const value = normalize(key, initial.get(key));
+    // A fresh roll on every visit. A shared scene pins only its explicit choices.
+    planTrip();
+    for (const name of [...Object.keys(aliases), ...subjects, 'time']) {
+        if (!initial.has(name)) continue;
+        const key = aliases[name] || name;
+        let value = normalize(key, initial.get(name));
+        if (key === 'shore' && value === 'friends') patch.cameo = true;
+        if (key === 'cameo' && ['true', 'false', '1', '0'].includes(value))
+            value = value === 'true' || value === '1';
         if (options[key].includes(value)) patch[key] = value;
     }
-    planTrip();
     selectSubjects(patch);
+    remember('trip', trip.join(','));
     if (patch.time) sky.select(patch.time, false, true);
 }
 const commands = {
     help: () => `passage.options() lists choices. passage.state() shows the current crossing.
-passage.set({shore: 'friends', section: 'writing', time: 'sunset'}) visits the lighthouse.
+passage.set({boat: 'tacoma', animal: 'heron', cameo: true, section: 'writing', time: 'sunset'}) visits the lighthouse.
 passage.ferry('tacoma') changes one option. passage.ferry() reads it.
 Use home for the ferry and birds, writing for the shore, and talks for marine life.
-passage.open() / passage.close() toggle the picker. passage.link() returns a silent scene URL.
-passage.randomize() shuffles the crossing. passage.reset() returns home with live time and sound off.`,
+passage.open() / passage.close() toggle the picker. passage.link() returns a visual scene URL.
+passage.randomize() shuffles the crossing. passage.reset() returns home with live time and quiet music.`,
     options: () => options,
     state: sceneState,
     set: setScene,
@@ -1518,6 +1537,7 @@ passage.randomize() shuffles the crossing. passage.reset() returns home with liv
 for (const key of Object.keys(options)) {
     commands[key] = (value) => (value === undefined ? sceneState()[key] : setScene({ [key]: value }));
 }
+for (const [alias, key] of Object.entries(aliases)) commands[alias] = commands[key];
 Object.defineProperty(window, 'passage', { value: Object.freeze(commands), configurable: true });
 paper();
 initControls();
@@ -1525,6 +1545,9 @@ loadScene();
 route();
 if (initial.get('controls') === '1') showControls(true);
 window.addEventListener('hashchange', route);
+window.addEventListener('pageshow', (event) => {
+    if (event.persisted) loadScene();
+});
 $('#home').addEventListener('focusin', (event) => {
     if (event.target.matches(':focus-visible')) window.scrollTo(0, 0);
 });

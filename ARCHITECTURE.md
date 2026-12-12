@@ -165,13 +165,14 @@ Open `/?controls=1` or press Ctrl+Shift+Period on the home page. The picker is h
 ```js
 passage.options()
 passage.state()
-passage.set({ ferry: 'tacoma', shore: 'friends', section: 'writing', time: 'sunset' })
+passage.set({ boat: 'tacoma', animal: 'heron', cameo: true, section: 'writing', time: 'sunset' })
 passage.set({ marine: 'orcas', section: 'talks' })
 passage.link()
+passage.randomize()
 passage.reset()
 ```
 
-Scene links omit audio preferences. Verify the ferry and birds at Home, the lighthouse at Writing, and marine life at Talks. Check the three views with reduced motion enabled as well.
+Ordinary visits randomize the ferry, birds, marine life and wildlife. A separate one-percent draw puts Shane, Breann and Diva on the lighthouse ledge. `boat` and `animal` are aliases for `ferry` and `shore`. The old `?shore=friends` link still enables the cameo. Use `passage.link()` to share exact visual choices. Music starts at 18% where the browser allows it, otherwise on the first interaction. Verify the three views with reduced motion enabled as well.
 
 ## Deployment
 

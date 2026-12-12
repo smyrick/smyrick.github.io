@@ -103,17 +103,18 @@ const section = !post ? 'home' : post.data.type === 'talk' ? 'talks' : 'writing'
                         </div>
                         <div class="setting-title" id="scoreLabel">Music</div>
                         <div id="score" role="group" aria-labelledby="scoreLabel">
-                            <button data-score="off" aria-pressed="true">Off</button>
-                            <button data-score="tide" aria-pressed="false">Low Tide</button>
+                            <button data-score="off" aria-pressed="false">Off</button>
+                            <button data-score="tide" aria-pressed="true">Low Tide</button>
                             <button data-score="pines" aria-pressed="false">Pines</button>
                         </div>
                         <button id="waves" class="setting-row switch" role="switch" aria-checked="false"
                             >Shore sounds</button
                         >
                         <label class="setting-row volume"
-                            >Volume<input id="volume" type="range" min="0" max="100" value="42" /></label
+                            >Volume<input id="volume" type="range" min="0" max="100" value="18" /></label
                         >
                         <p id="audioError" role="status"></p>
+                        <button type="button" data-resume-audio hidden>Resume audio</button>
                     </div>
                 </div>
             </nav>

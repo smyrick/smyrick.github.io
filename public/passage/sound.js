@@ -1,4 +1,4 @@
-// Two sparse instrumental scores, synthesized locally. Audio starts only from a user gesture.
+// Two sparse instrumental scores, synthesized locally. Respect the browser's autoplay policy.
 const PassageSound = (() => {
     const scores = {
         tide: {
@@ -25,6 +25,7 @@ const PassageSound = (() => {
     function connect() {
         const get = (id) => document.getElementById(id);
         const buttons = [...document.querySelectorAll('[data-score]')];
+        const resumeButtons = [...document.querySelectorAll('[data-resume-audio]')];
         const waves = get('waves'),
             volume = get('volume'),
             error = get('audioError');
@@ -37,21 +38,79 @@ const PassageSound = (() => {
             delay,
             input,
             dusk = 0;
-        let track = 'off',
+        let track = 'tide',
             surf = false,
             next = 0,
             index = 0,
             timer,
             closeTimer;
+        try {
+            const saved = localStorage.getItem('passage.music');
+            if (saved === 'off' || Object.hasOwn(scores, saved)) track = saved;
+        } catch {}
+        function reflect() {
+            buttons.forEach((b) => b.setAttribute('aria-pressed', b.dataset.score === track));
+            waves.setAttribute('aria-checked', surf);
+        }
         function makeGain(to, value = 0) {
             const node = ctx.createGain();
             node.gain.value = value;
             node.connect(to);
             return node;
         }
+        let previousSession,
+            resumeTimer,
+            attempt = 0;
+        const enabled = () => track !== 'off' || surf;
+        function mediaSession(on) {
+            // WebKit otherwise treats synthesized music as ambient sound on an iPhone.
+            try {
+                const session = window.navigator?.audioSession;
+                if (!session) return;
+                if (on) {
+                    previousSession ??= session.type;
+                    session.type = 'playback';
+                } else if (previousSession !== undefined) {
+                    session.type = previousSession;
+                    previousSession = undefined;
+                }
+            } catch {
+                // Audio Session is optional. Web Audio also works without it.
+            }
+        }
+        function promptRetry(blocked) {
+            error.textContent = blocked ? 'Playback paused by your browser.' : '';
+            resumeButtons.forEach((button) => (button.hidden = !blocked));
+            get('tune').classList.toggle('playing', enabled() && !blocked);
+        }
+        function resume() {
+            const current = ctx;
+            const id = ++attempt;
+            clearTimeout(resumeTimer);
+            promptRetry(false);
+            const check = () => {
+                if (id !== attempt || current !== ctx || !enabled()) return;
+                promptRetry(current.state !== 'running');
+            };
+            // A blocked iOS resume can remain pending indefinitely without rejecting.
+            current.resume().catch(check);
+            if (current.state !== 'running') resumeTimer = setTimeout(check, 1200);
+        }
+        function recover() {
+            if (document.hidden || !enabled() || !ctx || ctx.state === 'running') return;
+            activate(track, surf);
+        }
+        document.addEventListener('visibilitychange', recover);
+        window.addEventListener('pageshow', recover);
+        function firstInteraction(event) {
+            if (!enabled() || ctx?.state === 'running') return;
+            if (event.target.closest?.('[data-score], #waves, [data-resume-audio]')) return;
+            activate(track, surf);
+        }
+        for (const event of ['click', 'touchend', 'keydown']) {
+            document.addEventListener(event, firstInteraction, { passive: true });
+        }
         function init() {
-            const Audio = window.AudioContext || window.webkitAudioContext;
-            ctx = new Audio();
             output = makeGain(ctx.destination, Number(volume.value) / 100);
             tone = ctx.createBiquadFilter();
             tone.type = 'lowpass';
@@ -63,6 +122,9 @@ const PassageSound = (() => {
             delay.connect(feedback);
             delay.connect(makeGain(tone, 0.24));
             shore = makeGain(output);
+            tint(dusk, true);
+        }
+        function startSurf() {
             const wash = ctx.createBuffer(2, Math.ceil(ctx.sampleRate * 8), ctx.sampleRate);
             for (let channel = 0; channel < 2; channel++) {
                 const data = wash.getChannelData(channel);
@@ -96,7 +158,7 @@ const PassageSound = (() => {
             if (!ctx) return;
             const now = ctx.currentTime;
             tone.frequency.setTargetAtTime(2700 - 1800 * dusk, now, 0.36);
-            band.frequency.setTargetAtTime(3200 - 2100 * dusk, now, 0.55);
+            band?.frequency.setTargetAtTime(3200 - 2100 * dusk, now, 0.55);
         }
         function note(midi, time, life, amplitude, attack) {
             const key = 440 * 2 ** ((midi - 69) / 12);
@@ -107,7 +169,7 @@ const PassageSound = (() => {
             // A soft fundamental and a quieter, slightly stretched overtone.
             for (const [ratio, strength] of [
                 [1, 1],
-                [2.003, track === 'pines' ? 0.2 : 0.105],
+                [2.003, track === 'pines' ? 0.28 : 0.2],
             ]) {
                 const osc = ctx.createOscillator();
                 osc.frequency.value = key * ratio;
@@ -143,18 +205,45 @@ const PassageSound = (() => {
                 index++;
             }
         }
+        function release() {
+            ++attempt;
+            clearTimeout(resumeTimer);
+            clearInterval(timer);
+            if (ctx) {
+                ctx.onstatechange = null;
+                if (ctx.state !== 'closed') ctx.close().catch(() => {});
+            }
+            ctx = input = band = foam = null;
+            track = 'off';
+            surf = false;
+            mediaSession(false);
+        }
         function activate(music, water) {
             clearTimeout(closeTimer);
             try {
-                if (!ctx && (music !== 'off' || water)) init();
-                if (!ctx) return;
-                error.textContent = '';
-                if (music !== 'off' || water)
-                    ctx.resume().catch(() => {
-                        error.textContent = 'Tap a track to enable audio.';
-                    });
+                if (ctx?.state === 'closed') release();
+                if (music !== 'off' || water) {
+                    mediaSession(true);
+                    if (!ctx) {
+                        const Audio = window.AudioContext || window.webkitAudioContext;
+                        ctx = new Audio();
+                        ctx.onstatechange = () => {
+                            if (!enabled() || !ctx) return;
+                            promptRetry(ctx.state !== 'running');
+                        };
+                        // Use the original tap before building the filters and ocean noise.
+                        resume();
+                        init();
+                    } else if (ctx.state !== 'running') resume();
+                }
+                if (!ctx) {
+                    track = 'off';
+                    reflect();
+                    promptRetry(false);
+                    return;
+                }
                 const now = ctx.currentTime;
-                if (track !== music) {
+                if (track !== music || (!input && music !== 'off')) {
                     clearInterval(timer);
                     const old = input;
                     if (old) {
@@ -174,20 +263,37 @@ const PassageSound = (() => {
                     }
                 }
                 surf = water;
-                shore.gain.setTargetAtTime(surf ? 0.44 : 0, now, surf ? 0.5 : 0.09);
-                buttons.forEach((b) => b.setAttribute('aria-pressed', b.dataset.score === track));
-                waves.setAttribute('aria-checked', surf);
-                get('tune').classList.toggle('playing', track !== 'off' || surf);
-                if (track === 'off' && !surf)
-                    closeTimer = setTimeout(() => {
-                        ctx.close();
-                        ctx = null;
-                    }, 1200);
+                if (surf && !foam) startSurf();
+                // Keep the surf below the score even at full master volume.
+                shore.gain.setTargetAtTime(surf ? 0.14 : 0, now, surf ? 0.5 : 0.09);
+                reflect();
+                promptRetry(false);
+                if (!enabled()) closeTimer = setTimeout(release, 1200);
             } catch {
+                release();
+                reflect();
+                promptRetry(false);
                 error.textContent = 'Audio is unavailable in this browser.';
             }
         }
-        buttons.forEach((b) => (b.onclick = () => activate(b.dataset.score, surf)));
+        resumeButtons.forEach((button) => {
+            button.onclick = () => {
+                const music = track,
+                    water = surf;
+                // Some iOS contexts never recover after a phone call or device lock.
+                release();
+                activate(music, water);
+            };
+        });
+        buttons.forEach(
+            (b) =>
+                (b.onclick = () => {
+                    activate(b.dataset.score, surf);
+                    try {
+                        localStorage.setItem('passage.music', b.dataset.score);
+                    } catch {}
+                })
+        );
         waves.onclick = () => activate(track, !surf);
         volume.oninput = () => {
             if (ctx) output.gain.setTargetAtTime(Number(volume.value) / 100, ctx.currentTime, 0.04);
@@ -198,10 +304,16 @@ const PassageSound = (() => {
                 volume.oninput();
             }
             // A phone may block the first resume until the next user gesture.
-            const retry = ctx?.state === 'suspended' && (music !== 'off' || water);
+            const retry = ctx?.state !== 'running' && (music !== 'off' || water);
             if (music !== track || water !== surf || retry) activate(music, water);
         }
         const state = () => ({ music: track, waves: surf, volume: Number(volume.value) });
+        reflect();
+        // iOS needs the context created during a real tap. On desktop, attempt
+        // playback immediately and retry on the first interaction if suspended.
+        const policy = window.navigator?.getAutoplayPolicy?.('audiocontext');
+        if (enabled() && (policy === 'allowed' || (!policy && !matchMedia('(pointer: coarse)').matches)))
+            activate(track, surf);
         return { tint, set, state };
     }
     return { connect, tracks: ['off', ...Object.keys(scores)] };
