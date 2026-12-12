@@ -175,7 +175,7 @@ passage.randomize()
 passage.reset()
 ```
 
-Ordinary visits randomize the ferry, birds, marine life and wildlife. A separate one-percent draw puts Shane, Breann and Diva on the lighthouse ledge. `boat` and `animal` are aliases for `ferry` and `shore`. The old `?shore=friends` link still enables the cameo. Use `passage.link()` to share exact visual choices. Music starts at 18% where the browser allows it, otherwise on the first interaction. Verify all four views with reduced motion enabled as well.
+Ordinary visits randomize the ferry, birds, marine life and wildlife. A separate one-percent draw puts Shane, Breann and Diva on the lighthouse ledge. `boat` and `animal` are aliases for `ferry` and `shore`. The old `?shore=friends` link still enables the cameo. Use `passage.link()` to share exact visual choices. Music defaults to off. The sound menu remembers the visitor's track choice, and volume starts at 18%. Verify all four views with reduced motion enabled as well.
 
 ## Deployment
 
