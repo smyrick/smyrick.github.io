@@ -38,7 +38,7 @@ const PassageSound = (() => {
             delay,
             input,
             dusk = 0;
-        let track = 'tide',
+        let track = 'off',
             surf = false,
             next = 0,
             index = 0,

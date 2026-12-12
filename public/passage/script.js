@@ -1426,7 +1426,7 @@ function randomize(reset = false) {
     planTrip();
     if (reset) {
         sky.select('live');
-        return setScene({ music: 'tide', waves: false, volume: 18, section: 'home' });
+        return setScene({ music: 'off', waves: false, volume: 18, section: 'home' });
     }
     syncControls();
     return sceneState();
@@ -1536,7 +1536,7 @@ passage.set({boat: 'tacoma', animal: 'heron', cameo: true, section: 'writing', t
 passage.ferry('tacoma') changes one option. passage.ferry() reads it.
 Use home for the ferry and birds, writing for the shore, talks for marine life, and sites for Seattle.
 passage.open() / passage.close() toggle the picker. passage.link() returns a visual scene URL.
-passage.randomize() shuffles the crossing. passage.reset() returns home with live time and quiet music.`,
+passage.randomize() shuffles the crossing. passage.reset() returns home with live time and sound off.`,
     options: () => options,
     state: sceneState,
     set: setScene,
