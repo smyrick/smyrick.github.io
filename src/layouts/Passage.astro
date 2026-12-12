@@ -29,7 +29,7 @@ const root = home ? '' : '/';
             description={post ? postDescription(post) : site.description}
             article={!!post}
         />
-        <link rel="stylesheet" href="/passage/style.css?v=5" />
+        <link rel="stylesheet" href="/passage/style.css?v=6" />
         <LegacyCacheCleanup />
     </head>
     <body class:list={{ 'is-reading': !home }}>
@@ -127,9 +127,9 @@ const root = home ? '' : '/';
         {
             home && (
                 <Fragment>
-                    <script is:inline src="/passage/shore.js?v=2" defer />
+                    <script is:inline src="/passage/shore.js?v=3" defer />
                     <script is:inline src="/passage/ferries.js" defer />
-                    <script is:inline src="/passage/script.js?v=5" defer />
+                    <script is:inline src="/passage/script.js?v=6" defer />
                 </Fragment>
             )
         }
