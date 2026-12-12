@@ -765,7 +765,7 @@ function buildScene() {
         draws.forEach((_, i) => paintPortrait($('#' + subjects[i] + 'Art'), subjects[i], trip[i]));
         if (hasCameo()) paintCameo(0);
     };
-    const beacon = litPlate(-500, -340, 725, 370, 2.4, ({ glow, peach, fir, deep }) => {
+    const beacon = litPlate(-500, -340, 725, 370, 2.4, ({ day, glow, peach, fir, deep }) => {
         forest(
             '#39294a',
             [
@@ -812,8 +812,8 @@ function buildScene() {
         rect(fir, 5, -199, 5, 11);
         rect(fir, 7, -125, 5, 11);
         rect(light, 8, -123, 3, 6);
-        line(fir, 'M23 -64H84V-45M23 -59H84', 2);
-        for (let x = 34; x < 84; x += 13) rect(fir, x, -66, 2, 20);
+        line(fir, 'M23 -64H44V-52M23 -59H44', 1.4);
+        for (let x = 32; x <= 44; x += 12) rect(fir, x - 0.8, -65, 1.6, 12);
         const stones = ridge(
             deep,
             [
@@ -834,6 +834,17 @@ function buildScene() {
             const [x, y] = stones[i];
             at(x, y, rand(0.1, 0.7), () => fill('#663c54', 'M0 0L15 6 7 11 -14 14 -5 11 -31 26Z'));
         }
+        // The same basalt steps support the visitors and remain visible on an empty crossing.
+        fill(deep, 'M17 -48L35 -51L82 -52L98 -49L110 -41L126 -34L134 -17L76 -9L21 -20Z');
+        fill('#663c54', 'M15 -37L35 -51L64 -50L80 -52L99 -49L108 -41L91 -44L77 -39L83 -44L66 -43L56 -37L60 -42L43 -45L26 -38L34 -46Z M91 -35L108 -41L126 -33L108 -36L94 -28L100 -35Z M116 -26L128 -31L121 -24L98 -18Z');
+        fill('#663c54', 'M22 -26L42 -38L62 -39L69 -41L88 -37L75 -34L61 -26L66 -33L51 -34L37 -28L43 -34Z');
+        fill(day ? '#ab645b' : '#894e5d', 'M28 -46L39 -51L55 -49L75 -51L95 -49L104 -46L87 -45L68 -47L59 -45L42 -47Z M36 -35L46 -39L66 -38L72 -40L84 -37L69 -36L58 -37L49 -35Z');
+        fill(day ? '#e99869' : '#c17059', 'M31 -47L39 -51L56 -49L42 -49Z M79 -50L95 -49L101 -47L92 -48Z M39 -36L46 -39L54 -38L46 -38Z');
+        if (!day) {
+            halo(40, -49, 21, '#ff9a5838');
+            fill('#ffc17c', 'M34 -49L39 -51L46 -50L39 -50L30 -46Z M37 -47L48 -47L43 -46Z');
+        }
+        fill(day ? '#43644f' : '#293449', 'M32 -49L26 -53L31 -52L31 -57L34 -52L38 -54L36 -49Z M96 -49L93 -54L97 -52L99 -57L100 -52L106 -54L101 -49Z M30 -34L25 -38L30 -37L32 -41L33 -36L36 -37L34 -34Z');
         for (let x = -120; x < 180; x += 4)
             wave(rand() < 0.6 ? peach : deep, x, rand(2, 13), rand(3, 56), rand(1, 4));
         // Soften the receding tip of the island as the ferry passes it.
@@ -1308,31 +1319,18 @@ function buildScene() {
         c.globalAlpha = 1;
         const homeX = small ? 0.212 : 0.224;
         const lx = W * (homeX + 0.55 * a + 0.75 * d);
-        // Frame the full ledge at Writing, including Diva's wagging tail.
+        // Keep the full ledge in view at Writing, even on nearly square screens.
         const writingZoom = small ? Math.min(H * 0.00086, 1.89) : H * 0.00228;
-        const ledgeZoom = (W * (1 - homeX - 0.55)) / 120;
-        const zoom = mix(unit, hasCameo() ? Math.min(writingZoom, ledgeZoom) : writingZoom, a);
+        const ledgeZoom = (W * (1 - homeX - 0.55)) / 108;
+        const zoom = mix(unit, Math.min(writingZoom, ledgeZoom), a);
         const ly = y + sea * (0.17 + 0.07 * a);
         if (d < 1)
             at(lx, ly, zoom, () => {
                 beacon(0, 0);
-                // A small basalt shelf just in front of the rail, on the same camera plane.
-                fill(
-                    blend(dayPaint.deep, nightPaint.deep, lighting),
-                    'M22 -46L36 -50H98L107 -42L126 -34L134 -17L76 -9L21 -20Z'
-                );
-                fill(
-                    '#663c54',
-                    'M23 -45L35 -50H98L110 -41L93 -43L84 -36L57 -44L40 -38Z M103 -41L126 -34L108 -35L94 -27Z M76 -39L68 -33L54 -30L63 -35Z M116 -26L128 -31L121 -24L98 -18Z'
-                );
-                fill('#bb7061', 'M29 -47L35 -50H98L104 -46L89 -47L78 -44L54 -47Z');
-                fill(
-                    '#52664d',
-                    'M27 -49L23 -57L31 -53L31 -59L36 -52L41 -53L38 -48Z M95 -49L99 -56L100 -51L110 -54L103 -47Z'
-                );
                 const motionTime = reduce.matches ? 0 : time;
-                Shore.habitat(c, visitor, motionTime, lighting);
-                if (hasCameo()) Shore.cameo.draw(c, 69, -48, 0.38, motionTime, lighting);
+                Shore.habitat(c, visitor, motionTime, lighting, hasCameo());
+                // Seated height matches the lighthouse door. Feet land on the second step.
+                if (hasCameo()) Shore.cameo.draw(c, 68, -48, 0.22, motionTime, lighting);
                 at(0, -234, 1, () => {
                     c.rotate(0.09 * Math.sin(time * 0.46));
                     const beam = c.createLinearGradient(0, 0, 440, 0);
@@ -1430,6 +1428,7 @@ function frame(now) {
     }
     // Batch commands in the same frame. Wildlife and lighting reuse all the scenery.
     if (paintedShip !== trip[0]) rebuild();
+    if (hasCameo()) Shore.cameo.load(requestPaint);
     if (!reduce.matches) clock += Math.min(60, now - previous) * 0.001;
     previous = now;
     const offset = window.scrollY;

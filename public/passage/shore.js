@@ -352,7 +352,7 @@ const Shore = (() => {
         animal.paint(brushes(ctx, time));
         ctx.restore();
     }
-    function habitat(ctx, animal, time, lighting) {
+    function habitat(ctx, animal, time, lighting, withPeople) {
         const { id, scale } = animal;
         const water = id === 'heron' || id === 'otter';
         const perch = id === 'owl' || id === 'jay';
@@ -360,6 +360,8 @@ const Shore = (() => {
         const { fill } = brushes(ctx, time);
         ctx.save();
         ctx.translate(animal.x, animal.y);
+        // When hikers are present the two groups share an obvious scale reference.
+        const size = withPeople ? (['bear', 'deer', 'heron'].includes(id) ? 0.64 : 0.52) : 1;
         if (perch) {
             // A weathered, broken fir tip growing from the tree line.
             fill('#27283b', 'M-43 110L-34 11L-54 -29L-31 3L-32 -12L-25 5L12 -3L6 1L-24 9L-32 109Z');
@@ -367,12 +369,13 @@ const Shore = (() => {
             if (id === 'jay') fill('#183542', 'M-34 16L-57 26L-53 18L-72 22L-64 15L-82 16L-32 9Z');
         } else if (!water) {
             ctx.save();
-            ctx.scale(grass ? 1 : 0.61, 1);
+            ctx.scale((grass ? 1 : 0.61) * size, size);
             fill('#242a42', 'M-52 13L-29 -1L15 -4L45 5L56 16L24 12L10 20L-14 11Z');
             fill(grass ? '#477669' : '#a35850', 'M-50 11L-29 -1L15 -4L45 5L17 1L-17 5Z');
             fill(grass ? '#cca355' : '#ef9963', 'M-35 2L-20 -2L15 -4L5 -1L-14 -1Z');
             ctx.restore();
         }
+        ctx.scale(size, size);
         if (id === 'otter') ctx.translate(Math.sin(time * 0.48) * 16, Math.sin(time * 2) * 1.25);
         drawAnimal(ctx, animal, 0, 0, scale, time, lighting);
         if (water) {
@@ -394,169 +397,97 @@ const Shore = (() => {
         const scale = 0.89 * Math.min(width / animal.width, height / animal.height);
         drawAnimal(ctx, animal, width / 2, (height + animal.height * scale) / 2, scale, 0);
     }
-    // Anchor the seated group at the ledge, with boots and paws on the lower rock facets.
-    const cameo = { id: 'friends', name: 'Shane, Breann and Diva', width: 248, height: 168, seat: 110, draw: drawCameo };
-    function drawCameo(ctx, x, y, scale, time, lighting = 0) {
+    // Anchor the portrait at the seated figures, leaving the boots on the lower shelf.
+    const cameo = {
+        name: 'Shane, Breann and Diva',
+        width: 246,
+        height: 164,
+        seat: 110,
+        load: loadCameo,
+        draw: drawCameo,
+    };
+    let painting, sunlit, moonlit;
+    function loadCameo(repaint) {
+        if (painting) return;
+        painting = new Image();
+        painting.onload = () => {
+            // The log keeps the full painting. In the scene, follow the palm, boots
+            // and paws so the existing basalt, grass and highlights show through.
+            sunlit = document.createElement('canvas');
+            sunlit.width = painting.naturalWidth;
+            sunlit.height = painting.naturalHeight;
+            const day = sunlit.getContext('2d');
+            day.scale(sunlit.width / 1536, sunlit.height / 1024);
+            day.clip(new Path2D(
+                'M0 0H1536V580L1412 593L1397 708Q1464 736 1495 715L1485 683L1519 691V730' +
+                'L1491 751L1437 757L1364 752L1173 755L1165 743L1188 721L1245 719L1167 680' +
+                'L1155 740L1148 769L1099 770L1091 749L1115 728L1122 680L1086 679L1090 753' +
+                'L1063 762L1027 757L1027 740L1049 721L1054 680' +
+                'L967 670L994 830L984 843L1011 884L1062 902L1076 942L1058 962L942 965L908 949' +
+                'L908 885L884 787L848 658L818 681L836 865L818 874L846 915L883 926L898 966L890 996' +
+                'L825 999L719 982L715 894L706 866L680 725L589 706L607 831L601 840L637 899L678 912' +
+                'L696 943L693 972L615 976L503 957L498 835L513 793L476 705L405 710L372 846L362 871' +
+                'L399 915L439 937L455 987L446 1000L346 1005L250 984L262 833L277 727L230 702L140 678' +
+                'L158 693L147 698L107 694L82 710L53 710L29 702Q39 682 64 674L83 649L58 584L0 570Z'
+            ));
+            day.drawImage(painting, 0, 0, 1536, 1024);
+            moonlit = document.createElement('canvas');
+            moonlit.width = sunlit.width;
+            moonlit.height = sunlit.height;
+            const ctx = moonlit.getContext('2d');
+            ctx.drawImage(sunlit, 0, 0);
+            // Cool the boots into the island's shadow, keeping the faces readable.
+            const { width, height } = cameo;
+            ctx.scale(moonlit.width / width, moonlit.height / height);
+            ctx.globalCompositeOperation = 'source-atop';
+            const shade = ctx.createLinearGradient(0, 0, 0, height);
+            shade.addColorStop(0, '#29255414');
+            shade.addColorStop(0.55, '#24224c38');
+            shade.addColorStop(0.75, '#1419366b');
+            shade.addColorStop(1, '#0d1128a8');
+            ctx.fillStyle = shade;
+            ctx.fillRect(0, 0, width, height);
+            // Reflected lantern light on the palm.
+            const glow = ctx.createRadialGradient(7, 106, 1, 7, 106, 36);
+            glow.addColorStop(0, '#ffbd704a');
+            glow.addColorStop(1, '#ff995800');
+            ctx.fillStyle = glow;
+            ctx.fillRect(0, 70, 44, 72);
+            repaint();
+        };
+        painting.src = '/passage/ledge.webp';
+    }
+    function drawCameo(ctx, x, y, scale, time, lighting) {
+        if (!moonlit) return;
+        const { width, height, seat } = cameo;
         ctx.save();
         ctx.translate(x, y);
         ctx.scale(scale, scale);
-        ctx.translate(-cameo.width / 2, -cameo.seat);
-        const brush = brushes(ctx, time);
-        const { fill, ink } = brush;
-        // Small, static facets pick up the warm light on the seaward edge.
-        fill(ink, 'M5 125L18 109L55 101L113 103L146 98L183 108L207 107L227 124L243 134L207 148L173 150L148 163L94 160L71 153L38 157L18 150Z');
-        fill('#343049', 'M6 125L25 109L55 103L142 101L182 112L207 109L226 125L206 134L178 130L154 143L99 138L67 147L53 132L26 139Z');
-        fill('#724054', 'M6 124L23 106L48 104L65 114L47 113L22 122ZM75 126L109 113L144 104L162 112L145 119L116 116ZM138 142L171 122L209 117L230 127L203 134L173 131Z');
-        fill('#ce7860', 'M9 122L23 106L51 104L28 111ZM142 140L168 123L196 119L176 125ZM207 117L222 119L234 128L218 123Z');
-        fill(ink, 'M16 114L52 103L134 106L155 112L120 117L86 113L57 119ZM162 129L182 123L211 123L226 127L201 131Z');
-        shane(brush, time);
-        breann(brush, time);
-        diva(brush, time);
+        ctx.translate(-width / 2, -seat);
+        ctx.imageSmoothingQuality = 'high';
+        if (lighting === undefined) {
+            ctx.drawImage(painting, 0, 0, width, height);
+        } else {
+            // Small contact shadows on the two shelves.
+            const { fill } = brushes(ctx, time);
+            fill('#0b112b99', 'M4 112L17 109L43 113L69 117L39 117L23 113L11 115Z M57 111L136 109L168 113L151 118L81 117Z M159 121L199 117L232 118L241 121L214 122L176 124Z');
+            fill('#090f2599', 'M37 157L65 155L82 159L74 162L45 161ZM76 153L101 151L119 155L109 158L88 157ZM112 157L137 154L154 158L143 162L120 161ZM143 152L163 150L179 153L168 156L150 156Z');
+            if (lighting < 1) ctx.drawImage(sunlit, 0, 0, width, height);
+        }
         if (lighting > 0) {
-            ctx.globalAlpha *= lighting;
-            fill('#ffda94', 'M17 59L27 46L45 40L34 46L27 49ZM40 22Q34 8 51 5Q38 10 40 22M89 23Q97 8 115 17Q99 13 89 23M168 86L174 104L169 97Z');
-            ctx.globalAlpha *= 0.16;
-            fill('#292056', 'M9 138L32 115L87 99L161 115L219 129L155 148L122 149L84 146L48 142Z');
+            const opacity = ctx.globalAlpha;
+            ctx.globalAlpha = opacity * lighting;
+            ctx.drawImage(moonlit, 0, 0, width, height);
+            ctx.globalAlpha = opacity;
+        }
+        // Diva's brass tag catches the light, with the figures still against the rock.
+        const glint = Math.max(0, Math.sin(time * 1.7)) ** 4;
+        if (glint > 0.01) {
+            ctx.translate(172, 79);
+            ctx.scale(glint, glint);
+            brushes(ctx, time).fill('#fff3bd', 'M0 -7L1 -1L6 0L1 1L0 7L-1 1L-6 0L-1 -1Z');
         }
         ctx.restore();
-    }
-    function shane({ fill, turn, eye, ink, pale }, time) {
-        // Far sleeve behind Breann, inside of the hood and open rain shell.
-        fill('#204564', 'M57 47Q65 36 93 45L139 53L145 68L97 69L76 84Z');
-        fill('#14273f', 'M24 49Q24 39 45 38L74 39L85 51L77 106L27 112Z');
-        fill('#39678a', 'M21 60L21 50L29 42L46 39L61 49L73 41L84 46L91 91L79 110L45 108L26 111Z');
-        fill('#1e4160', 'M46 50L54 74L48 101L38 98L27 84L31 59ZM70 78L81 59L85 91L74 96Z');
-        fill('#fcdfb7', 'M48 42L66 40L76 74L74 98L51 103L55 75Z');
-        fill('#e1a682', 'M47 31L66 31L66 45L59 52L49 46Z');
-        fill('#83424a', 'M47 33L65 35L66 42L60 47Z');
-        fill('#fff3d6', 'M48 42L59 51L66 44L69 50L60 57L48 47Z');
-        fill('#86b6c3', 'M26 47L42 41L53 49L57 71L49 55L38 50L45 49L38 45ZM67 43L73 39L78 42L71 48L74 72Z');
-        fill('#e39d59', 'M48 54L51 54L52 60L50 63ZM74 52L76 53L75 59L73 58Z');
-        // Dark denim, one knee drawn up and the other foot on a lower step.
-        fill(ink, 'M20 82Q26 74 37 80L59 95L71 92Q86 91 87 102L92 144L75 147L68 113L49 117L34 109L23 134L10 131Z');
-        fill('#374463', 'M12 128L21 85L33 80L56 99L48 108L31 99L25 113L25 108L20 128Z');
-        fill('#586786', 'M12 127L20 85L28 80L33 82L26 85L20 99L24 96L16 117ZM52 107L72 94L81 96L69 99L61 106Z');
-        fill('#303755', 'M49 111L70 98L80 96L86 106L90 139L77 141L73 126L79 128L71 115L72 109Z');
-        fill('#6c7a8c', 'M10 127L24 130L23 135L9 132ZM75 139L91 137L92 144L76 145Z');
-        fill('#783f36', 'M10 132L24 134L23 148L4 148Q1 144 7 140ZM76 144L91 142L96 150Q105 152 103 158L79 159Z');
-        fill('#cd7950', 'M10 132L18 135L13 142L4 146L7 140ZM82 144L91 142L96 150L102 153L90 152Z');
-        fill(pale, 'M9 137L15 138L14 140L8 139ZM87 146L93 145L94 147L88 148Z');
-        fill(ink, 'M3 146H24V150H3ZM78 156L97 155L104 154L103 159L79 160Z');
-        // Forearm across the knee, cuff and relaxed fingers.
-        fill('#244768', 'M26 47Q17 48 15 65L11 83Q11 91 26 92L51 98L56 85L33 76L38 56Z');
-        fill('#457da0', 'M24 48L19 57L15 79L26 75L23 71L32 74L35 56ZM13 83L24 81L48 88L46 94L21 89Z');
-        fill('#9ac3c9', 'M15 72L17 55L23 47L32 45L23 52L20 61ZM15 82L25 78L44 85L25 81Z');
-        fill(ink, 'M47 85L55 87L50 99L44 96Z');
-        fill('#cc7559', 'M54 89L64 93Q69 96 67 103L65 108Q63 110 61 108Q56 110 53 105L52 98L50 96Z');
-        fill('#ffc18e', 'M54 88L64 92L66 99L63 105L61 106L61 101L59 106L56 105L53 96L51 94Z');
-        turn(56, 35, 0.09 + 0.026 * Math.sin(time * 0.88), () => {
-            fill('#bb6654', 'M41 19L46 9L70 9L74 19L73 31L68 41Q61 46 53 41L46 35Q39 33 40 26Z');
-            fill('#f4a474', 'M44 16Q51 7 69 10L74 20L73 31L69 39L62 42L54 39L47 31L44 33L40 26L42 24L46 26Z');
-            fill('#ffcc94', 'M47 15L69 10L72 18L68 21L56 19L48 23ZM48 26L55 23L61 28L59 30L52 31ZM65 23L68 29L63 29Z');
-            fill('#ce745b', 'M63 24L65 28L68 29L64 31L61 30M48 32L56 35L58 39Z');
-            fill('#271e31', 'M44 26Q40 25 40 20L38 15L40 16Q34 9 46 5Q60 -1 71 6L72 9Q78 11 73 22L69 13Q58 16 49 15L46 20L47 26Z');
-            fill('#633a38', 'M39 14Q37 7 55 4L50 7Q61 2 69 7Q52 8 43 15L44 11Z');
-            fill('#b16849', 'M40 11Q44 5 56 4L47 8L50 8Z');
-            fill('#482a33', 'M49 20L52 17L59 18L60 20L54 19ZM65 18L71 17L73 19L66 19Z');
-            fill(ink, 'M44 21L49 20L61 20L63 21L66 20L75 20L74 25Q73 30 66 28L63 23H62L60 28Q52 31 49 26L48 23Z');
-            fill('#ffc494', 'M51 22H60L59 26Q52 29 51 24ZM65 22H73Q72 29 67 26Z');
-            fill(ink, 'M52 25Q54 21 58 24Q55 23 52 25M66 24Q69 21 72 24Q69 23 66 24');
-            eye(55.5, 24.7);
-            eye(68.9, 24.4);
-            fill('#883e3e', 'M54 32Q62 34 70 31Q64 42 54 32Z');
-            fill('#fff2cf', 'M56 33L69 32Q63 37 56 33Z');
-        });
-    }
-    function breann({ fill, turn, eye, ink, pale }, time) {
-        // Green shell, folded hood and a sleeve reaching behind Diva's ears.
-        fill('#103d43', 'M79 52Q83 43 104 47L137 53L147 63L157 78L176 81L173 94L146 96L138 89L145 112L88 113L81 93Z');
-        fill('#24815a', 'M81 54L102 47L128 51Q140 53 145 68L155 81L173 83L169 91L150 92L136 80L142 109L118 114L88 106Z');
-        fill('#54b575', 'M116 55L135 55L141 65L148 79L143 76L149 85L137 80L132 65ZM116 68L128 64L117 83L133 84L116 88L108 101Z');
-        fill('#10554a', 'M114 72L102 90L112 92L132 85L129 90L138 101L125 97L117 103L96 92L82 83L86 66Z');
-        fill('#ffe098', 'M98 58L101 62L100 81L97 82ZM110 61L113 59L113 74L109 73Z');
-        fill('#a85645', 'M92 40L111 36L117 55L101 65L95 54Z');
-        fill('#ffce91', 'M96 48L109 47L110 54L102 60Z');
-        fill('#c8e6b0', 'M92 55L101 61L119 52L107 65L101 71Z');
-        // Back boot and both bent legs, angled toward the water.
-        fill('#202743', 'M84 99L117 96L137 90Q147 88 153 99L164 134L152 141L137 114L122 120L141 147L126 153L100 120L89 116Z');
-        fill('#43547a', 'M111 100L136 92L146 94L151 99L162 132L154 135L145 118L147 117L139 105L137 109L121 114Z');
-        fill('#7998ae', 'M124 97L141 91L146 93L134 97L147 96L151 102L146 100L140 101L142 98L124 105Z');
-        fill('#55779b', 'M82 105L99 98L110 94Q116 91 121 100L124 114L140 142L126 148L110 125L104 118L91 116Z');
-        fill('#30446a', 'M82 105L100 105L115 101L105 109L116 118L113 121L125 126L122 128L132 144L126 148L106 120L90 116Z');
-        fill('#8aa9b8', 'M98 100L110 94Q117 91 121 100L115 97L105 101L111 101L95 104ZM120 106L125 118L134 132L126 125Z');
-        fill('#f5dcb0', 'M148 131L161 126L164 134L152 140ZM121 141L135 134L139 142L126 149Z');
-        fill('#743b38', 'M145 134L162 128L168 138L179 141L181 146L153 151ZM119 145L137 137L145 149L157 151L159 156L130 163Z');
-        fill('#c97742', 'M151 135L162 130L168 139L178 142L165 145L159 144ZM124 146L137 140L146 150L156 152L136 157L134 150Z');
-        fill(pale, 'M160 139L166 136L167 138L161 141ZM135 146L141 144L142 146L136 148ZM138 150L144 148L145 150L139 152Z');
-        fill(ink, 'M151 147L180 143L182 147L154 152ZM128 159L158 153L160 157L131 164Z');
-        // The near arm folds over the knee. Fingers meet Shane's hand.
-        fill('#134c44', 'M91 63L112 66L113 89L103 99L79 103L75 89L92 81Z');
-        fill('#268962', 'M101 62L119 58Q128 65 123 76L117 90L110 96L79 100L76 89L100 81Z');
-        fill('#61be80', 'M103 65L114 60L110 69L105 80L109 82L96 83L103 86L81 94L79 89L96 83ZM122 67L122 79L111 91L115 81Z');
-        fill('#116156', 'M104 77L116 81L109 82ZM112 89L102 95L85 96L98 93L97 89Z');
-        fill('#123d41', 'M74 89L81 87L85 101L77 102Z');
-        fill('#ce7157', 'M76 91L68 91L60 95L59 99Q58 104 63 102L72 98L78 97Z');
-        fill('#ffbd84', 'M75 89L67 89Q61 90 57 97Q56 100 59 99L64 95L60 100Q59 102 62 101L69 96L77 97Z');
-        fill('#ffda9d', 'M75 89L67 89L62 92L69 91L76 93Z');
-        // Shane's hand rests over the far shoulder.
-        fill('#f4a16e', 'M132 53Q143 53 146 59L145 67L141 65L138 59L133 61L129 60Z');
-        fill('#ffd095', 'M133 53L141 54L145 58L139 56L134 58L130 57Z');
-        turn(107, 49, -0.12 + 0.025 * Math.sin(time * 0.94 + 0.7), () => {
-            fill('#572f33', 'M91 22Q97 12 112 16Q129 18 129 41Q130 53 140 57L132 56L137 63L126 60L127 69L114 56L112 43L96 50L93 63L88 57L83 65L82 53L78 57L82 44Q81 31 91 22Z');
-            fill('#995239', 'M89 23Q103 10 119 22L125 37L119 37Q120 52 131 60L125 56L124 62L114 47L96 47L88 57L89 50L83 55L87 41L82 46Z');
-            fill('#cc7155', 'M89 27L114 23L122 38L118 46L111 51L103 54L96 51L87 41Z');
-            fill('#ffb87e', 'M89 32L108 25L119 31L117 43L113 46L108 51L101 52L94 48L88 38Z');
-            fill('#ffd697', 'M90 33L95 29L108 30L114 35L100 34ZM98 37L101 36L101 42L97 42ZM103 40L113 36L110 41L106 42Z');
-            fill('#d3775b', 'M99 38L98 42L101 44L95 43ZM105 43L109 41L113 42L110 44Z');
-            fill('#763939', 'M94 44Q100 46 109 43Q103 54 94 44Z');
-            fill('#fff7d9', 'M95 45L108 44Q102 49 95 45Z');
-            fill('#875043', 'M87 34Q90 31 98 34L100 35L102 33Q109 30 115 33L118 32L117 35L114 36Q113 43 105 41L101 36H99Q98 43 91 41L88 37L86 36Z');
-            fill('#ffc891', 'M89 35Q92 33 98 35Q98 41 92 40ZM103 34Q109 32 113 34Q112 41 106 40Z');
-            fill('#472a36', 'M89 36L91 36Q94 34 96 37L92 36.5L90 38ZM104 36Q107 33 110 35L112 34L110 36L107 35.4Z');
-            eye(93.6, 37.5);
-            eye(107.6, 36.8);
-            fill('#fff0c5', 'M86 35Q89 31 98 34L88 35ZM101 34Q107 29 116 33L111 33L106 33Z');
-            fill('#a6653d', 'M85 35Q86 17 102 16Q126 12 127 44L122 35L120 44L111 30L103 32L100 25L99 32L89 33L87 43Z');
-            fill('#d99a5a', 'M83 38Q87 19 102 16Q92 19 91 30L97 21L94 31L90 31L88 39L88 49L84 54L86 44ZM103 18L111 26L110 22L118 32L114 21Q123 25 126 44L131 53L124 48L120 37L118 42L114 34L108 31Z');
-            fill('#fecd7d', 'M85 33Q87 20 102 16Q93 19 89 28ZM97 31L99 20L100 29ZM113 20L120 25L123 35L119 28ZM119 43Q121 53 130 58Q121 56 119 43Z');
-            fill('#ffdf90', 'M119 43C122 43 122 50 119 50C116 50 116 43 119 43ZM119 44C118 44 118 49 119 49C120 49 120 44 119 44Z');
-        });
-    }
-    function diva({ fill, dot, turn, ink, pale, eye }, time) {
-        // Wag from the haunch and tilt the head without moving the paws.
-        const wag = Math.sin(time * 5.1) * (0.22 + 0.14 * Math.sin(time * 1.8));
-        turn(213, 115, wag, () => {
-            fill('#703943', 'M207 113Q232 122 237 96Q241 102 237 112Q230 125 208 120Z');
-            fill('#de8143', 'M215 115Q231 120 237 96Q237 118 215 118Z');
-        });
-        fill('#bf6237', 'M175 84L193 79L206 92Q224 101 219 120L215 127L191 129L175 121L165 94Z');
-        fill('#783840', 'M177 93L196 88L209 100L197 98L210 112L198 110L194 122L177 120Z');
-        fill('#e99149', 'M186 85L193 80L202 88L205 96L197 91L200 97L188 91ZM190 110Q198 94 211 101L215 114L210 122L189 126L201 116L196 110Z');
-        fill('#873f35', 'M206 94L213 99L216 113L211 107ZM192 101L201 105L206 113L197 110ZM204 118L219 114L216 124L187 130Z');
-        fill('#e5c69d', 'M167 88L179 88L189 101L183 112L176 114L168 103Z');
-        fill('#fff3d2', 'M165 91L176 88L179 97L175 94L177 102L171 108L167 99Z');
-        fill('#9b5035', 'M168 102L176 103L172 128L164 128ZM181 98L188 97L185 126L177 128L182 111Z');
-        fill('#e78b48', 'M181 101L185 109L181 122L178 122ZM168 103L171 112L168 122L166 122Z');
-        fill(pale, 'M165 119L173 121L172 129H158L158 126L164 124ZM178 120L185 118L185 131H171L172 127L177 126ZM197 122L202 126L199 129H187L190 125Z');
-        fill(ink, 'M157 129H173L172 131L158 131ZM171 131H186L184 133H171ZM187 129H202L199 131H187Z');
-        fill('#792665', 'M166 82L193 74L197 84L168 94Z');
-        fill('#d55da2', 'M166 82L193 75L195 80L166 91Z');
-        dot('#ffca51', 174, 92, 3.3);
-        dot(pale, 173.3, 91.2, 1.4);
-        turn(181, 82, -0.13 + 0.09 * Math.sin(time * 1.5), () => {
-            fill('#6c3633', 'M165 70L161 58L162 48Q173 54 178 64L189 62Q198 54 208 57L199 72L192 80L179 86Z');
-            fill('#d37a39', 'M166 66L162 48L177 62L188 61L195 70L190 79L174 84L167 78Z');
-            fill('#482537', 'M168 65L164 53L173 62ZM187 63Q198 60 206 59L199 72L193 75Z');
-            fill('#eda354', 'M186 63Q198 53 207 57L201 60L194 70L192 63ZM168 68Q176 57 188 65L178 68L174 66Z');
-            fill('#fff1ce', 'M173 62L178 62L180 70L178 76L174 83L167 83L158 77L156 70L165 71L173 69Z');
-            fill('#d3b195', 'M158 75L166 79L175 76L172 81L179 81L173 86L165 83Z');
-            fill('#854136', 'M178 74L181 68L187 69L186 74L181 76Z');
-            fill(ink, 'M155 70Q159 68 163 70L162 73L159 75L156 73ZM160 76Q169 81 176 76Q169 85 160 76Z');
-            fill('#f87775', 'M166 80L172 80Q169 88 166 80Z');
-            eye(182, 71);
-            eye(169, 68);
-            dot(pale, 181, 67, 1);
-        });
     }
     return { wildlife, cameo, habitat, portrait };
 })();
