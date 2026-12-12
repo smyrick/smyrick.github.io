@@ -63,6 +63,7 @@ const Shore = (() => {
     const wildlife = [
         {
             id: 'fox',
+            weight: 13,
             name: 'Red fox',
             place: 'In the coastal grass',
             x: -106,
@@ -74,6 +75,7 @@ const Shore = (() => {
         },
         {
             id: 'heron',
+            weight: 19,
             name: 'Great blue heron',
             place: 'Wading in the shallows',
             x: -102,
@@ -85,6 +87,7 @@ const Shore = (() => {
         },
         {
             id: 'bear',
+            weight: 6,
             name: 'American black bear',
             place: 'At the forest edge',
             x: -146,
@@ -96,6 +99,7 @@ const Shore = (() => {
         },
         {
             id: 'puffin',
+            weight: 5,
             name: 'Tufted puffin',
             place: 'On the outer rocks',
             x: -43,
@@ -107,6 +111,7 @@ const Shore = (() => {
         },
         {
             id: 'otter',
+            weight: 14,
             name: 'North American river otter',
             place: 'Swimming in the cove',
             x: -110,
@@ -118,6 +123,7 @@ const Shore = (() => {
         },
         {
             id: 'owl',
+            weight: 3,
             name: 'Snowy owl',
             place: 'On a high snag',
             x: -137,
@@ -129,6 +135,7 @@ const Shore = (() => {
         },
         {
             id: 'raccoon',
+            weight: 11,
             name: 'Raccoon',
             place: 'By the tide pools',
             x: -65,
@@ -140,6 +147,7 @@ const Shore = (() => {
         },
         {
             id: 'jay',
+            weight: 10,
             name: 'Steller’s jay',
             place: 'Among the firs',
             x: -128,
@@ -151,6 +159,7 @@ const Shore = (() => {
         },
         {
             id: 'deer',
+            weight: 15,
             name: 'Black-tailed deer',
             place: 'In the clearing',
             x: -144,
@@ -162,6 +171,7 @@ const Shore = (() => {
         },
         {
             id: 'marmot',
+            weight: 4,
             name: 'Olympic marmot',
             place: 'On a rocky outcrop',
             x: -48,

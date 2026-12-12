@@ -14,25 +14,34 @@ let lastStop = '',
     clock = 0,
     previous = 0,
     paintLog,
+    paintPortrait,
     resizeScene;
 const sky = SeattleSky.connect(requestPaint, reduce);
 const soundtrack = PassageSound.connect();
 
-// These are illustrations of vessels in the WSF fleet, independent of assignments.
+// The weights are for this illustration, independent of actual WSF assignments.
 const fleet = [
-    ['Tacoma', 'Jumbo Mark II'],
-    ['Wenatchee', 'Jumbo Mark II'],
-    ['Puyallup', 'Jumbo Mark II'],
-    ['Chimacum', 'Olympic'],
-    ['Suquamish', 'Olympic'],
-    ['Tokitae', 'Olympic'],
-    ['Samish', 'Olympic'],
-    ['Salish', 'Kwa-di Tabil'],
-    ['Kennewick', 'Kwa-di Tabil'],
-    ['Chetzemoka', 'Kwa-di Tabil'],
+    ['Tacoma', 'Jumbo Mark II', 17],
+    ['Wenatchee', 'Jumbo Mark II', 15],
+    ['Puyallup', 'Jumbo Mark II', 14],
+    ['Chimacum', 'Olympic', 12],
+    ['Suquamish', 'Olympic', 9],
+    ['Tokitae', 'Olympic', 10],
+    ['Samish', 'Olympic', 8],
+    ['Salish', 'Kwa-di Tabil', 6],
+    ['Kennewick', 'Kwa-di Tabil', 5],
+    ['Chetzemoka', 'Kwa-di Tabil', 4],
 ];
-const birds = ['Glaucous-winged gulls', 'A bald eagle', 'Canada geese'];
-const swimmers = ['a pair of orcas', 'harbor seals', 'a humpback whale'];
+const birds = [
+    ['Glaucous-winged gulls', 54],
+    ['Bald eagle', 16],
+    ['Canada geese', 30],
+];
+const swimmers = [
+    ['Orca pair', 32],
+    ['Harbor seals', 54],
+    ['Humpback whale', 14],
+];
 const guide = $('#guide');
 function readSetting(key) {
     try {
@@ -46,51 +55,86 @@ function remember(key, value) {
         localStorage.setItem('passage.' + key, value);
     } catch {}
 }
-const pick = (n, skip) => {
-    const x = Math.floor(Math.random() * (n - (skip >= 0 ? 1 : 0)));
-    return skip >= 0 && x >= skip ? x + 1 : x;
-};
+// After i, the chance of j is w[j] / (total - w[i]). The long-run frequency
+// of i is proportional to w[i] * (total - w[i]), making i → j and j → i
+// equally frequent. Start with those same odds when there's no history.
+function crossingDraw(weights) {
+    const sum = (values) => values.reduce((a, b) => a + b, 0);
+    const total = sum(weights);
+    const rates = weights.map((weight) => weight * (total - weight));
+    const scale = sum(rates);
+    return {
+        chance: (index) => rates[index] / scale,
+        pick(previous) {
+            const skip = Number.isInteger(previous) && weights[previous] ? previous : -1;
+            const pool = skip === -1 ? rates : weights;
+            let roll = Math.random() * (skip === -1 ? scale : total - weights[skip]);
+            for (let i = 0; i < pool.length; i++) {
+                if (i === skip) continue;
+                roll -= pool[i];
+                if (roll < 0) return i;
+            }
+        },
+    };
+}
+// Keep the four illustrated groups in trip order. The ledge is a separate bonus.
+const collections = [
+    fleet.map(([name, kind, weight]) => ({ name: 'M/V ' + name, place: kind, weight })),
+    birds.map(([name, weight]) => ({ name, place: 'In the sky', weight })),
+    swimmers.map(([name, weight]) => ({ name, place: 'At sea', weight })),
+    Shore.wildlife,
+];
+const draws = collections.map((group) => crossingDraw(group.map((entry) => entry.weight)));
+const cameoRate = 0.01;
+// Every sighting is followed by one ineligible trip.
+const cameoFrequency = cameoRate / (1 + cameoRate);
 const trio = Shore.trio();
 let trip, visitor, paintedShip;
 const hasCameo = () => trip[4] === 1;
 function planTrip() {
     const last = trip || readSetting('trip')?.split(',').map(Number) || [];
-    const different = (n, i) => pick(n, last[i] >= 0 && last[i] < n ? last[i] : -1);
-    const cameo = last[4] !== 1 && Math.random() < 0.01;
-    chooseTrip([
-        different(fleet.length, 0),
-        different(birds.length, 1),
-        different(swimmers.length, 2),
-        different(Shore.wildlife.length, 3),
-        Number(cameo),
-    ]);
+    const cameo = last[4] !== 1 && Math.random() < cameoRate;
+    chooseTrip([...draws.map((draw, i) => draw.pick(last[i])), Number(cameo)]);
     remember('trip', trip.join(','));
 }
 function chooseTrip(next) {
-    const [ship, flock, pod, shore] = next;
     trip = next;
-    visitor = Shore.wildlife[shore];
-    guide.classList.toggle('rare', hasCameo());
-    $('#shoreLabel').textContent = hasCameo() ? 'Rare sighting' : visitor.place;
-    $('#shoreName').textContent = hasCameo() ? Shore.cameo.name : visitor.name;
-    const [name, kind] = fleet[ship];
-    $('#vessel').textContent = $('#guideName').textContent = 'M/V ' + name;
-    $('#log').setAttribute('aria-label', 'Crossing log for M/V ' + name);
-    $('#guideClass').textContent = kind + ' class';
-    $('#sightings').textContent =
-        'Look for ' +
-        birds[flock].toLowerCase() +
-        ' over the Sound and ' +
-        swimmers[pod] +
-        ' beyond the lighthouse.' +
-        (hasCameo() ? ' Also spotted: ' + visitor.name + ' ' + visitor.place.toLowerCase() + '.' : '');
+    visitor = Shore.wildlife[trip[3]];
+    logDirty = true;
     requestPaint();
 }
-function paintVisitor(time) {
-    const portrait = $('#visitorArt');
+const percent = new Intl.NumberFormat('en-US', { style: 'percent', maximumSignificantDigits: 3 });
+const comboPercent = new Intl.NumberFormat('en-US', { style: 'percent', maximumSignificantDigits: 2 });
+const ratio = (chance) => '1 in ' + Math.round(1 / chance).toLocaleString('en-US');
+function describeTrip() {
+    const chances = draws.map((draw, i) => draw.chance(trip[i]));
+    const [ferry, bird, marine, shore] = chances;
+    const wildlife = bird * marine * shore;
+    const full = ferry * wildlife * (hasCameo() ? cameoFrequency : 1 - cameoFrequency);
+    $('#ferryLabel').textContent = 'Ferry · ' + fleet[trip[0]][1] + ' class';
+    $('#cameoEntry').hidden = !hasCameo();
+    $('#cameoName').textContent = Shore.cameo.name;
+    $('#cameoChance').textContent = percent.format(cameoFrequency);
+    chances.forEach((chance, i) => {
+        $('#' + subjects[i] + 'Name').textContent = collections[i][trip[i]].name;
+        $('#' + subjects[i] + 'Chance').textContent = percent.format(chance);
+    });
+    $('#wildlifeOdds').textContent = comboPercent.format(wildlife);
+    $('#wildlifeRatio').textContent = ratio(wildlife);
+    $('#fullPercent').textContent = comboPercent.format(full);
+    $('#crossingOdds').textContent = ratio(full);
+    $('#rarity').textContent = hasCameo()
+        ? 'A secret sighting!'
+        : full < 1 / 2000
+          ? 'An exceptionally rare find!'
+          : full < 1 / 800
+            ? 'A rare crossing!'
+            : 'Nice catch!';
+}
+function paintCameo(time) {
+    const portrait = $('#cameoArt');
     const entry = portrait.getContext('2d');
     entry.clearRect(0, 0, portrait.width, portrait.height);
-    if (!hasCameo()) return Shore.portrait(entry, visitor);
     const zoom = Math.floor(Math.min((portrait.width - 4) / trio.width, (portrait.height - 2) / trio.height));
     trio.draw(
         entry,
@@ -104,29 +148,60 @@ function showLog() {
     if (!draw || paintedShip !== trip[0]) rebuild();
     paintLog();
     guide.showModal();
-    guide.scrollTop = 0;
+    guide.querySelector('.log-body').scrollTop = 0;
 }
 $('#log').onclick = showLog;
 $('#dismiss').onclick = () => guide.close();
+guide.addEventListener('close', () => showNote(null));
 guide.addEventListener('click', (e) => {
     if (e.target !== guide) return;
     const r = guide.getBoundingClientRect();
     if (e.clientX < r.left || e.clientX > r.right || e.clientY < r.top || e.clientY > r.bottom) guide.close();
 });
-$('#wildlifeGuide').addEventListener('toggle', function () {
-    const list = this.querySelector('ul');
-    if (!this.open || list.children.length) return;
-    for (const animal of Shore.wildlife) {
-        const item = document.createElement('li');
-        const picture = document.createElement('canvas');
-        picture.width = 300;
-        picture.height = 200;
-        picture.setAttribute('aria-hidden', 'true');
-        Shore.portrait(picture.getContext('2d'), animal);
-        item.append(picture, animal.name);
-        list.append(item);
+// The collection is illustrated only when someone opens it.
+function fillCatalog(list) {
+    const groups = list.id === 'fleetGuide' ? [0] : [1, 2, 3];
+    for (const group of groups) {
+        collections[group].forEach(({ name, place }, index) => {
+            const item = document.createElement('li');
+            const picture = document.createElement('canvas');
+            picture.width = 300;
+            picture.height = 200;
+            picture.className = subjects[group];
+            picture.setAttribute('aria-hidden', 'true');
+            paintPortrait(picture, subjects[group], index);
+            const label = document.createElement('small');
+            label.textContent = place + ' · ' + percent.format(draws[group].chance(index));
+            item.append(picture, name, label);
+            item.dataset.group = group;
+            item.dataset.index = index;
+            list.append(item);
+        });
     }
-});
+}
+function markSightings() {
+    for (const item of guide.querySelectorAll('.catalog li')) {
+        const selected = trip[item.dataset.group] === Number(item.dataset.index);
+        item.setAttribute('aria-current', selected);
+    }
+}
+const noteButtons = guide.querySelectorAll('.log-links button');
+function showNote(selected) {
+    for (const button of noteButtons) {
+        const panel = document.getElementById(button.getAttribute('aria-controls'));
+        const open = selected === button;
+        button.setAttribute('aria-expanded', open);
+        panel.hidden = !open;
+        if (open && panel.matches('.catalog') && !panel.children.length) fillCatalog(panel);
+    }
+    if (selected) {
+        markSightings();
+        $('.log-notes').scrollIntoView({ block: 'nearest', behavior: reduce.matches ? 'instant' : 'smooth' });
+    }
+}
+for (const button of noteButtons) {
+    button.onclick = () => showNote(button.getAttribute('aria-expanded') === 'true' ? null : button);
+}
 
 function active(stop) {
     if (stop === lastStop) return;
@@ -157,8 +232,7 @@ function route() {
         $('#' + stop).scrollIntoView();
         active(stop);
         requestPaint();
-        if (hasCameo() && location.hash === '#portrait') requestAnimationFrame(showLog);
-        else if (guide.open) guide.close();
+        if (guide.open) guide.close();
     }
 }
 document.addEventListener('click', (event) => {
@@ -222,9 +296,10 @@ function buildScene() {
     const ship = trip[0];
     paintedShip = ship;
     let lighting = 0;
-    const kind = fleet[ship][1];
-    const compact = kind === 'Kwa-di Tabil',
-        jumbo = kind === 'Jumbo Mark II';
+    const vesselScale = (index) => {
+        const kind = fleet[index][1];
+        return kind === 'Kwa-di Tabil' ? 0.84 : kind === 'Jumbo Mark II' ? 1.12 : 0.98;
+    };
     const W = small ? 1000 : 1600,
         viewportWidth = canvas.clientWidth;
     let H = (canvas.clientHeight * W) / viewportWidth;
@@ -534,7 +609,9 @@ function buildScene() {
             );
         });
     });
-    const ferry = litPlate(-450, -124, 645, 180, 3, ({ glow, peach, fir, deep, harbor }) => {
+    const ferry = litPlate(-450, -124, 645, 180, 3, (palette) => drawFerry(ship, palette));
+    function drawFerry(index, { glow, peach, fir, deep, harbor }) {
+        const [name, kind] = fleet[index];
         scatter(72, () => {
             c.globalAlpha = rand(0.22, 0.88);
             wave(rand() > 0.36 ? light : glow, rand(-368, -75), rand(1, 17), rand(12, 113), rand(1, 3));
@@ -562,7 +639,7 @@ function buildScene() {
             rect(harbor, x + 119, -68, 4, 6);
         }
         line(fir, 'M0 -60V-103M-11 -87H11M-7 -96H7M-9 -60L0 -89L9 -60M58 -73V-81M-58 -73V-81', 1.8);
-        if (jumbo) {
+        if (kind === 'Jumbo Mark II') {
             for (const sign of [-1, 1])
                 at(
                     0,
@@ -578,7 +655,7 @@ function buildScene() {
                     },
                     1
                 );
-        } else if (compact) {
+        } else if (kind === 'Kwa-di Tabil') {
             rect('#ffe4b6', -47, -72, 94, 9);
             rect('#174644', -47, -74, 94, 4);
             rect(fir, -28, -69, 56, 6);
@@ -604,13 +681,47 @@ function buildScene() {
         c.font = 'bold 9px DM,sans-serif';
         c.textAlign = 'center';
         c.fillStyle = '#123844';
-        c.fillText(fleet[ship][0].toUpperCase(), 0, -4, 70);
+        c.fillText(name.toUpperCase(), 0, -4, 70);
         c.restore();
         fill('#ff5755', 'M0 -103L-23 -99L0 -96Z');
         line(deep, 'M-85 -20L-93 -37M85 -20L93 -37M117 -20V-33M-117 -20V-33', 2);
         wave(light, 83, 1, 121, 4);
         wave(light, -92, 1, 84, 3);
-    });
+    }
+    // A portrait reuses the scene's drawing routines without rolling a new trip
+    // or advancing the landscape's seeded stream of window lights and ripples.
+    paintPortrait = (canvas, subject, index) => {
+        const sceneContext = c;
+        const sceneSeed = seed;
+        c = canvas.getContext('2d');
+        c.clearRect(0, 0, 300, 200);
+        if (subject === 'ferry') {
+            seed = 187 + index;
+            const tint = ['#96d6e1', '#f19c86', '#bdb3d9', '#86c8be'][index % 4];
+            rect(gradient(0, 145, tint, '#ffe7c0'), 0, 0, 300, 145);
+            circle(light, index % 2 ? 223 : 77, 60, 36);
+            coast(0, 136, 300 / W, 0.23);
+            rect(gradient(136, 200, '#8cc7c5', '#367b8b'), 0, 136, 300, 64);
+            at(150, 161, -0.94 * vesselScale(index), () => drawFerry(index, dayPaint), 1.08);
+        } else if (subject === 'bird') {
+            const [x, y, scale] = [
+                [87, 110, 1.23],
+                [150, 118, 1.4],
+                [211, 93, 1.38],
+            ][index];
+            drawFlock(index, x, y, scale, 0.7, 1, 1.9);
+        } else if (subject === 'marine') {
+            if (index === 0) {
+                whale(211, 90, 0.42);
+                whale(121, 158, 0.61);
+            } else if (index === 1) {
+                seal(220, 138, 0.72);
+                seal(109, 171, 1.04);
+            } else flukes(150, 154, 0.62);
+        } else Shore.portrait(c, Shore.wildlife[index]);
+        c = sceneContext;
+        seed = sceneSeed;
+    };
     // Reuse the vessel artwork at a more readable scale inside the crossing log.
     const logWaves = Array.from({ length: 48 }, () => [
         rand(0, 840),
@@ -619,27 +730,41 @@ function buildScene() {
         rand(0.5, 2.5),
     ]);
     paintLog = () => {
+        logDirty = false;
+        describeTrip();
+        markSightings();
         const sceneContext = c,
             day = lighting < 0.5;
         c = $('#vesselArt').getContext('2d');
         rect(
-            day ? gradient(0, 235, '#93cacf', '#ffe0b6') : gradient(0, 235, '#292650', '#af5471', '#ffa873'),
+            day ? gradient(0, 185, '#8bcbd8', '#ffe2b2') : gradient(0, 185, '#24204c', '#af5471', '#ffa873'),
             0,
             0,
             840,
             284
         );
+        if (!day) {
+            for (const [x, y, , size] of logWaves) circle(light, x, (y - 229) * 2.2, size * 0.65);
+        }
+        halo(237, 87, 115, '#fff1a488');
+        circle(light, 237, 87, day ? 51 : 33);
+        rainier(637, 23, 0.56);
+        coast(0, 178, 840 / W, 0.52);
         rect(
-            day ? gradient(225, 284, '#629594', '#175867') : gradient(225, 284, '#c0757a', '#27284b'),
+            day ? gradient(178, 284, '#7bb8b5', '#175867') : gradient(178, 284, '#c0757a', '#27284b'),
             0,
-            225,
+            178,
             840,
-            59
+            106
         );
-        logWaves.forEach((points, i) => wave(i % 3 ? light : fir, ...points));
-        at(420, 238, -2.05, () => ferry(0, 0), 2.05);
+        logWaves.forEach(([x, y, w, h], i) => wave(i % 3 ? light : fir, x, 284 - (284 - y) * 1.9, w, h));
+        beacon(112, 202, 0.56);
+        drawFlock(trip[1], 350, 47, 0.62, 0.5, 1);
+        at(859, 202, -0.26, () => trees(0, 0), 0.26);
+        at(481, 238, -1.45 * vesselScale(ship), () => ferry(0, 0), 1.45);
         c = sceneContext;
-        paintVisitor(0);
+        draws.forEach((_, i) => paintPortrait($('#' + subjects[i] + 'Art'), subjects[i], trip[i]));
+        if (hasCameo()) paintCameo(0);
     };
     const beacon = litPlate(-500, -340, 725, 370, 2.4, ({ glow, peach, fir, deep }) => {
         forest(
@@ -917,17 +1042,19 @@ function buildScene() {
         }
     });
     function skyLife(progress, time, y, unit) {
-        const flock = trip[1];
         const t = time * 0.85;
         const u = (small ? 0.195 : 0.164) + 0.83 * progress + 0.045 * Math.sin(t * 0.19);
         const v = Math.max(
             b + unit * 59 - progress * H * 0.61,
             y - unit * (342 + 25 * Math.sin(t * 0.22) + progress * 154)
         );
+        drawFlock(trip[1], W * u, v, 0.84 * unit, t, 1 - ease(progress * 1.22));
+    }
+    function drawFlock(flock, x, y, scale, t, opacity, birdScale = 1) {
         const ink = lighting < 0.5 ? '#164451' : '#1a1936';
         c.save();
-        c.globalAlpha = 1 - ease(progress * 1.22);
-        at(W * u, v, 0.84 * unit, () => {
+        c.globalAlpha = opacity;
+        at(x, y, scale, () => {
             if (flock === 1) {
                 c.rotate(-0.08 + 0.12 * Math.sin(t * 0.41));
                 const wing = 1 + 0.3 * Math.sin(t * 1.6);
@@ -966,8 +1093,8 @@ function buildScene() {
                               [143, -18, 0.38],
                           ];
                 for (const [x, z, s] of group)
-                    at(x, z, s, () => {
-                        const beat = 0.46 + 0.68 * Math.sin(t * 3 + x + z);
+                    at(x, z, s * birdScale, () => {
+                        const beat = birdScale > 1 ? 0.95 : 0.46 + 0.68 * Math.sin(t * 3 + x + z);
                         at(
                             0,
                             0,
@@ -1154,10 +1281,7 @@ function buildScene() {
         const boatX = W * position - Math.sin(time * 0.12) * 34;
         const boatY = y + sea * ((small ? 0.349 : 0.44) + 0.18 * a) + Math.sin(1.64 * time) * 2;
         const size =
-            (small ? 1.01 : 1) *
-            unit *
-            (compact ? 0.84 : jumbo ? 1.12 : 0.98) *
-            (1 + 0.28 * Math.sin(Math.PI * a) + 0.19 * a);
+            (small ? 1.01 : 1) * unit * vesselScale(ship) * (1 + 0.28 * Math.sin(Math.PI * a) + 0.19 * a);
         rect(
             gradient(
                 y,
@@ -1310,11 +1434,8 @@ function frame(now) {
     const shade = ease((progress - 0.3) * 2.72);
     document.body.classList.toggle('at-sea', progress > 0.37);
     draw(reduce.matches ? Math.round(progress) : progress, clock, shade, skyView);
-    if (guide.open && logDirty) {
-        paintLog();
-        logDirty = false;
-    }
-    if (guide.open && hasCameo()) paintVisitor(reduce.matches ? 0 : clock);
+    if (guide.open && logDirty) paintLog();
+    if (guide.open && hasCameo()) paintCameo(reduce.matches ? 0 : clock);
     $('.bio').style.opacity = 1 - ease((progress - 0.03) * 3.55);
     $('.crossing').style.opacity = 1 - ease(progress * 4);
     $('.crossing').inert = progress > 0.22;
@@ -1366,10 +1487,7 @@ function selectSubjects(patch) {
     const next = subjects.map((key, i) =>
         Object.hasOwn(patch, key) ? options[key].indexOf(patch[key]) : trip[i]
     );
-    if (!trip || next.some((value, i) => value !== trip[i])) {
-        chooseTrip(next);
-        logDirty = true;
-    }
+    if (next.some((value, i) => value !== trip[i])) chooseTrip(next);
 }
 function jump(section) {
     if (guide.open) guide.close();

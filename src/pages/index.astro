@@ -41,7 +41,7 @@ const posts = await getPublishedPosts();
                     </div>
                 </div>
                 <div class="crossing">
-                    <button id="log" aria-haspopup="dialog">
+                    <button id="log" aria-haspopup="dialog" aria-controls="guide">
                         <svg
                             viewBox="0 0 32 26"
                             aria-hidden="true"
@@ -53,7 +53,11 @@ const posts = await getPublishedPosts();
                                 d="M2 15h28l-4 5H6zM6 15V9h20v6M10 9V5h12v4m-6-4V1M10 11v2m4-2v2m4-2v2m4-2v2M1 24q3-3 6 0t6 0 6 0 6 0 6 0"
                             ></path></svg
                         >
-                        <span id="vessel"></span>
+                        Crossing log
+                        <svg class="log-arrow" viewBox="0 0 12 12" aria-hidden="true">
+                            <path d="m4 2 4 4-4 4" fill="none" stroke-width="1.7" stroke-linecap="round"
+                            ></path>
+                        </svg>
                     </button>
                     <a href="#writing" class="scroll">Scroll to sail</a>
                 </div>
@@ -103,24 +107,74 @@ const posts = await getPublishedPosts();
             ))
         }
     </main>
-    <dialog id="guide" aria-labelledby="guideName">
-        <button id="dismiss" aria-label="Close crossing log">×</button>
-        <p class="kicker">Washington State Ferries</p>
-        <h2 id="guideName"></h2>
-        <p id="guideClass"></p>
-        <canvas id="vesselArt" width="840" height="284" aria-hidden="true"></canvas>
-        <div class="shore-entry">
-            <canvas id="visitorArt" width="660" height="450" aria-hidden="true"></canvas>
-            <div>
-                <p id="shoreLabel">Wildlife</p>
-                <h3 id="shoreName"></h3>
+    <dialog id="guide" aria-labelledby="guideTitle">
+        <div class="log-heading">
+            <h2 id="guideTitle">Your crossing</h2>
+            <button id="dismiss" aria-label="Close crossing log" autofocus>
+                <svg viewBox="0 0 20 20" aria-hidden="true">
+                    <path
+                        d="m4 4 12 12M4 16 16 4"
+                        stroke="currentColor"
+                        stroke-width="1.8"
+                        stroke-linecap="round"></path>
+                </svg>
+            </button>
+        </div>
+        <div class="log-body">
+            <canvas id="vesselArt" width="840" height="284" aria-hidden="true"></canvas>
+            <div class="manifest">
+                {
+                    [
+                        ['ferry', 'Ferry'],
+                        ['bird', 'In the sky'],
+                        ['marine', 'At sea'],
+                        ['shore', 'On shore'],
+                        ['cameo', 'On the lighthouse ledge'],
+                    ].map(([key, label]) => (
+                        <div class="sighting" id={key + 'Entry'} hidden={key === 'cameo'}>
+                            <canvas id={key + 'Art'} width="300" height="200" aria-hidden="true" />
+                            <div>
+                                <p id={key + 'Label'}>{label}</p>
+                                <h3 id={key + 'Name'} />
+                            </div>
+                            <span id={key + 'Chance'} />
+                        </div>
+                    ))
+                }
+            </div>
+            <div class="log-stub">
+                <h3 id="rarity"></h3>
+                <dl>
+                    <div>
+                        <dt>Wildlife trio</dt>
+                        <dd><span id="wildlifeOdds"></span><small id="wildlifeRatio"></small></dd>
+                    </div>
+                    <div>
+                        <dt>Full crossing</dt>
+                        <dd><span id="fullPercent"></span><small id="crossingOdds"></small></dd>
+                    </div>
+                </dl>
+                <div class="log-notes">
+                    <div class="log-links">
+                        <button aria-controls="fleetGuide" aria-expanded="false">Ferries</button>
+                        <button aria-controls="wildlifeGuide" aria-expanded="false">Wildlife</button>
+                        <button aria-controls="oddsGuide" aria-expanded="false">The odds</button>
+                    </div>
+                    <ul class="catalog" id="fleetGuide" aria-label="Ferries" hidden></ul>
+                    <ul class="catalog" id="wildlifeGuide" aria-label="Wildlife" hidden></ul>
+                    <div id="oddsGuide" hidden>
+                        <p>
+                            The trio counts the wildlife in the sky, at sea and on shore. The full crossing
+                            includes your ferry and any surprise on the ledge.
+                        </p>
+                        <p>
+                            These are averages over many random crossings. Each new crossing skips your last
+                            picks, so you won’t get the same scene twice in a row.
+                        </p>
+                    </div>
+                </div>
             </div>
         </div>
-        <p id="sightings"></p>
-        <details id="wildlifeGuide">
-            <summary>See all 10 animals</summary>
-            <ul></ul>
-        </details>
     </dialog>
     <aside id="controls" aria-label="Scene controls" hidden>
         <div class="deck-heading">

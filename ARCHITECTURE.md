@@ -175,7 +175,11 @@ passage.randomize()
 passage.reset()
 ```
 
-Ordinary visits randomize the ferry, birds, marine life and wildlife. A separate one-percent draw puts Shane, Breann and Diva on the lighthouse ledge. `boat` and `animal` are aliases for `ferry` and `shore`. The old `?shore=friends` link still enables the cameo. Use `passage.link()` to share exact visual choices. Music defaults to off. The sound menu remembers the visitor's track choice, and volume starts at 18%. Verify all four views with reduced motion enabled as well.
+Ordinary visits draw a ferry, birds, marine life and shore wildlife independently. Each draw uses relative weights and skips the previous choice. A separate draw gives Shane, Breann and Diva a 1% chance on the lighthouse ledge unless they appeared last time. `boat` and `animal` are aliases for `ferry` and `shore`. The old `?shore=friends` link still enables the cameo. Use `passage.link()` to share exact visual choices.
+
+The Crossing log opens on demand. Its percentages are long-run frequencies, including on shared or manually selected scenes. For a weight `w` and pool total `T`, normalize `w × (T − w)` across the pool to account for skipped repeats. The first visit uses these frequencies. Multiply the three wildlife frequencies for the trio, then include the ferry and the presence (1/101) or absence (100/101) of the cameo for the full crossing. Round only for display. Light and sound are independent of these odds.
+
+Music defaults to off. The sound menu remembers the visitor's track choice, and volume starts at 18%. Verify all four views with reduced motion enabled as well.
 
 ## Deployment
 
