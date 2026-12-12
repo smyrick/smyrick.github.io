@@ -1,0 +1,51 @@
+---
+import { Image } from 'astro:assets';
+import { render } from 'astro:content';
+import { formatDate, postMeta, type BlogPost } from '../lib/posts';
+
+interface Props {
+    post: BlogPost;
+    inline?: boolean;
+}
+
+const { post, inline = false } = Astro.props;
+const { Content } = await render(post);
+const back = post.data.type === 'talk' ? 'talks' : 'writing';
+const href = (inline ? '#' : '/#') + back;
+---
+
+<a href={href}>Back to {back}</a>
+{import.meta.env.DEV && post.data.draft && <p>Draft</p>}
+<h1>{post.data.title}</h1>
+<p class="meta">{formatDate(post.data.date)} · {postMeta(post)}</p>
+{
+    post.data.featuredImage && (
+        <Image
+            src={post.data.featuredImage}
+            alt=""
+            widths={[640, 960, 1280]}
+            sizes="(max-width: 880px) 84vw, 740px"
+            loading="eager"
+        />
+    )
+}
+<div class="reading"><Content /></div>
+{
+    post.data.embedUrl && (
+        <button id="play" type="button" data-embed={post.data.embedUrl}>
+            Load video
+        </button>
+    )
+}
+{
+    post.data.videoUrl && (
+        <p>
+            Watch on{' '}
+            <a href={post.data.videoUrl} target="_blank" rel="noopener noreferrer">
+                {post.data.source ?? 'the source site'}
+            </a>
+        </p>
+    )
+}
+<br />
+<a href={href}>Back to {back}</a>

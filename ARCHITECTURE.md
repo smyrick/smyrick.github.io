@@ -1,6 +1,6 @@
 # Architecture
 
-Last updated: 2026-06-01
+Last updated: 2026-12-12
 
 This document describes the structure of `smyrick.github.io` for humans and AI agents working in the repository.
 
@@ -14,7 +14,7 @@ The site is intentionally small. Most changes should touch a page, a shared comp
 
 - Type: Static personal website and blog.
 - Framework: Astro.
-- Styling: Tailwind CSS plus global CSS in `src/styles/global.css`.
+- The archive and error page use Tailwind and `src/styles/global.css`. Passage uses `public/passage/style.css` and local fonts.
 - Content: Markdown posts in `src/content/blog/`.
 - Node version: 26 from `.nvmrc`.
 - Package manager: npm 11.19.1 with `package-lock.json`.
@@ -78,8 +78,9 @@ Expected frontmatter fields include:
 
 ## Component Model
 
-- `BaseLayout` wraps pages with document metadata, old Gatsby service-worker cleanup, `Header`, and `Footer`.
-- `Header` owns top-level navigation.
+- `Passage` wraps the home and article pages with the portrait, navigation, and light and sound controls. Only the home page loads the scrolling canvas and wildlife.
+- `PassageEntries` renders links to the published pages. On the home page, JavaScript opens the matching `PassagePost` template in place so the scene and music survive a visit to the reader. Each article URL also serves the full post as static HTML.
+- `BaseLayout` wraps the archive and error pages with `Header` and `Footer`.
 - `Footer` owns copyright and social links.
 - `Seo` builds document metadata from page props and `src/site.ts`.
 
@@ -93,6 +94,7 @@ flowchart TD
     Site["src/site.ts"] --> Pages["src/pages"]
     ContentConfig["src/content.config.ts"] --> Markdown["src/content/blog Markdown"]
     Markdown --> Helpers["src/lib/posts.ts"]
+    Helpers --> Home["src/pages/index.astro"]
     Helpers --> BlogIndex["src/pages/blog.astro"]
     Helpers --> BlogPost["src/pages/blog/[...slug].astro"]
     Pages --> Build
@@ -104,13 +106,15 @@ flowchart TD
 
 ```mermaid
 graph TD
-    Index["src/pages/index.astro"] --> Layout["BaseLayout"]
-    Blog["src/pages/blog.astro"] --> Layout
+    Index["src/pages/index.astro"] --> Passage["Passage"]
+    Blog["src/pages/blog.astro"] --> Layout["BaseLayout"]
     NotFound["src/pages/404.astro"] --> Layout
-    PostPage["src/pages/blog/[...slug].astro"] --> Layout
+    PostPage["src/pages/blog/[...slug].astro"] --> Passage
+    Passage --> SEO["Seo"]
+    Passage --> Scene["public/passage/"]
     Layout --> Header["Header"]
     Layout --> Footer["Footer"]
-    Layout --> SEO["Seo"]
+    Layout --> SEO
     Layout --> GlobalCSS["global.css"]
 ```
 
@@ -154,6 +158,21 @@ npm run build
 npm run serve
 ```
 
+### Passage controls
+
+Open `/?controls=1` or press Ctrl+Shift+Period on the home page. The picker is hidden by default. These console calls exercise the same controls.
+
+```js
+passage.options()
+passage.state()
+passage.set({ ferry: 'tacoma', shore: 'friends', section: 'writing', time: 'sunset' })
+passage.set({ marine: 'orcas', section: 'talks' })
+passage.link()
+passage.reset()
+```
+
+Scene links omit audio preferences. Verify the ferry and birds at Home, the lighthouse at Writing, and marine life at Talks. Check the three views with reduced motion enabled as well.
+
 ## Deployment
 
 GitHub Actions owns deployment:
@@ -164,6 +183,6 @@ GitHub Actions owns deployment:
 ## Maintenance Notes
 
 - The site intentionally avoids a client-side framework.
-- Old Gatsby PWA service workers are unregistered by `BaseLayout`.
+- Both layouts use `LegacyCacheCleanup` to unregister old Gatsby service workers.
 - Because this is a static site, source changes do not affect the live site until GitHub Actions rebuilds and publishes it.
 - `dist/` is generated and should not be committed.
