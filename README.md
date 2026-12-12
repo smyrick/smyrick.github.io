@@ -9,7 +9,7 @@ From the repository root, select Node 26 from `.nvmrc` and install the npm versi
 ```sh
 nvm install
 npm pkg get packageManager | xargs npm install --global
-npm ci
+npm ci --ignore-scripts
 npm run dev
 ```
 
@@ -23,7 +23,8 @@ Run `npm run` to list scripts. For a quick check during development, use `npm ru
 | -------------------------- | --------------------------------------------------------------------------------------------------- |
 | `npm run dev`              | Start Astro with live reload and drafts. Alias `npm start`.                                         |
 | `npm run validate:content` | Sync collections and validate frontmatter.                                                          |
-| `npm run check`            | Check JavaScript formatting in the project root, `src/`, and `tests/`, then test publication rules. |
+| `npm run lint`             | Check file names, file types and JavaScript and Astro lint rules.                                    |
+| `npm run check`            | Run lint, check JavaScript formatting and run unit tests without a build.                            |
 | `npm run build`            | Validate content, render static routes, and write `dist/`.                                          |
 | `npm run preview`          | Serve the last build locally. Alias `npm run serve`.                                                |
 | `npm test`                 | Run all checks against an **existing** build.                                                       |

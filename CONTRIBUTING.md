@@ -6,6 +6,26 @@ Follow the [quick start](README.md#quick-start) to install dependencies and star
 
 Use `.js` files with `import` and `export`. Include the file extension on relative imports, for example `import { site } from '../site.js'`. Keep templates in `.astro` files and shared browser behavior in `src/scripts/`. Passage modules live in `public/passage/`.
 
+## Reviewable changes
+
+Follow [human-reviewable-code](https://github.com/smyrick/skills/tree/main/skills/human-reviewable-code). Give each module one purpose and keep helpers private. The site uses these ESLint limits.
+
+- Expose at most two values per module, including named re-exports. List them explicitly.
+- Keep functions within 40 code lines, three parameters, three levels of nesting and a cyclomatic complexity of eight.
+- Keep JavaScript files within 150 code lines and Astro templates within 300. Standalone comments and blank lines are excluded.
+
+Five Passage modules and the browser spec have individual size caps at their existing lengths. [ESLint's baseline](eslint-suppressions.json) tracks existing violations by file and rule. It allows no increase in counts. When fixing one, prune the corresponding stale entry with `npx eslint . --prune-suppressions` and review the diff. Vendored SunCalc is excluded.
+
+Use PascalCase for components and layouts, lowercase kebab-case for helpers, routes, assets and posts. Use `tests/<purpose>.test.js` for Node tests and `tests/<purpose>.spec.js` for Playwright. The Node runner discovers unit tests separately from the site and image suites. Empty suites, skipped tests and TODO tests fail.
+
+**Ask a human before introducing a new file type.** [The file policy](scripts/file-policy.js) checks tracked and non-ignored untracked paths. Add a narrow rule and test after approval. Never change the baseline, exclusions or expected results just to make a check pass.
+
+## Enforce review on GitHub
+
+[CODEOWNERS](.github/CODEOWNERS) requests review from `@smyrick` for tests, scripts, configuration, dependencies, workflows and these instructions. On `master`, require pull requests, all five verification jobs, code owner approval and dismissal of stale approvals. Keep agent accounts off bypass lists and deny them administrative access.
+
+Use a separate identity for agent PRs. GitHub prevents authors from approving their own changes. Owner-authored PRs touching protected files need another eligible human owner.
+
 ## Write a post or talk
 
 Keep early notes in [research/](research/README.md). Create a Markdown file in `src/content/blog/`, for example `my-first-post.md`.
