@@ -11,7 +11,7 @@ export const site = {
     projects: [
         {
             title: 'Upstairs Closet',
-            href: 'https://sites.shanemyrick.com/',
+            href: 'https://sites.shanemyrick.com/upstairs-closet',
             summary: 'Bedroom built-ins, vanity and narrow walk-in',
         },
     ],
