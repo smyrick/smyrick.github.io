@@ -1,5 +1,6 @@
 ---
-import { postMeta, postSlug } from '../lib/posts.js';
+import { postMeta } from '../lib/post-meta.js';
+import { postSlug } from '../lib/posts.js';
 
 const { posts } = Astro.props;
 const date = new Intl.DateTimeFormat('en-US', {

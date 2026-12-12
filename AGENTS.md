@@ -76,8 +76,15 @@ Do not put free-form research notes in `src/content/blog/`; every `.md` there mu
 Use Node 26 from `.nvmrc` and the npm version pinned in `package.json`. Follow the [quick start](README.md#quick-start) for installation and [Start Locally](#start-locally) for local dev.
 
 - Run `npm run verify` for the CI checks (build, JavaScript formatting, Node tests, and Playwright).
-- Use `npm run check` for publishing rules or `npm run validate:content` for a quick content sync.
+- Use `npm run check` for file policy, lint, formatting and unit tests or `npm run validate:content` for a quick content sync.
 - Use `npm run build` and `npm run preview` to inspect production output. See the [command reference](README.md#commands).
+
+## Review and verification
+
+- Follow [human-reviewable-code](https://github.com/smyrick/skills/tree/main/skills/human-reviewable-code). Keep one purpose per module with one or two public values. Split by responsibility and keep private helpers local.
+- Follow [the naming rules](CONTRIBUTING.md#reviewable-changes). Ask a human before adding a new file type, including an extensionless file.
+- Keep regression tests focused. Never weaken assertions, suppress diagnostics, skip tests, raise limits or expand the ESLint baseline to pass a check. Surface genuine conflicts for human review.
+- Check `git diff --check`, the full diff and `git status --short` before handoff. Report verification failures and anything left untested.
 
 ## Search and Inspection
 

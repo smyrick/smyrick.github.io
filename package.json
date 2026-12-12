@@ -18,13 +18,14 @@
     "dev": "ASTRO_TELEMETRY_DISABLED=1 astro dev",
     "start": "npm run dev --",
     "validate:content": "ASTRO_TELEMETRY_DISABLED=1 astro sync",
-    "check": "prettier --check \"**/*.js\" && node --test --test-isolation=none tests/publication.test.js",
+    "lint": "node scripts/check-files.js && eslint . --max-warnings 0",
+    "check": "npm run lint && prettier --check \"**/*.js\" && node scripts/run-tests.js unit",
     "build": "ASTRO_TELEMETRY_DISABLED=1 astro build",
     "preview": "ASTRO_TELEMETRY_DISABLED=1 astro preview",
     "serve": "npm run preview --",
     "test": "npm run check && npm run test:site && npm run test:images && npm run test:browser",
-    "test:site": "node --test --test-isolation=none tests/site.test.js",
-    "test:images": "node --test --test-isolation=none tests/images.test.js",
+    "test:site": "node scripts/run-tests.js site",
+    "test:images": "node scripts/run-tests.js images",
     "test:browser": "playwright test",
     "verify": "npm run build && npm test",
     "format": "prettier --write ."
@@ -37,7 +38,11 @@
     "tailwindcss": "^4.3.5"
   },
   "devDependencies": {
+    "@eslint/js": "10.0.1",
     "@playwright/test": "1.66.0",
+    "eslint": "10.17.0",
+    "eslint-plugin-astro": "3.2.3",
+    "globals": "17.15.0",
     "parse5": "8.1.1",
     "prettier": "^3.8.4",
     "prettier-plugin-astro": "^0.14.1"

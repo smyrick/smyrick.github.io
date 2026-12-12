@@ -3,6 +3,7 @@ import { readdirSync, readFileSync, statSync } from 'node:fs';
 import { sep } from 'node:path';
 import { test } from 'node:test';
 import { parse } from 'parse5';
+import { checkArchive } from './helpers/archive.js';
 
 const origin = 'https://shanemyrick.com';
 const read = (file) => readFileSync('dist/' + file, 'utf8');
@@ -96,6 +97,10 @@ for (const [file, { html }] of pages) {
         }
     });
 }
+
+test('The archive lists published routes once, newest first', () => {
+    checkArchive(pages);
+});
 
 test('The sitemap covers the homepage, archive and published posts at their canonical URLs', () => {
     const locations = (file) =>

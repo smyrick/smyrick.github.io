@@ -1,7 +1,8 @@
 ---
 import { Image } from 'astro:assets';
 import { render } from 'astro:content';
-import { formatDate, postMeta } from '../lib/posts.js';
+import { postMeta } from '../lib/post-meta.js';
+import { formatDate } from '../lib/post-summary.js';
 
 const { post, inline = false } = Astro.props;
 const { Content } = await render(post);

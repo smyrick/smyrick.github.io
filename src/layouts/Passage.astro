@@ -2,12 +2,13 @@
 import { Image } from 'astro:assets';
 import Seo from '../components/Seo.astro';
 import { profileImage } from '../lib/images.js';
-import { postDescription } from '../lib/posts.js';
+import { postDescription } from '../lib/post-summary.js';
 import { site } from '../site.js';
 
 const { post } = Astro.props;
-const section = !post ? 'home' : post.data.type === 'talk' ? 'talks' : 'writing';
-const home = section === 'home';
+const home = !post;
+const postSection = post?.data.type === 'talk' ? 'talks' : 'writing';
+const section = home ? 'home' : postSection;
 const root = home ? '' : '/';
 ---
 

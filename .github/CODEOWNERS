@@ -1,0 +1,15 @@
+# Changes to verification, its inputs and the review rules need human review.
+/.github/               @smyrick
+/scripts/               @smyrick
+/tests/                 @smyrick
+/*.js                   @smyrick
+/*.json                 @smyrick
+/.editorconfig          @smyrick
+/.gitignore             @smyrick
+/.npmrc                 @smyrick
+/.nvmrc                 @smyrick
+/.prettier*             @smyrick
+/src/content.config.js  @smyrick
+/public/passage/suncalc.js @smyrick
+/AGENTS.md              @smyrick
+/CONTRIBUTING.md        @smyrick

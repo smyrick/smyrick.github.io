@@ -306,7 +306,7 @@ export const Shore = (() => {
         });
         fill('#a9e4d7', 'M-62 -4L-22 -5L-33 -2L11 -3L-11 0H-43ZM23 -1L55 -4L65 -2L37 0Z');
     }
-    function raccoon({ fill, dot, eye, turn, sway, ink, pale }) {
+    function raccoon({ fill, dot, turn, sway, ink, pale }) {
         turn(-25, -25, 0.09 * sway, () => {
             fill('#a4826b', 'M-21 -35Q-31 -41 -40 -22Q-42 -15 -57 -17Q-64 -4 -45 -4Q-35 -4 -18 -26Z');
             fill(

@@ -1,12 +1,8 @@
 ---
 import BaseLayout from '../layouts/BaseLayout.astro';
-import {
-  formatDate,
-  getVisiblePosts,
-  postDescription,
-  postMeta,
-  postTypeLabel,
-} from '../lib/posts.js';
+import { getVisiblePosts } from '../lib/posts.js';
+import { postMeta, postTypeLabel } from '../lib/post-meta.js';
+import { formatDate, postDescription } from '../lib/post-summary.js';
 
 const posts = await getVisiblePosts();
 ---
