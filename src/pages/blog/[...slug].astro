@@ -1,99 +1,22 @@
 ---
-import { Image } from 'astro:assets';
-import { render } from 'astro:content';
-import BaseLayout from '../../layouts/BaseLayout.astro';
-import { profileImage } from '../../lib/images';
-import {
-  formatDate,
-  getPublishedPosts,
-  postDescription,
-  postSlug,
-  postMeta,
-} from '../../lib/posts';
+import Passage from '../../layouts/Passage.astro';
+import PassagePost from '../../components/PassagePost.astro';
+import { getPublishedPosts, postSlug } from '../../lib/posts';
 
 export async function getStaticPaths() {
-  const posts = await getPublishedPosts();
+    const posts = await getPublishedPosts();
 
-  return posts.map((post) => ({
-    params: { slug: postSlug(post) },
-    props: { post },
-  }));
+    return posts.map((post) => ({
+        params: { slug: postSlug(post) },
+        props: { post },
+    }));
 }
 
 const { post } = Astro.props;
-const { Content } = await render(post);
-const description = postDescription(post);
 ---
 
-<BaseLayout
-  title={post.data.title}
-  description={description}
-  image={post.data.featuredImage ?? profileImage}
-  path={post.data.path}
-  article
->
-  <article class="mx-auto w-full max-w-3xl px-5 py-12 sm:px-8">
-    <a class="text-sm font-medium text-[var(--color-accent-strong)]" href="/blog">
-      Back to blog
-    </a>
-    <header class="mt-8">
-      {
-        import.meta.env.DEV && post.data.draft && (
-          <p class="mb-4 inline-block rounded-md border border-[var(--color-line)] bg-[var(--color-surface)] px-3 py-1 text-xs font-semibold uppercase tracking-[0.18em] text-[var(--color-muted)]">
-            Draft — not published
-          </p>
-        )
-      }
-      <h1 class="text-4xl font-semibold leading-tight text-[var(--color-ink)] sm:text-5xl">
-        {post.data.title}
-      </h1>
-      <p class="mt-4 text-sm text-[var(--color-muted)]">
-        {formatDate(post.data.date)} / {postMeta(post)}
-      </p>
-      {
-        post.data.featuredImage && (
-          <Image
-            class="mt-8 aspect-[16/9] w-full rounded-lg border border-[var(--color-line)] object-cover"
-            src={post.data.featuredImage}
-            alt=""
-            widths={[640, 960, 1280]}
-            sizes="100vw"
-            loading="eager"
-          />
-        )
-      }
-    </header>
-    <div class="prose mt-10">
-      <Content />
-    </div>
-    {
-      post.data.embedUrl && (
-        <div class="media-embed mt-10">
-          <iframe
-            src={post.data.embedUrl}
-            title={post.data.title}
-            allow="accelerometer; autoplay; clipboard-write; encrypted-media; gyroscope; picture-in-picture; web-share"
-            allowfullscreen
-            loading="lazy"
-          />
-        </div>
-      )
-    }
-    {
-      post.data.videoUrl && (
-        <p class="mt-5 text-sm text-[var(--color-muted)]">
-          Watch on{' '}
-          <a
-            class="font-medium text-[var(--color-accent-strong)] underline underline-offset-4"
-            href={post.data.videoUrl}
-            target="_blank"
-            rel="noopener noreferrer"
-          >
-            {post.data.source ?? 'the source site'}
-          </a>
-          .
-        </p>
-      )
-    }
-  </article>
-</BaseLayout>
+<Passage post={post}>
+    <main>
+        <article><PassagePost post={post} /></article>
+    </main>
+</Passage>

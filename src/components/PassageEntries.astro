@@ -1,0 +1,30 @@
+---
+import { postMeta, postSlug, type BlogPost } from '../lib/posts';
+
+interface Props {
+    posts: BlogPost[];
+}
+
+const { posts } = Astro.props;
+const date = new Intl.DateTimeFormat('en-US', {
+    month: 'short',
+    day: 'numeric',
+    year: 'numeric',
+    timeZone: 'UTC',
+});
+---
+
+<div class="entries">
+    {
+        posts.map((post) => (
+            <a class="row" href={post.data.path} data-slug={postSlug(post)}>
+                <span class="meta">
+                    <time datetime={post.data.date.toISOString()}>{date.format(post.data.date)}</time>
+                    {post.data.type === 'post' && '  ·  ' + postMeta(post)}
+                    {import.meta.env.DEV && post.data.draft && ' · Draft'}
+                </span>
+                <h3>{post.data.title}</h3>
+            </a>
+        ))
+    }
+</div>

@@ -3,6 +3,7 @@ import CopyEmailScript from '../components/CopyEmailScript.astro';
 import Footer from '../components/Footer.astro';
 import Header from '../components/Header.astro';
 import Seo from '../components/Seo.astro';
+import LegacyCacheCleanup from '../components/LegacyCacheCleanup.astro';
 import '../styles/global.css';
 
 interface Props {
@@ -24,22 +25,7 @@ const { title, description, image, path, article } = Astro.props;
     <meta name="theme-color" content="#fffaf3" />
     <link rel="icon" href="/favicon.svg" type="image/svg+xml" />
     <Seo title={title} description={description} image={image} path={path} article={article} />
-    <script is:inline>
-      if ('serviceWorker' in navigator) {
-        window.addEventListener('load', () => {
-          navigator.serviceWorker.getRegistrations().then((registrations) => {
-            registrations.forEach((registration) => registration.unregister());
-          });
-          if (window.caches) {
-            caches.keys().then((keys) => {
-              keys
-                .filter((key) => key.includes('gatsby') || key.includes('workbox'))
-                .forEach((key) => caches.delete(key));
-            });
-          }
-        });
-      }
-    </script>
+    <LegacyCacheCleanup />
   </head>
   <body>
     <Header />
