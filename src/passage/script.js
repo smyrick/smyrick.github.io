@@ -1666,9 +1666,17 @@ Object.defineProperty(window, 'passage', { value: Object.freeze(commands), confi
 paper();
 initControls();
 loadScene();
-route();
-if (initial.get('controls') === '1') showControls(true);
-window.addEventListener('hashchange', route);
+function startJourney() {
+    route();
+    if (initial.get('controls') === '1') showControls(true);
+    window.addEventListener('hashchange', route);
+    document.fonts.ready.then(() => resizeScene?.());
+}
+// WebKit can run this module before the stylesheet fixes the canvas size.
+// Until then setting the buffer width also changes the measured layout width.
+const stylesheet = $('link[rel="stylesheet"]');
+if (stylesheet && !stylesheet.sheet) stylesheet.addEventListener('load', startJourney, { once: true });
+else startJourney();
 window.addEventListener('pageshow', (event) => {
     if (event.persisted) loadScene();
 });
@@ -1682,4 +1690,3 @@ window.addEventListener('resize', () => {
     settling = setTimeout(() => resizeScene?.(), 100);
 });
 window.addEventListener('scroll', requestPaint, { passive: true });
-document.fonts.ready.then(() => resizeScene?.());
