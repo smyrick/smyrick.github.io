@@ -49,7 +49,7 @@ Playwright starts and stops Astro preview on `127.0.0.1:4328`. Run any of these 
 | `npm run test:browser -- --project=chromium` | Desktop navigation, layout, reader, and canvas rendering               |
 | `npm run test:browser -- --project=webkit`   | The same browser checks with iPhone viewport and touch input           |
 
-Pull requests and Pages releases run the four suites in parallel against one build. GitHub Actions keeps browser screenshots and failure traces for seven days. Pushes to `master` publish the tested artifact only after all checks pass.
+Pull requests and Pages releases run the four suites in parallel against one build. GitHub Actions keeps browser screenshots and failure traces for seven days. Pushes to `main` publish the tested artifact only after all checks pass.
 
 ## Repository guide
 

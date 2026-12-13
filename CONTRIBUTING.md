@@ -22,7 +22,7 @@ Use PascalCase for components and layouts, lowercase kebab-case for helpers, rou
 
 ## Enforce review on GitHub
 
-[CODEOWNERS](.github/CODEOWNERS) requests review from `@smyrick` for tests, scripts, configuration, dependencies, workflows and these instructions. On `master`, require pull requests, all five verification jobs, code owner approval and dismissal of stale approvals. Keep agent accounts off bypass lists and deny them administrative access.
+[CODEOWNERS](.github/CODEOWNERS) requests review from `@smyrick` for tests, scripts, configuration, dependencies, workflows and these instructions. On `main`, require pull requests, all five verification jobs, code owner approval and dismissal of stale approvals. Keep agent accounts off bypass lists and deny them administrative access.
 
 Use a separate identity for agent PRs. GitHub prevents authors from approving their own changes. Owner-authored PRs touching protected files need another eligible human owner.
 
@@ -50,7 +50,7 @@ Run `npm run validate:content` for quick feedback. Check the archive at <http://
 
 Set `draft: false` when ready. Omitting `draft` also marks a post ready. Drafts are visible in development even with a future date. A future non-draft is hidden everywhere until its UTC calendar date.
 
-The live site needs a **new build** on or after that date. Push to `master` or manually run the **Publish Latest Code** workflow on `master`. There is no scheduled rebuild.
+The live site needs a **new build** on or after that date. Push to `main` or manually run the **Publish Latest Code** workflow on `main`. There is no scheduled rebuild.
 
 ## Before submitting
 

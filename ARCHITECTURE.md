@@ -90,4 +90,4 @@ Music defaults to off. The sound menu remembers the visitor's track choice, and 
 
 The [verification workflow](.github/workflows/pr-check.yml) installs dependencies from the lockfile, runs `npm run check`, and builds `dist/` once. The site, image, desktop Chromium, and mobile WebKit jobs download the same `site-dist` artifact. For local verification see [the command reference](README.md#commands).
 
-The [publish workflow](.github/workflows/publish.yml) reuses verification on pushes to `master` and manual runs. Only the deploy job can write to Pages. It publishes the tested artifact, including `public/CNAME`, `public/keybase.txt`, and `public/.well-known/atproto-did`.
+The [publish workflow](.github/workflows/publish.yml) reuses verification on pushes to `main` and manual runs. Only the deploy job can write to Pages. It publishes the tested artifact, including `public/CNAME`, `public/keybase.txt`, and `public/.well-known/atproto-did`.
