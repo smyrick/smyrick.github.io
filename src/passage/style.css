@@ -1122,10 +1122,21 @@ blockquote {
     #talks,
     #sites {
         align-items: start;
-        padding: 100px 7vw 35svh;
+        padding: 100px 7vw 41svh;
+        /* Fade rows before they cover the ferry, the ledge or the pier. */
+        mask-image: linear-gradient(transparent 71px, black 98px, black 59%, transparent 64%);
+        mask-position: 0 var(--view-top, 0px);
+        mask-size: 100% 100svh;
+        mask-repeat: no-repeat;
+        /* Masking alone leaves invisible links clickable over the artwork. */
+        clip-path: inset(0 0 calc(100% - var(--view-top, 0px) - 64svh));
     }
-    #talks {
-        padding-bottom: 31svh;
+    #journey section:has(:focus-visible) {
+        mask-image: none;
+        clip-path: none;
+    }
+    .library a {
+        scroll-margin-bottom: 41svh;
     }
     .library {
         width: 100%;
