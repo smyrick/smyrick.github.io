@@ -74,8 +74,6 @@ header,
 nav,
 .social,
 .social > *,
-.kicker,
-.kicker span,
 .scroll {
     display: flex;
     align-items: center;
@@ -312,7 +310,6 @@ section {
     /* Allow for the fixed header, the portrait frame and a gap below it. */
     padding-top: max(11.7svh, calc(var(--header-inset) + var(--portrait-size) + 22px));
 }
-.kicker,
 .scroll,
 .next {
     text-transform: uppercase;
@@ -320,30 +317,6 @@ section {
     color: var(--gold);
     font-weight: 800;
     font-size: clamp(12px, 0.93vw, 21px);
-}
-.kicker,
-.social {
-    justify-content: center;
-}
-.kicker,
-.kicker span {
-    gap: 1em;
-}
-.kicker:before,
-.kicker:after {
-    content: '';
-    width: 4.2em;
-    height: 1px;
-    background: currentColor;
-    opacity: 0.65;
-}
-.kicker span:before,
-.kicker span:after {
-    content: '';
-    background: currentColor;
-    width: 0.84em;
-    height: 1.1em;
-    clip-path: polygon(50% 0, 61% 39%, 100% 50%, 61% 61%, 50% 100%, 39% 61%, 0 50%, 39% 39%);
 }
 h1,
 h2,
@@ -370,6 +343,7 @@ h2,
     text-wrap: balance;
 }
 .social {
+    justify-content: center;
     margin-top: clamp(8px, 1.42svh, 35px);
     font-weight: 700;
 }
@@ -451,7 +425,6 @@ h2,
 }
 body,
 nav,
-.kicker,
 .meta,
 .next,
 .row {
@@ -1195,9 +1168,6 @@ blockquote {
         font-size: 15px;
         width: 88vw;
     }
-    .kicker {
-        font-size: 10px;
-    }
     .bio {
         padding-top: 92px;
     }
@@ -1263,9 +1233,6 @@ body.at-sea:not(.is-reading) .portrait img {
     nav {
         font-size: 13px;
         gap: 24px;
-    }
-    .kicker {
-        font-size: 10px;
     }
     .portrait img {
         width: 32px;

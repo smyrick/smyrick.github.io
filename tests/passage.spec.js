@@ -31,12 +31,12 @@ test('header, portrait and navigation stay usable', async ({ page }, info) => {
         await icon.decode();
     });
     await page.screenshot({ path: info.outputPath('home-day.png') });
-    // Include the short viewport where Home used to overlap the location.
+    // Include the short viewport where navigation used to overlap the bio.
     for (const viewport of [page.viewportSize(), { width: 879, height: 662 }]) {
         await page.setViewportSize(viewport);
         const nav = await page.locator('nav').boundingBox();
-        const location = await page.locator('.kicker').boundingBox();
-        expect(nav.y + nav.height).toBeLessThanOrEqual(location.y);
+        const heading = await page.locator('.bio h1').boundingBox();
+        expect(nav.y + nav.height).toBeLessThanOrEqual(heading.y);
         expect(nav.x + nav.width).toBeLessThanOrEqual(viewport.width);
         expect(
             await page.evaluate(() => document.documentElement.scrollWidth)
