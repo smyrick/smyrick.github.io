@@ -1,5 +1,7 @@
 import { crossingDraw } from './crossing-draw.js';
+import { crossingView, departingFerry } from './crossing-view.js';
 import { FerryArt } from './ferries.js';
+import { createPier } from './pier.js';
 import { Shore } from './shore.js';
 import { SeattleSky } from './sky.js';
 import { PassageSound } from './sound.js';
@@ -15,6 +17,7 @@ const links = [...document.querySelectorAll('nav a[href^="#"]')];
 const mobile = matchMedia('(max-width:820px),(max-aspect-ratio:1/1)');
 const reduce = matchMedia('(prefers-reduced-motion:reduce)');
 let lastStop = '',
+    sceneHeight,
     draw,
     raf,
     clock = 0,
@@ -590,7 +593,7 @@ function buildScene() {
             );
         });
     });
-    // Keep the wake separate so the double-ended ferry can reverse without mirroring its name.
+    // Keep the wake separate so we can turn it without mirroring the vessel name.
     const wakeLength = 450;
     const wake = litPlate(-wakeLength, -4, wakeLength, 28, 3, drawWake);
     const ferry = litPlate(-160, -96, 320, 144, 3, (palette) => drawHull(ship, palette));
@@ -1095,6 +1098,22 @@ function buildScene() {
     }
     const stars = Array.from({ length: 430 }, () => [rand(-W * 0.35, W), rand(0, 0.7), rand(0.45, 1.75)]);
     const ripples = Array.from({ length: 80 }, () => [rand(-1, 1), rand(), rand(2, 30)]);
+    const pier = createPier({
+        at,
+        ease,
+        plate,
+        rand,
+        fill,
+        circle,
+        line,
+        rect,
+        wave,
+        ctx: c,
+        clip: (path) => c.clip(path),
+        opacity: (value) => {
+            c.globalAlpha = value;
+        },
+    });
     let H, b, unit, depth;
     resizeScene = () => {
         if (journey.hidden || small !== mobile.matches || canvas.clientWidth !== viewportWidth)
@@ -1103,6 +1122,7 @@ function buildScene() {
         // extend into the extra space revealed when the browser toolbar retracts.
         fullHeight = canvas.clientHeight * units;
         H = (parseFloat(getComputedStyle(canvas).minHeight) || canvas.clientHeight) * units;
+        sceneHeight = H / units;
         if (canvas.height !== Math.round(fullHeight * px)) {
             canvas.height = Math.round(fullHeight * px);
             c.scale(px, px);
@@ -1128,8 +1148,8 @@ function buildScene() {
         const a = ease(progress),
             d = ease(progress - 1),
             arrival = ease(progress - 2);
-        const sea = mix(depth, small ? H * (0.11 + 0.09 * arrival) : H * 0.23, a),
-            y = H - sea;
+        const view = crossingView(progress, { width: W, height: H, small, unit, depth });
+        const { sea, horizon: y, scale, pan, range, island, marine } = view;
         const morning = phase > 1;
         const twilight = ease((dusk - 0.18) / 0.2),
             night = ease((dusk - 0.4) / 0.44);
@@ -1139,22 +1159,23 @@ function buildScene() {
         const palette = (day, evening, midnight) => blend(blend(day, evening, twilight), midnight, night);
         const east = morning ? -1 : 1;
         const rightSide = d - arrival;
-        const focus = mix(0.477, small ? 0.397 : 0.67, a) - rightSide * (small ? -0.26 : 0.38);
-        const sizeScale = unit * (1 - 0.26 * a);
-        const sunR = 88 * sizeScale,
-            moonR = 72 * sizeScale;
+        const focus = small ? pan(0.42, 0.436, 0.388, 0.493) : pan(0.48, 0.616, 0.246, 0.622);
+        const sunR = scale * pan(79, 76, 72, 66),
+            moonR = 0.76 * sunR;
         const altitude = (distance, r) => {
             // Ease away from the high point, then sink behind the wooded ridge.
-            const low = mix(unit * 139, unit * 184, a);
+            const low = small
+                ? pan(Math.min(unit * 174, H * 0.13), H * 0.173, H * 0.14, H * 0.132)
+                : pan(unit * 153, H * 0.295, H * 0.26, H * 0.235);
             const peak = Math.max(
                 low + 16 * unit,
-                mix(y - b - r - 19 * unit, small ? H * 0.155 : H * 0.49, a)
+                mix(y - b - r - 19 * unit, small ? H * 0.205 : H * 0.49, a)
             );
             if (distance <= 0.36) return mix(peak, low, (distance / 0.36) ** 2);
             return mix(low, -r * 1.4, clamp((distance - 0.36) / 0.145));
         };
-        const sunX = W * (focus + (east * 0.09 * Math.min(0.55, dusk)) / 0.5);
-        const moonX = W * (focus - (east * 0.096 * Math.min(0.55, 1 - dusk)) / 0.5);
+        const sunX = W * (focus + east * 0.16 * (dusk - 0.36));
+        const moonX = W * (focus - east * 0.16 * (0.64 - dusk));
         const sunY = y - altitude(dusk, sunR),
             moonY = y - altitude(1 - dusk, moonR);
         rect(
@@ -1228,27 +1249,28 @@ function buildScene() {
             });
             c.globalAlpha = 1;
         }
-        const pan = (a + d - arrival) * W * 0.22 + Math.sin(time * 0.16) * 18;
-        c.globalAlpha = 0.82 - 0.5 * night;
+        const drift = pan(0, 0.14, -0.11, 0.05) * W + Math.sin(time * 0.087) * 18;
         for (const [x, alt, k] of [
-            [-0.21, 313, 1.15],
-            [0.107, 265, 0.8],
-            [0.285, 182, 0.51],
-            [0.32, 197, 0.23],
-            [0.49, 149, 0.71],
-            [0.72, 265, 1.26],
-            [0.68, 229, 0.52],
-            [0.83, 379, 0.91],
-            [-0.34, 172, 0.82],
-            [-0.51, 246, 0.92],
+            [-0.21, 295, 1.18],
+            [0.064, 246, 0.73],
+            [0.263, 202, 0.45],
+            [0.675, 352, 0.86],
+            [0.628, 288, 0.6],
+            [0.83, 383, 1.07],
+            [-0.24, 166, 0.92],
+            [0.33, 464, 0.79],
+            [0.953, 222, 0.72],
         ]) {
-            cloud(W * x + pan, y - unit * alt, k, unit * k);
+            const top = y - scale * alt;
+            c.globalAlpha = 0.76 - 0.6 * night;
+            if (top < b + 23 * unit) c.globalAlpha *= 0.11 + 0.89 * a;
+            cloud(W * x + drift, top, scale * k, scale * k);
         }
+        c.globalAlpha = view.mountain;
+        if (view.mountain)
+            rainier(W * mix(small ? 0.61 : 0.658, 0.854, a), y - 255 * range, range * 0.866, range * 0.907);
         c.globalAlpha = 1;
-        // The last leg brings the Seattle waterfront back into view beside Sites.
-        const peakX = mix(0.652 + 0.42 * a + 0.45 * d, small ? 0.36 : 0.65, arrival);
-        rainier(W * peakX, y - 230 * unit, 0.8 * unit, 0.81 * unit);
-        coast(W * (a * 0.47 + d * 0.53) * (1 - arrival), y, 1, unit);
+        coast(pan(0, 0.26, -0.127, 0.089) * W, y, 1.35, range * 0.856);
         c.globalAlpha = night * (0.5 + 0.18 * a + 0.12 * d);
         rect(
             gradient(y - 230 * unit, y, '#24245600', '#1b245566', '#0d193b'),
@@ -1257,18 +1279,9 @@ function buildScene() {
             W,
             231 * unit
         );
+        c.globalAlpha = view.city.opacity;
+        if (view.city.opacity) city(view.city.x, y, view.city.scale);
         c.globalAlpha = 1;
-        const cityX = mix(0.769 + 0.59 * a, small ? 0.52 : 0.76, arrival);
-        city(W * cityX, y, (small ? 0.57 : 0.66) * unit);
-        // Back out to the right after Writing, then return from that same point for Sites.
-        const size =
-            (small ? 1.01 : 1) * unit * vesselScale(ship) * (1 + 0.28 * Math.sin(Math.PI * a) + 0.19 * a);
-        const approach = small ? 0.57 - 0.31 * a : 0.63 + 0.145 * a - 0.145 * Math.sin(Math.PI * a);
-        const drift = Math.sin(time * 0.12) * 34;
-        const offscreen = W + wakeLength * size;
-        const departureX = mix(W * approach - drift, offscreen, d);
-        const boatX = mix(departureX, W * (small ? 0.51 : 0.75) - drift, arrival);
-        const boatY = y + sea * ((small ? 0.349 : 0.44) + 0.18 * a) + Math.sin(1.64 * time) * 2;
         const waterHeight = fullHeight - y;
         rect(
             gradient(
@@ -1285,9 +1298,9 @@ function buildScene() {
             W,
             waterHeight
         );
-        waves((a + d) * 35 + Math.sin(time * 0.45) * 7, y, 1, waterHeight / 360);
+        waves(54 * (a - d + arrival) + Math.sin(time * 0.45) * 7, y, 1, waterHeight / 360);
         const shineX = mix(sunX, moonX, ease((dusk - 0.45) / 0.1));
-        const shineStrength = (1 - 0.69 * a + 0.52 * d) * (0.08 + 0.92 * sunGlow + 0.82 * moonGlow);
+        const shineStrength = (0.85 - 0.45 * a + 0.32 * d) * (0.08 + 0.92 * sunGlow + 0.82 * moonGlow);
         c.globalAlpha = shineStrength;
         shine(shineX, y, 1, waterHeight / 360);
         for (const [x, t, w] of ripples) {
@@ -1295,15 +1308,9 @@ function buildScene() {
             rect(light, shineX + x * (80 + t * 130), y + t * waterHeight, w, 1 + t * 3);
         }
         c.globalAlpha = 1;
-        const homeX = small ? 0.212 : 0.224;
-        const lx = W * (homeX + 0.55 * a + 0.75 * d);
-        // Keep the full ledge in view at Writing, even on nearly square screens.
-        const writingZoom = small ? Math.min(H * 0.00086, 1.89) : H * 0.00228;
-        const ledgeZoom = (W * (1 - homeX - 0.55)) / 108;
-        const zoom = mix(unit, Math.min(writingZoom, ledgeZoom), a);
-        const ly = y + sea * (0.17 + 0.07 * a);
-        if (d < 1)
-            at(lx, ly, zoom, () => {
+        if (island.opacity > 0)
+            at(island.x, island.y, island.scale, () => {
+                c.globalAlpha = island.opacity;
                 beacon(0, 0);
                 const motionTime = reduce.matches ? 0 : time;
                 Shore.habitat(c, visitor, motionTime, lighting, hasCameo());
@@ -1314,47 +1321,34 @@ function buildScene() {
                     const beam = c.createLinearGradient(0, 0, 440, 0);
                     beam.addColorStop(0, '#fffac79c');
                     beam.addColorStop(1, '#ffbe6400');
-                    c.globalAlpha = ease((dusk - 0.26) / 0.14);
+                    c.globalAlpha = island.opacity * ease((dusk - 0.26) / 0.14);
                     fill(beam, 'M0 0L454 -64V57Z');
                     halo(0, 0, 58, '#ffb040d4');
                     circle('#fffed3', 0, 0, 7);
                 });
             });
-        at(
-            boatX,
-            boatY,
-            -size,
-            () => {
-                c.rotate(Math.sin(time * 1.5) * 0.012);
-                c.save();
-                if (progress > 1 && progress < 2) c.scale(-1, 1);
-                const thrust = ease(Math.abs(progress - 1) * 5);
-                c.globalAlpha = thrust;
+        const boat = departingFerry(view, { vesselScale: vesselScale(ship), wakeLength }, time);
+        if (boat) {
+            at(boat.x, boat.y, boat.size, () => {
+                c.rotate(0.009 * Math.sin(1.5 * time));
+                c.globalAlpha = 0.86;
                 wake(0, 0);
-                for (let i = 0; i < 20; i++) {
-                    const t = (i / 20 + time * 0.35 + progress * 3) % 1;
-                    c.globalAlpha = (1 - t) * 0.8 * thrust;
-                    wave(light, -102 - 220 * t, 2 + 12 * t + Math.sin(i * 6.7) * 6, 9 + t * 36, 1.7);
-                }
-                c.restore();
-                ferry(0, 0);
-            },
-            size
-        );
-        // On narrow screens the wake spans most of the water. Let it clear before the pod enters.
-        const entering = small ? 0.84 * (1 - d * d) : 0.57 * (1 - d);
-        const whalesX = W * ((small ? 0.446 : 0.282) - entering - 0.84 * arrival);
-        if (d > 0) {
+                c.globalAlpha = 1;
+                at(0, 0, -1, () => ferry(0, 0), 1);
+            });
+        }
+        if (d > 0 && arrival < 1) {
             const pod = trip[2];
-            const animalX = whalesX + 0.032 * W * Math.sin(time * 0.21);
-            const size = (small ? 0.69 : 0.86) * unit;
-            const surface = y + sea * 0.58 + Math.sin(time * 1.75) * 4;
+            const size = marine.scale;
+            const animalX = marine.x + 15 * size * Math.sin(time * 0.32);
+            const surface = y + sea * (0.665 - 0.362 * arrival) + Math.sin(time * 1.75) * 3 * size;
+            const far = y + sea * (0.394 - 0.146 * arrival);
             if (pod === 0) {
-                whale(animalX + W * 0.147, y + sea * 0.235 + Math.sin(time), 0.32 * unit);
+                whale(animalX + size * 224, far + size * Math.sin(time), 0.44 * size);
                 whale(animalX, surface, size);
             } else if (pod === 1) {
-                seal(animalX + W * 0.13, y + sea * 0.32 + Math.sin(time) * 5, size * 0.63);
-                seal(animalX - W * 0.05, surface, size);
+                seal(animalX + size * 180, far + Math.sin(time) * 5, size * 0.63);
+                seal(animalX - size * 44, surface, size);
             } else {
                 at(animalX, surface, size, () => {
                     c.rotate(0.052 * Math.sin(time * 0.94));
@@ -1362,19 +1356,20 @@ function buildScene() {
                 });
             }
         }
-        const shoreWidth = small ? 0.79 : 1,
-            offset = small ? 117 : 0;
-        trees(-offset - W * 0.43 * a, fullHeight, shoreWidth, Math.min(H / 1060, 1.39));
-        at(W + offset + W * 0.45 * a, fullHeight, -shoreWidth, () => trees(0, 0), Math.min(H / 1210, 1.34));
-        if (d > 0)
+        if (a < 1) {
+            const offset = small ? 125 : 0;
+            const height = Math.min(H / 1050, 1.3);
             trees(
-                -W * 0.42 * (1 - d) - W * 0.035 - offset,
-                fullHeight,
-                shoreWidth * 0.94,
-                Math.min(H / 1200, 1.39)
+                W * 0.78 * a - offset,
+                fullHeight + H * 0.94 * ease(progress * 1.86),
+                small ? 0.77 : 1,
+                height
             );
-        skyLife(progress, time, y, unit);
-        const fade = H - sea * 0.64;
+            at(W + offset + W * 0.72 * a, fullHeight, -0.91, () => trees(0, 0), height * 0.97);
+            skyLife(progress, time, y, unit);
+        }
+        if (arrival > 0) pier(view, time);
+        const fade = H - sea * 0.41;
         rect(gradient(fade, H, '#10102700', '#090d21e8'), 0, fade, W, fullHeight - fade);
         if (shade > 0) {
             const veil = small ? c.createLinearGradient(0, 0, 0, H) : c.createLinearGradient(0, 0, W, 0);
@@ -1385,12 +1380,12 @@ function buildScene() {
             (small
                 ? [
                       [0, left],
-                      [0.57, mid],
-                      [0.9, right],
+                      [0.51, mid],
+                      [0.686, right],
                   ]
                 : [
                       [0, left],
-                      [0.49, mid],
+                      [0.45, mid],
                       [0.625, right],
                   ]
             ).forEach(([t, color]) => veil.addColorStop(t, color));
@@ -1416,21 +1411,22 @@ function frame(now) {
     if (!reduce.matches) clock += Math.min(60, now - previous) * 0.001;
     previous = now;
     const offset = window.scrollY;
-    // Each list can grow past a screen. Follow its real scroll distance.
+    // Keep the scene still while reading a long list, then pan over one screen.
+    const tops = sections.map((section) => section.offsetTop);
     let progress = 0;
     for (let i = 1; i < sections.length; i++) {
-        const start = sections[i - 1].offsetTop;
-        const end = sections[i].offsetTop;
+        const end = tops[i];
+        const start = i === 1 ? tops[0] : Math.max(tops[i - 1], end - sceneHeight);
         progress += clamp((offset - start) / Math.max(1, end - start));
-        if (offset < end) break;
+        if (mobile.matches) sections[i].style.setProperty('--view-top', offset - end + 'px');
     }
     active(stops[Math.round(progress)]);
-    const shade = ease((progress - 0.3) * 2.72);
+    const shade = ease((progress - 0.25) * 2.35);
     document.body.classList.toggle('at-sea', progress > 0.37);
     draw(reduce.matches ? Math.round(progress) : progress, clock, shade, skyView);
     if (guide.open && logDirty) paintLog();
     if (guide.open && hasCameo()) paintCameo(reduce.matches ? 0 : clock);
-    $('.bio').style.opacity = 1 - ease((progress - 0.03) * 3.55);
+    $('.bio').style.opacity = 1 - ease((progress - 0.014) * 4.8);
     $('.crossing').style.opacity = 1 - ease(progress * 4);
     $('.crossing').inert = progress > 0.22;
     if (!reduce.matches) requestPaint();

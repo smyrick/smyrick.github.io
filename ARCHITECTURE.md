@@ -74,6 +74,8 @@ passage.randomize();
 passage.reset();
 ```
 
+[The crossing](src/passage/crossing-view.js) follows the ferry toward Seattle until it leaves the right edge before Writing. The lighthouse recedes as marine life comes into view at Talks. Sites looks across the bay from [the pier](src/passage/pier.js). The perched heron is a permanent part of that view and does not affect the Crossing log.
+
 Ordinary visits draw a ferry, birds, marine life and shore wildlife independently. Each draw uses relative weights and skips the previous choice. A separate draw gives Shane, Breann and Diva a 1% chance on the lighthouse ledge unless they appeared last time. `boat` and `animal` are aliases for `ferry` and `shore`. The old `?shore=friends` link still enables the cameo. Use `passage.link()` to share exact visual choices.
 
 The Crossing log opens on demand. Its percentages are long-run frequencies, including on shared or manually selected scenes. For a weight `w` and pool total `T`, normalize `w × (T − w)` across the pool to account for skipped repeats. The first visit uses these frequencies. Multiply the three wildlife frequencies for the trio, then include the ferry and the presence (1/101) or absence (100/101) of the cameo for the full crossing. Round only for display. Light and sound are independent of these odds.
