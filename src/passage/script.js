@@ -1,7 +1,7 @@
-import { crossingDraw } from './crossing-draw.js';
+import { crossingDraw, drawTrip } from './crossing-draw.js';
 import { crossingView, departingFerry } from './crossing-view.js';
 import { FerryArt } from './ferries.js';
-import { createPier } from './pier.js';
+import { createPier, pierBirds } from './pier.js';
 import { Shore } from './shore.js';
 import { SeattleSky } from './sky.js';
 import { PassageSound } from './sound.js';
@@ -65,28 +65,27 @@ function remember(key, value) {
         localStorage.setItem('passage.' + key, value);
     } catch {}
 }
-// Keep the four illustrated groups in trip order. The ledge is a separate bonus.
+// Keep the illustrated groups in trip order. The ledge is a separate bonus.
 const collections = [
     fleet.map(([name, kind, weight]) => ({ name: 'M/V ' + name, place: kind, weight })),
     birds.map(([name, weight]) => ({ name, place: 'In the sky', weight })),
     swimmers.map(([name, weight]) => ({ name, place: 'At sea', weight })),
     Shore.wildlife,
+    pierBirds,
 ];
 const draws = collections.map((group) => crossingDraw(group.map((entry) => entry.weight)));
 const cameoRate = 0.01;
 // Every sighting is followed by one ineligible trip.
 const cameoFrequency = cameoRate / (1 + cameoRate);
-let trip, visitor, paintedShip;
-const hasCameo = () => trip[4] === 1;
+let trip, paintedShip;
+const hasCameo = () => trip.at(-1) === 1;
 function planTrip() {
     const last = trip || readSetting('trip')?.split(',').map(Number) || [];
-    const cameo = last[4] !== 1 && Math.random() < cameoRate;
-    chooseTrip([...draws.map((draw, i) => draw.pick(last[i])), Number(cameo)]);
+    chooseTrip(drawTrip(draws, last, cameoRate));
     remember('trip', trip.join(','));
 }
 function chooseTrip(next) {
     trip = next;
-    visitor = Shore.wildlife[trip[3]];
     logDirty = true;
     requestPaint();
 }
@@ -105,8 +104,8 @@ function updateCameoEntry() {
 }
 function describeTrip() {
     const chances = draws.map((draw, i) => draw.chance(trip[i]));
-    const [ferry, bird, marine, shore] = chances;
-    const wildlife = bird * marine * shore;
+    const [ferry, bird, marine, shore, pier] = chances;
+    const wildlife = bird * marine * shore * pier;
     const full = ferry * wildlife * (hasCameo() ? cameoFrequency : 1 - cameoFrequency);
     const [, kind, , code] = fleet[trip[0]];
     $('#ferryLabel').textContent = code + ' · ' + kind + ' class';
@@ -151,7 +150,7 @@ guide.addEventListener('click', (e) => {
 });
 // The collection is illustrated only when someone opens it.
 function fillCatalog(list) {
-    const groups = list.id === 'fleetGuide' ? [0] : [1, 2, 3];
+    const groups = list.id === 'fleetGuide' ? [0] : [1, 2, 3, 4];
     for (const group of groups) {
         collections[group].forEach(({ name, place }, index) => {
             const item = document.createElement('li');
@@ -679,7 +678,7 @@ function buildScene() {
                 seal(220, 138, 0.72);
                 seal(109, 171, 1.04);
             } else flukes(150, 154, 0.62);
-        } else Shore.portrait(c, Shore.wildlife[index]);
+        } else Shore.portrait(c, subject === 'pier' ? pierBirds[index] : Shore.wildlife[index]);
         c = sceneContext;
         seed = sceneSeed;
     };
@@ -1313,7 +1312,7 @@ function buildScene() {
                 c.globalAlpha = island.opacity;
                 beacon(0, 0);
                 const motionTime = reduce.matches ? 0 : time;
-                Shore.habitat(c, visitor, motionTime, lighting, hasCameo());
+                Shore.habitat(c, Shore.wildlife[trip[3]], motionTime, lighting, hasCameo());
                 // Seated height matches the lighthouse door. Feet land on the second step.
                 if (hasCameo()) Shore.cameo.draw(c, 68, -48, 0.22, motionTime, lighting);
                 at(0, -234, 1, () => {
@@ -1368,7 +1367,7 @@ function buildScene() {
             at(W + offset + W * 0.72 * a, fullHeight, -0.91, () => trees(0, 0), height * 0.97);
             skyLife(progress, time, y, unit);
         }
-        if (arrival > 0) pier(view, time);
+        if (arrival > 0) pier(view, time, pierBirds[trip[4]]);
         const fade = H - sea * 0.41;
         rect(gradient(fade, H, '#10102700', '#090d21e8'), 0, fade, W, fullHeight - fade);
         if (shade > 0) {
@@ -1443,13 +1442,14 @@ function rebuild() {
     requestPaint();
 }
 // The public controls use the same scene state as the optional console and phone picker.
-const subjects = ['ferry', 'bird', 'marine', 'shore', 'cameo'];
+const subjects = ['ferry', 'bird', 'marine', 'shore', 'pier', 'cameo'];
 const aliases = { boat: 'ferry', animal: 'shore' };
 const options = {
     ferry: fleet.map(([name]) => name.toLowerCase()),
     bird: ['gulls', 'eagle', 'geese'],
     marine: ['orcas', 'seals', 'humpback'],
     shore: Shore.wildlife.map((item) => item.id),
+    pier: pierBirds.map((item) => item.id),
     cameo: [false, true],
     time: SeattleSky.modes,
     section: [...stops],
@@ -1573,6 +1573,7 @@ function initControls() {
         bird: ['Gulls', 'Bald eagle', 'Canada geese'],
         marine: ['Orcas', 'Harbor seals', 'Humpback'],
         shore: Shore.wildlife.map((entry) => entry.name),
+        pier: pierBirds.map((entry) => entry.name),
         cameo: ['Off', 'Shane, Breann & Diva'],
         time: ['Seattle time', ...options.time.slice(1).map((t) => t[0].toUpperCase() + t.slice(1))],
         section: ['Home · Ferry', 'Writing · Shore', 'Talks · Sea', 'Sites · Seattle'],
@@ -1642,7 +1643,7 @@ const commands = {
     help: () => `passage.options() lists choices. passage.state() shows the current crossing.
 passage.set({boat: 'tacoma', animal: 'heron', cameo: true, section: 'writing', time: 'sunset'}) visits the lighthouse.
 passage.ferry('tacoma') changes one option. passage.ferry() reads it.
-Use home for the ferry and birds, writing for the shore, talks for marine life, and sites for Seattle.
+Use home for the ferry and birds, writing for the shore, talks for marine life, and sites for the pier bird.
 passage.open() / passage.close() toggle the picker. passage.link() returns a visual scene URL.
 passage.randomize() shuffles the crossing. passage.reset() returns home with live time and sound off.`,
     options: () => options,

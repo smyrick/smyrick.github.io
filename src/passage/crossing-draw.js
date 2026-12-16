@@ -1,3 +1,10 @@
+// The last slot is always the cameo. Older saved crossings have no pier slot.
+export function drawTrip(draws, last, cameoRate) {
+    const previous = last.slice(0, -1);
+    const cameo = last.at(-1) !== 1 && Math.random() < cameoRate;
+    return [...draws.map((draw, i) => draw.pick(previous[i])), Number(cameo)];
+}
+
 // After i, the chance of j is w[j] / (total - w[i]). The long-run frequency
 // of i is proportional to w[i] * (total - w[i]), making i → j and j → i
 // equally frequent. Start with those same odds when there's no history.

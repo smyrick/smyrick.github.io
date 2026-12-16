@@ -479,12 +479,14 @@ export const Shore = (() => {
         }
         ctx.restore();
     }
-    function perchedHeron(ctx, time) {
-        const paint = brushes(ctx, time);
+    function perchedHeron(paint) {
         heron(paint);
         paint.fill('#f9bc69', 'M-13 -2L-10 -2L-7 -1L-3 1L-11 0L-17 1Z M5 -2H7L16 0L8 0L5 1L1 0Z');
         paint.fill('#314460', 'M-29 -26L-36 -26L-30 -29L-33 -29L-20 -33L-7 -34L-28 -25L-24 -28Z');
         paint.fill('#8eaab7', 'M-4 -39Q-14 -33 -24 -33Q-13 -36 -8 -41L-12 -37Z M-18 -38Q-11 -45 2 -42Z');
     }
-    return { wildlife, cameo, habitat, portrait, perchedHeron };
+    function perch(ctx, bird, time) {
+        bird.paint(brushes(ctx, time));
+    }
+    return { wildlife, cameo, habitat, portrait, perchedHeron, perch };
 })();
