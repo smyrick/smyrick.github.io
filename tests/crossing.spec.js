@@ -18,19 +18,22 @@ test('changing the ferry affects Home alone, including after scrolling back', as
     page,
 }, info) => {
     await page.goto(
-        '/?time=sunset&shore=fox&marine=orcas&bird=gulls&cameo=false'
+        '/?time=sunset&ferry=tacoma&shore=fox&marine=orcas&bird=gulls&pier=heron&cameo=false'
     );
     await page.waitForFunction(() => window.passage?.time() === 'sunset');
     await page.evaluate(() => document.fonts.ready);
+    // Keep the last ferry for the next stop's first sample. Each switch rebuilds the scene.
+    let ferry = 'tacoma';
     for (const stop of ['home', 'writing', 'talks', 'sites', 'home']) {
         await page.evaluate((name) => window.passage.section(name), stop);
         await expect(page.locator('nav [aria-current]')).toHaveAttribute(
             'href',
             '#' + stop
         );
-        const tacoma = await sceneWith(page, { ferry: 'tacoma' });
-        const salish = await sceneWith(page, { ferry: 'salish' });
-        expect(tacoma !== salish, stop).toBe(stop === 'home');
+        const before = await sceneWith(page, { ferry });
+        ferry = ferry === 'tacoma' ? 'salish' : 'tacoma';
+        const after = await sceneWith(page, { ferry });
+        expect(before !== after, stop).toBe(stop === 'home');
         if (stop === 'sites')
             await page.screenshot({ path: info.outputPath('pier.png') });
     }
