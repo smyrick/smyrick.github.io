@@ -21,10 +21,10 @@
       "count": 1
     },
     "max-lines-per-function": {
-      "count": 10
+      "count": 8
     },
     "max-params": {
-      "count": 16
+      "count": 15
     },
     "no-empty": {
       "count": 1

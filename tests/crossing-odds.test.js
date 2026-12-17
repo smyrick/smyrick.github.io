@@ -10,11 +10,11 @@ test('rarity uses strict boundaries before rounding, with the cameo taking prior
     assert.equal(crossingRarity(1 / 5000, true), 'cameo');
 });
 
-test('all four habitats contribute to the full crossing before classification', () => {
-    const draws = [0.1, 0.5, 0.5, 0.25, 0.125].map((chance) => ({
+test('a bird seen twice contributes to the crossing odds once', () => {
+    const draws = [0.1, 0.5, 0.25, 0.0625].map((chance) => ({
         chance: () => chance,
     }));
-    const trip = [0, 0, 0, 0, 0, 0];
+    const trip = [0, 0, 0, 0, 0];
     const odds = crossingOdds(draws, trip, 1 / 101);
     assert.equal(odds.wildlife, 1 / 128);
     assert.equal(odds.full, (0.1 / 128) * (100 / 101));

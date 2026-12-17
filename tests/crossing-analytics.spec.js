@@ -1,6 +1,7 @@
 import { expect, test } from '@playwright/test';
 import { localSite, tracker } from './helpers/posthog.js';
 
+// Older links can pin a different pier bird. Both sightings follow the sky bird.
 const shared =
     '/?ferry=salish&bird=eagle&shore=fox&marine=orcas&pier=puffin&cameo=false';
 
@@ -13,18 +14,17 @@ function checkShared(events) {
             bird: 'eagle',
             shore: 'fox',
             marine: 'orcas',
-            pier: 'puffin',
             cameo: false,
-            one_in: 7930,
-            rarity: 'exceptional',
+            one_in: 1943,
+            rarity: 'rare',
         },
     });
     expect(events[1].name).toBe('wildlife_seen');
     expect(events[1].data).toEqual({
         habitat: 'pier',
-        animal: 'puffin',
+        animal: 'eagle',
         source: 'shared',
-        rarity: 'exceptional',
+        rarity: 'rare',
     });
 }
 
@@ -39,17 +39,16 @@ test('a shared crossing reports final selections and only habitats reached', asy
 
     await page.evaluate(() => window.passage.section('home'));
     await page.locator('#log').click();
-    await expect(page.locator('#rarity')).toHaveText(
-        'An exceptionally rare find!'
-    );
+    await expect(page.locator('#rarity')).toHaveText('A rare crossing!');
     await page.locator('#dismiss').click();
     await page.evaluate(() => window.passage.section('sites'));
     await page.evaluate(() => new Promise(requestAnimationFrame));
     const events = await page.evaluate(() => window.events);
-    expect(events.map((event) => event.data.animal)).toEqual([
-        undefined,
-        'puffin',
-        'eagle',
+    expect(
+        events.slice(1).map(({ data }) => [data.habitat, data.animal])
+    ).toEqual([
+        ['pier', 'eagle'],
+        ['bird', 'eagle'],
     ]);
 });
 

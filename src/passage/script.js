@@ -1,11 +1,13 @@
 import { capture } from '../scripts/analytics.js';
+import { drawFlight } from './bird-flight.js';
+import { birds } from './birds.js';
 import { copyScene } from './copy-scene.js';
 import { observeCrossing } from './crossing-analytics.js';
 import { crossingDraw, drawTrip } from './crossing-draw.js';
 import { crossingOdds } from './crossing-odds.js';
 import { crossingView, departingFerry } from './crossing-view.js';
 import { FerryArt } from './ferries.js';
-import { createPier, pierBirds } from './pier.js';
+import { createPier } from './pier.js';
 import { Shore } from './shore.js';
 import { SeattleSky } from './sky.js';
 import { PassageSound } from './sound.js';
@@ -46,11 +48,6 @@ const fleet = [
     ['Kennewick', 'Kwa-di Tabil', 5, 'KEN'],
     ['Chetzemoka', 'Kwa-di Tabil', 4, 'CHZ'],
 ];
-const birds = [
-    ['Glaucous-winged gulls', 54],
-    ['Bald eagle', 16],
-    ['Canada geese', 30],
-];
 const swimmers = [
     ['Orca pair', 32],
     ['Harbor seals', 54],
@@ -72,10 +69,9 @@ function remember(key, value) {
 // Keep the illustrated groups in trip order. The ledge is a separate bonus.
 const collections = [
     fleet.map(([name, kind, weight]) => ({ name: 'M/V ' + name, place: kind, weight })),
-    birds.map(([name, weight]) => ({ name, place: 'In the sky', weight })),
+    birds,
     swimmers.map(([name, weight]) => ({ name, place: 'At sea', weight })),
     Shore.wildlife,
-    pierBirds,
 ];
 const draws = collections.map((group) => crossingDraw(group.map((entry) => entry.weight)));
 const cameoRate = 0.01;
@@ -148,7 +144,7 @@ guide.addEventListener('click', (e) => {
 });
 // The collection is illustrated only when someone opens it.
 function fillCatalog(list) {
-    const groups = list.id === 'fleetGuide' ? [0] : [1, 2, 3, 4];
+    const groups = list.id === 'fleetGuide' ? [0] : [1, 2, 3];
     for (const group of groups) {
         collections[group].forEach(({ name, place }, index) => {
             const item = document.createElement('li');
@@ -662,13 +658,6 @@ function buildScene() {
         if (subject === 'ferry') {
             seed = 187 + index;
             ferryPortrait(index, canvas.width > 300);
-        } else if (subject === 'bird') {
-            const [x, y, scale] = [
-                [87, 110, 1.23],
-                [150, 118, 1.4],
-                [211, 93, 1.38],
-            ][index];
-            drawFlock(index, x, y, scale, 0.7, 1, 1.9);
         } else if (subject === 'marine') {
             if (index === 0) {
                 whale(211, 90, 0.42);
@@ -677,7 +666,7 @@ function buildScene() {
                 seal(220, 138, 0.72);
                 seal(109, 171, 1.04);
             } else flukes(150, 154, 0.62);
-        } else Shore.portrait(c, subject === 'pier' ? pierBirds[index] : Shore.wildlife[index]);
+        } else Shore.portrait(c, subject === 'bird' ? birds[index] : Shore.wildlife[index]);
         c = sceneContext;
         seed = sceneSeed;
     };
@@ -718,7 +707,7 @@ function buildScene() {
         );
         logWaves.forEach(([x, y, w, h], i) => wave(i % 3 ? light : fir, x, 284 - (284 - y) * 1.9, w, h));
         beacon(112, 202, 0.56);
-        drawFlock(trip[1], 350, 47, 0.62, 0.5, 1);
+        at(350, 47, 0.62, () => flight(0.5));
         at(859, 202, -0.26, () => trees(0, 0), 0.26);
         const scale = 1.57 * vesselScale(ship);
         const sceneSeed = seed;
@@ -1034,65 +1023,14 @@ function buildScene() {
             b + unit * 59 - progress * H * 0.61,
             y - unit * (342 + 25 * Math.sin(t * 0.22) + progress * 154)
         );
-        drawFlock(trip[1], W * u, v, 0.84 * unit, t, 1 - ease(progress * 1.22));
-    }
-    function drawFlock(flock, x, y, scale, t, opacity, birdScale = 1) {
-        const ink = lighting < 0.5 ? '#164451' : '#1a1936';
-        c.save();
-        c.globalAlpha = opacity;
-        at(x, y, scale, () => {
-            if (flock === 1) {
-                c.rotate(-0.08 + 0.12 * Math.sin(t * 0.41));
-                const wing = 1 + 0.3 * Math.sin(t * 1.6);
-                at(
-                    0,
-                    0,
-                    0.9,
-                    () => {
-                        fill(
-                            ink,
-                            'M-11 -1L-79 -25L-95 -38L-74 -34L-81 -40L-62 -34L-58 -38L-24 -29L2 -13L51 -34L83 -35L76 -29L91 -31L79 -22L94 -22L62 -10L7 0L-3 10Z'
-                        );
-                    },
-                    wing
-                );
-                fill(ink, 'M-23 4Q-11 -14 11 -8L23 -5L13 3L-12 10Z');
-                fill('#fff8df', 'M13 -8L26 -10L32 -5L23 2L12 3Z M-19 1L-34 4L-32 12L-16 8Z');
-                fill('#ffb84d', 'M26 -7L36 -5L33 -2L25 -2Z');
-                circle(deep, 23, -6, 1.2);
-            } else {
-                const group =
-                    flock === 2
-                        ? [
-                              [0, 0, 1],
-                              [-40, -21, 0.82],
-                              [-80, -42, 0.65],
-                              [-42, 20, 0.88],
-                              [-84, 40, 0.76],
-                              [-126, 58, 0.71],
-                          ]
-                        : [
-                              [0, 0, 1],
-                              [63, -38, 0.64],
-                              [91, 24, 0.49],
-                              [-26, 42, 0.47],
-                              [143, -18, 0.38],
-                          ];
-                for (const [x, z, s] of group)
-                    at(x, z, s * birdScale, () => {
-                        const beat = birdScale > 1 ? 0.95 : 0.46 + 0.68 * Math.sin(t * 3 + x + z);
-                        at(
-                            0,
-                            0,
-                            1,
-                            () => fill(ink, 'M-22 -6Q-11 -9 0 0Q12 -10 21 -5Q11 -7 1 5L-1 5Q-10 -6 -22 -6'),
-                            beat
-                        );
-                        if (flock === 2) fill(ink, 'M-10 0L4 -1L15 0L18 -2H22L24 1L5 3L0 5Z');
-                    });
-            }
+        at(W * u, v, 0.84 * unit, () => {
+            c.globalAlpha = 1 - ease(progress * 1.22);
+            flight(t);
         });
-        c.restore();
+    }
+    function flight(time) {
+        const ink = lighting < 0.5 ? '#164451' : '#1a1936';
+        drawFlight({ ctx: c, at, fill, circle, ink }, birds[trip[1]].id, time);
     }
     const stars = Array.from({ length: 430 }, () => [rand(-W * 0.35, W), rand(0, 0.7), rand(0.45, 1.75)]);
     const ripples = Array.from({ length: 80 }, () => [rand(-1, 1), rand(), rand(2, 30)]);
@@ -1366,7 +1304,7 @@ function buildScene() {
             at(W + offset + W * 0.72 * a, fullHeight, -0.91, () => trees(0, 0), height * 0.97);
             skyLife(progress, time, y, unit);
         }
-        if (arrival > 0) pier(view, time, pierBirds[trip[4]]);
+        if (arrival > 0) pier(view, time, birds[trip[1]]);
         const fade = H - sea * 0.41;
         rect(gradient(fade, H, '#10102700', '#090d21e8'), 0, fade, W, fullHeight - fade);
         if (shade > 0) {
@@ -1443,14 +1381,13 @@ function rebuild() {
     requestPaint();
 }
 // The public controls use the same scene state as the optional console and phone picker.
-const subjects = ['ferry', 'bird', 'marine', 'shore', 'pier', 'cameo'];
+const subjects = ['ferry', 'bird', 'marine', 'shore', 'cameo'];
 const aliases = { boat: 'ferry', animal: 'shore' };
 const options = {
     ferry: fleet.map(([name]) => name.toLowerCase()),
-    bird: ['gulls', 'eagle', 'geese'],
+    bird: birds.map((item) => item.id),
     marine: ['orcas', 'seals', 'humpback'],
     shore: Shore.wildlife.map((item) => item.id),
-    pier: pierBirds.map((item) => item.id),
     cameo: [false, true],
     time: SeattleSky.modes,
     section: [...stops],
@@ -1530,7 +1467,7 @@ function sceneLink() {
 function randomize(reset = false) {
     if (guide.open) guide.close();
     const url = new URL(location.href);
-    for (const key of [...subjects, ...Object.keys(aliases)]) url.searchParams.delete(key);
+    for (const key of [...subjects, ...Object.keys(aliases), 'pier']) url.searchParams.delete(key);
     if (reset) url.searchParams.delete('time');
     if (url.hash === '#portrait') url.hash = 'home';
     if (url.href !== location.href) history.replaceState(null, '', url.href);
@@ -1573,10 +1510,9 @@ function showControls(show, mini = false) {
 function initControls() {
     const labels = {
         ferry: fleet.map(([name]) => name),
-        bird: ['Gulls', 'Bald eagle', 'Canada geese'],
+        bird: birds.map((bird) => bird.label ?? bird.name),
         marine: ['Orcas', 'Harbor seals', 'Humpback'],
         shore: Shore.wildlife.map((entry) => entry.name),
-        pier: pierBirds.map((entry) => entry.name),
         cameo: ['Off', 'Shane, Breann & Diva'],
         time: ['Seattle time', ...options.time.slice(1).map((t) => t[0].toUpperCase() + t.slice(1))],
         section: ['Home · Ferry', 'Writing · Shore', 'Talks · Sea', 'Sites · Seattle'],
@@ -1634,7 +1570,7 @@ const commands = {
     help: () => `passage.options() lists choices. passage.state() shows the current crossing.
 passage.set({boat: 'tacoma', animal: 'heron', cameo: true, section: 'writing', time: 'sunset'}) visits the lighthouse.
 passage.ferry('tacoma') changes one option. passage.ferry() reads it.
-Use home for the ferry and birds, writing for the shore, talks for marine life, and sites for the pier bird.
+Home shows the ferry and birds, Writing the shore, Talks marine life and Sites the same bird up close.
 passage.open() / passage.close() toggle the picker. passage.link() returns a visual scene URL.
 passage.randomize() shuffles the crossing. passage.reset() returns home with live time and sound off.`,
     options: () => options,

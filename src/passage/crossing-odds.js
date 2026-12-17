@@ -14,8 +14,8 @@ const titles = {
 };
 
 export function crossingOdds(draws, trip, cameoFrequency) {
-    const [ferry, bird, marine, shore, pier] = draws.map((draw, i) => draw.chance(trip[i]));
-    const wildlife = bird * marine * shore * pier;
+    const [ferry, bird, marine, shore] = draws.map((draw, i) => draw.chance(trip[i]));
+    const wildlife = bird * marine * shore;
     const cameo = trip.at(-1) === 1;
     const full = ferry * wildlife * (cameo ? cameoFrequency : 1 - cameoFrequency);
     const rarity = crossingRarity(full, cameo);
