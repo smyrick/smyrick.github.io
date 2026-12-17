@@ -35,8 +35,8 @@ export const Shore = (() => {
             weight: 6,
             name: 'American black bear',
             place: 'At the forest edge',
-            x: -146,
-            y: -50,
+            x: -101,
+            y: -38,
             scale: 0.77,
             width: 119,
             height: 66,
@@ -71,7 +71,7 @@ export const Shore = (() => {
             weight: 3,
             name: 'Snowy owl',
             place: 'On a high snag',
-            x: -137,
+            x: -116,
             y: -156,
             scale: 0.48,
             width: 66,
@@ -95,7 +95,7 @@ export const Shore = (() => {
             weight: 10,
             name: 'Steller’s jay',
             place: 'Among the firs',
-            x: -128,
+            x: -113,
             y: -114,
             scale: 0.44,
             width: 107,
@@ -107,8 +107,8 @@ export const Shore = (() => {
             weight: 15,
             name: 'Black-tailed deer',
             place: 'In the clearing',
-            x: -144,
-            y: -48,
+            x: -107,
+            y: -41,
             scale: 0.72,
             width: 104,
             height: 98,
@@ -364,7 +364,7 @@ export const Shore = (() => {
         ctx.save();
         ctx.translate(animal.x, animal.y);
         // When hikers are present the two groups share an obvious scale reference.
-        const size = withPeople ? (['bear', 'deer', 'heron'].includes(id) ? 0.64 : 0.52) : 1;
+        const size = withPeople ? (['bear', 'deer', 'heron'].includes(id) ? 0.64 : 0.52) : 1.36;
         if (perch) {
             // A weathered, broken fir tip growing from the tree line.
             fill('#27283b', 'M-43 110L-34 11L-54 -29L-31 3L-32 -12L-25 5L12 -3L6 1L-24 9L-32 109Z');

@@ -12,7 +12,7 @@ const piles = [
 ];
 
 export function createPier(art) {
-    const { at, ease, plate, rand, ctx } = art;
+    const { at, plate, rand, ctx } = art;
     const posts = piles.map(([offset, height, size, depth]) => {
         const h = height / size;
         const paint = plate(-80, -h - 10, 160, h + 200, 1.6, () => {
@@ -20,20 +20,11 @@ export function createPier(art) {
         });
         return { offset, height, size, depth, paint };
     });
-    return function drawPier(view, time, bird) {
-        const { small, width, height, horizon, sea, progress } = view;
-        const edge = small ? 0.807 : 0.917;
-        const scale = small ? Math.min(1.357, height / 1250) : Math.min(1.179, height / 890);
-        // Leave space for the tail feathers on tall, narrow screens.
-        const perchX = Math.min(width * edge, width - 106 * scale - 10);
+    return function drawPier({ x: perch, scale, horizon, depth }, time, bird) {
         for (const post of posts) {
-            // The nearest piles sweep past more quickly than the far end of the pier.
-            const start = 2.13 + 0.09 * post.size;
-            const slide = ease((progress - start) / (2.965 - start));
-            const x = perchX - width * (1 - slide) * (0.99 + 0.15 * post.size) + scale * post.offset;
-            const y = horizon + sea * (post.depth + (0.99 - slide) * 0.38);
+            const x = perch + scale * post.offset;
+            const y = horizon + depth * post.depth;
             const size = scale * post.size;
-            if (x < -160) continue;
             post.paint(x, y, size);
             if (post.offset === 0) {
                 const zoom = bird.scale * size;

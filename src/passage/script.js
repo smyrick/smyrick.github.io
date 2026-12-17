@@ -558,7 +558,7 @@ function buildScene() {
     });
     const rainier = plate(-560, -5, 1000, 328, 1, () => {
         const mountain = new Path2D(
-            'M-555 280L-415 185 -392 183 -352 161 -331 158 -301 140 -286 138 -256 124 -244 125 -222 111 -200 106 -173 91 -164 91 -132 70 -120 68 -100 51 -81 45 -69 32 -46 19 -38 10 -20 4 0 3 8 -1 24 3 35 9 40 18 60 28 75 40 81 39 113 59 124 60 130 72 150 81 165 97 177 97 201 114 223 121 235 135 260 141 294 160 420 180 420 320 -555 320Z'
+            'M-555 280L-415 185 -392 183 -352 161 -331 158 -301 140 -286 138 -256 124 -244 125 -222 111 -200 106 -173 91 -164 91 -132 70 -120 68 -100 51 -81 45 -69 32 -46 19 -38 10 -20 4 0 3 8 -1 24 3 35 9 40 18 60 28 75 40 81 39 113 59 124 60 130 72 150 81 165 97 177 97 201 114 223 121 235 135 260 141 294 160 336 177 361 199 381 206 420 265 420 320 -555 320Z'
         );
         fill(gradient(0, 220, '#8d4563', '#dd6871'), mountain);
         c.clip(mountain);
@@ -1036,7 +1036,6 @@ function buildScene() {
     const ripples = Array.from({ length: 80 }, () => [rand(-1, 1), rand(), rand(2, 30)]);
     const pier = createPier({
         at,
-        ease,
         plate,
         rand,
         fill,
@@ -1085,7 +1084,7 @@ function buildScene() {
             d = ease(progress - 1),
             arrival = ease(progress - 2);
         const view = crossingView(progress, { width: W, height: H, small, unit, depth });
-        const { sea, horizon: y, scale, pan, range, island, marine } = view;
+        const { sea, horizon: y, scale, pan, range, zoom, offset, island, marine } = view;
         const morning = phase > 1;
         const twilight = ease((dusk - 0.18) / 0.2),
             night = ease((dusk - 0.4) / 0.44);
@@ -1094,18 +1093,17 @@ function buildScene() {
         lighting = nextLighting;
         const palette = (day, evening, midnight) => blend(blend(day, evening, twilight), midnight, night);
         const east = morning ? -1 : 1;
-        const rightSide = d - arrival;
-        const focus = small ? pan(0.42, 0.436, 0.388, 0.493) : pan(0.48, 0.616, 0.246, 0.622);
-        const sunR = scale * pan(79, 76, 72, 66),
+        const focus = small ? pan(0.46, 0.47, 0.48, 0.49) : pan(0.461, 0.656, 0.635, 0.613);
+        const sunR = scale * 79,
             moonR = 0.76 * sunR;
         const altitude = (distance, r) => {
             // Ease away from the high point, then sink behind the wooded ridge.
             const low = small
-                ? pan(Math.min(unit * 174, H * 0.13), H * 0.173, H * 0.14, H * 0.132)
-                : pan(unit * 153, H * 0.295, H * 0.26, H * 0.235);
+                ? pan(Math.min(unit * 174, H * 0.13), H * 0.135, H * 0.123, H * 0.116)
+                : pan(unit * 153, H * 0.295, H * 0.318, H * 0.347);
             const peak = Math.max(
                 low + 16 * unit,
-                mix(y - b - r - 19 * unit, small ? H * 0.205 : H * 0.49, a)
+                mix(y - b - r - 19 * unit, small ? H * 0.15 : H * 0.49, a)
             );
             if (distance <= 0.36) return mix(peak, low, (distance / 0.36) ** 2);
             return mix(low, -r * 1.4, clamp((distance - 0.36) / 0.145));
@@ -1185,7 +1183,7 @@ function buildScene() {
             });
             c.globalAlpha = 1;
         }
-        const drift = pan(0, 0.14, -0.11, 0.05) * W + Math.sin(time * 0.087) * 18;
+        const drift = Math.sin(time * 0.087) * 18;
         for (const [x, alt, k] of [
             [-0.21, 295, 1.18],
             [0.064, 246, 0.73],
@@ -1197,16 +1195,14 @@ function buildScene() {
             [0.33, 464, 0.79],
             [0.953, 222, 0.72],
         ]) {
-            const top = y - scale * alt;
+            const top = y - scale * zoom * alt;
             c.globalAlpha = 0.76 - 0.6 * night;
             if (top < b + 23 * unit) c.globalAlpha *= 0.11 + 0.89 * a;
-            cloud(W * x + drift, top, scale * k, scale * k);
+            cloud(offset + W * x * zoom + drift, top, scale * zoom * k);
         }
-        c.globalAlpha = view.mountain;
-        if (view.mountain)
-            rainier(W * mix(small ? 0.61 : 0.658, 0.854, a), y - 255 * range, range * 0.866, range * 0.907);
         c.globalAlpha = 1;
-        coast(pan(0, 0.26, -0.127, 0.089) * W, y, 1.35, range * 0.856);
+        rainier(offset + W * (small ? 0.227 : 0.28) * zoom, y - 255 * range, range * 0.866, range * 0.907);
+        coast(offset, y, 1.35 * zoom, range * 0.856);
         c.globalAlpha = night * (0.5 + 0.18 * a + 0.12 * d);
         rect(
             gradient(y - 230 * unit, y, '#24245600', '#1b245566', '#0d193b'),
@@ -1216,7 +1212,7 @@ function buildScene() {
             231 * unit
         );
         c.globalAlpha = view.city.opacity;
-        if (view.city.opacity) city(view.city.x, y, view.city.scale);
+        city(view.city.x, y, view.city.scale);
         c.globalAlpha = 1;
         const waterHeight = fullHeight - y;
         rect(
@@ -1234,7 +1230,7 @@ function buildScene() {
             W,
             waterHeight
         );
-        waves(54 * (a - d + arrival) + Math.sin(time * 0.45) * 7, y, 1, waterHeight / 360);
+        waves(offset + Math.sin(time * 0.45) * 7, y, zoom, waterHeight / 360);
         const shineX = mix(sunX, moonX, ease((dusk - 0.45) / 0.1));
         const shineStrength = (0.85 - 0.45 * a + 0.32 * d) * (0.08 + 0.92 * sunGlow + 0.82 * moonGlow);
         c.globalAlpha = shineStrength;
@@ -1243,12 +1239,37 @@ function buildScene() {
             c.globalAlpha = shineStrength * (0.5 + 0.5 * Math.sin(t * 270 + time * 2)) * (1 - t);
             rect(light, shineX + x * (80 + t * 130), y + t * waterHeight, w, 1 + t * 3);
         }
+        // Draw the distant subjects first so the island and pod pass in front of them.
+        if (view.pier.opacity) {
+            c.globalAlpha = view.pier.opacity;
+            pier(view.pier, time, birds[trip[1]]);
+        }
+        if (marine.opacity && arrival < 1) {
+            c.globalAlpha = marine.opacity;
+            const pod = trip[2];
+            const size = marine.scale;
+            const animalX = marine.x + 15 * size * Math.sin(time * 0.32);
+            const surface = marine.surface + Math.sin(time * 1.75) * 3 * size;
+            const far = marine.far;
+            if (pod === 0) {
+                whale(animalX + size * 224, far + size * Math.sin(time), 0.44 * size);
+                whale(animalX, surface, size);
+            } else if (pod === 1) {
+                seal(animalX + size * 180, far + Math.sin(time) * 5 * size, size * 0.63);
+                seal(animalX - size * 44, surface, size);
+            } else {
+                at(animalX, surface, size, () => {
+                    c.rotate(0.052 * Math.sin(time * 0.94));
+                    flukes(0, 0, 1, 0.95 + 0.1 * Math.sin(time * 0.94));
+                });
+            }
+        }
         c.globalAlpha = 1;
-        if (island.opacity > 0)
+        if (d < 1)
             at(island.x, island.y, island.scale, () => {
-                c.globalAlpha = island.opacity;
                 beacon(0, 0);
                 const motionTime = reduce.matches ? 0 : time;
+                c.globalAlpha = island.wildlife;
                 Shore.habitat(c, Shore.wildlife[trip[3]], motionTime, lighting, hasCameo());
                 // Seated height matches the lighthouse door. Feet land on the second step.
                 if (hasCameo()) Shore.cameo.draw(c, 68, -48, 0.22, motionTime, lighting);
@@ -1257,7 +1278,7 @@ function buildScene() {
                     const beam = c.createLinearGradient(0, 0, 440, 0);
                     beam.addColorStop(0, '#fffac79c');
                     beam.addColorStop(1, '#ffbe6400');
-                    c.globalAlpha = island.opacity * ease((dusk - 0.26) / 0.14);
+                    c.globalAlpha = (1 - d) * ease((dusk - 0.26) / 0.14);
                     fill(beam, 'M0 0L454 -64V57Z');
                     halo(0, 0, 58, '#ffb040d4');
                     circle('#fffed3', 0, 0, 7);
@@ -1273,38 +1294,13 @@ function buildScene() {
                 at(0, 0, -1, () => ferry(0, 0), 1);
             });
         }
-        if (d > 0 && arrival < 1) {
-            const pod = trip[2];
-            const size = marine.scale;
-            const animalX = marine.x + 15 * size * Math.sin(time * 0.32);
-            const surface = y + sea * (0.665 - 0.362 * arrival) + Math.sin(time * 1.75) * 3 * size;
-            const far = y + sea * (0.394 - 0.146 * arrival);
-            if (pod === 0) {
-                whale(animalX + size * 224, far + size * Math.sin(time), 0.44 * size);
-                whale(animalX, surface, size);
-            } else if (pod === 1) {
-                seal(animalX + size * 180, far + Math.sin(time) * 5, size * 0.63);
-                seal(animalX - size * 44, surface, size);
-            } else {
-                at(animalX, surface, size, () => {
-                    c.rotate(0.052 * Math.sin(time * 0.94));
-                    flukes(0, 0, 1, 0.95 + 0.1 * Math.sin(time * 0.94));
-                });
-            }
-        }
         if (a < 1) {
-            const offset = small ? 125 : 0;
             const height = Math.min(H / 1050, 1.3);
-            trees(
-                W * 0.78 * a - offset,
-                fullHeight + H * 0.94 * ease(progress * 1.86),
-                small ? 0.77 : 1,
-                height
-            );
-            at(W + offset + W * 0.72 * a, fullHeight, -0.91, () => trees(0, 0), height * 0.97);
+            const opening = W * 0.72 * ease(progress * 1.86) + (small ? 125 : 0);
+            trees(-opening, fullHeight, small ? 0.77 : 1, height);
+            at(W + opening, fullHeight, -0.91, () => trees(0, 0), height * 0.97);
             skyLife(progress, time, y, unit);
         }
-        if (arrival > 0) pier(view, time, birds[trip[1]]);
         const fade = H - sea * 0.41;
         rect(gradient(fade, H, '#10102700', '#090d21e8'), 0, fade, W, fullHeight - fade);
         if (shade > 0) {
@@ -1322,13 +1318,11 @@ function buildScene() {
                 : [
                       [0, left],
                       [0.45, mid],
-                      [0.625, right],
+                      [0.59, right],
                   ]
             ).forEach(([t, color]) => veil.addColorStop(t, color));
-            c.globalAlpha = shade * (1 - rightSide);
+            c.globalAlpha = shade;
             rect(veil, 0, 0, W, H);
-            c.globalAlpha = shade * rightSide;
-            at(W, 0, -1, () => rect(veil, 0, 0, W, H), 1);
             c.globalAlpha = 1;
         }
     };
@@ -1347,7 +1341,7 @@ function frame(now) {
     if (!reduce.matches) clock += Math.min(60, now - previous) * 0.001;
     previous = now;
     const offset = window.scrollY;
-    // Keep the scene still while reading a long list, then pan over one screen.
+    // Keep the scene still while reading a long list, then approach over one screen.
     const tops = sections.map((section) => section.offsetTop);
     let progress = 0;
     for (let i = 1; i < sections.length; i++) {

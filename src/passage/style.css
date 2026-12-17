@@ -891,9 +891,6 @@ html:has(dialog[open]) {
 #sites .meta {
     text-wrap: balance;
 }
-#talks {
-    justify-content: end;
-}
 .library {
     width: min(44vw, 820px);
 }
