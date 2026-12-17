@@ -55,7 +55,7 @@ Pull requests and Pages releases run the four suites in parallel against one bui
 
 The [PostHog browser snippet](src/components/PostHog.astro) sends events directly to PostHog Cloud from `https://shanemyrick.com`. GitHub Pages only serves the built files. Local previews and development sessions do not send events.
 
-Set the [Actions repository variable](https://github.com/smyrick/smyrick.github.io/settings/variables/actions) `PUBLIC_POSTHOG_PROJECT_TOKEN` to the public `phc_` token from [PostHog project settings](https://us.posthog.com/project/824091/settings/project). The shared PR and Pages build defaults to the US Cloud host shown below.
+Set two [Actions repository variables](https://github.com/smyrick/smyrick.github.io/settings/variables/actions) for the shared PR and Pages build. Use the public `phc_` token from [PostHog project settings](https://us.posthog.com/project/824091/settings/project) and the US Cloud host shown below. The host accepts a trailing slash.
 
 **Both values are public in build logs and the published HTML.** Never use a personal API key. For a local production build, use an ignored `.env.production` file.
 

@@ -8,6 +8,8 @@ test('only public PostHog tokens and the configured Cloud host reach the templat
         token: 'phc_test',
         host,
     });
+    assert.equal(posthogConfig('phc_test', host + '/').host, host);
+    assert.equal(posthogConfig('phc_test', undefined).host, undefined);
     for (const input of [
         undefined,
         '',
