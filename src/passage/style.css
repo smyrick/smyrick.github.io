@@ -559,6 +559,8 @@ html:not(.day) #guide {
     padding: 0;
 }
 #birdArt,
+#pierArt,
+.catalog .pier,
 .catalog .bird {
     background: linear-gradient(#afdae5, #ffe6bd);
 }
@@ -792,6 +794,7 @@ html:not(.day) #guide {
     color: var(--gold);
 }
 .catalog .bird,
+.catalog .pier,
 .catalog .marine,
 .catalog .shore {
     padding: 4%;

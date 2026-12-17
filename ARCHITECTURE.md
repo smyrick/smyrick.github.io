@@ -68,19 +68,19 @@ passage.set({
     time: 'sunset',
 });
 passage.set({ marine: 'orcas', section: 'talks' });
-passage.set({ section: 'sites' });
+passage.set({ pier: 'puffin', section: 'sites' });
 passage.link();
 passage.randomize();
 passage.reset();
 ```
 
-[The crossing](src/passage/crossing-view.js) follows the ferry toward Seattle until it leaves the right edge before Writing. The lighthouse recedes as marine life comes into view at Talks. Sites looks across the bay from [the pier](src/passage/pier.js). The perched heron is a permanent part of that view and does not affect the Crossing log.
+[The crossing](src/passage/crossing-view.js) follows the ferry toward Seattle until it leaves the right edge before Writing. The lighthouse recedes as marine life comes into view at Talks. Sites looks across the bay from [the pier](src/passage/pier.js), where a great blue heron, tufted puffin, Steller’s jay or snowy owl perches on a piling.
 
-Ordinary visits draw a ferry, birds, marine life and shore wildlife independently. Each draw uses relative weights and skips the previous choice. A separate draw gives Shane, Breann and Diva a 1% chance on the lighthouse ledge unless they appeared last time. `boat` and `animal` are aliases for `ferry` and `shore`. The old `?shore=friends` link still enables the cameo. Use `passage.link()` to share exact visual choices.
+Ordinary visits draw a ferry, flying birds, marine life, shore wildlife and a pier bird independently. Each draw uses relative weights and skips the previous choice. A separate draw gives Shane, Breann and Diva a 1% chance on the lighthouse ledge unless they appeared last time. `boat` and `animal` are aliases for `ferry` and `shore`. The old `?shore=friends` link still enables the cameo. Use `passage.link()` to share exact visual choices.
 
-The Crossing log opens on demand. Its percentages are long-run frequencies, including on shared or manually selected scenes. For a weight `w` and pool total `T`, normalize `w × (T − w)` across the pool to account for skipped repeats. The first visit uses these frequencies. Multiply the three wildlife frequencies for the trio, then include the ferry and the presence (1/101) or absence (100/101) of the cameo for the full crossing. Round only for display. Light and sound are independent of these odds.
+The Crossing log opens on demand. Its percentages are long-run frequencies, including on shared or manually selected scenes. For a weight `w` and pool total `T`, normalize `w × (T − w)` across the pool to account for skipped repeats. The first visit uses these frequencies. Multiply the four wildlife frequencies for the wildlife odds, then include the ferry and the presence (1/101) or absence (100/101) of the cameo for the full crossing. Round only for display. Light and sound are independent of these odds.
 
-Whole percentages in each group use largest-remainder rounding to total 100%. Combinations below 1% show `<1%` alongside their one-in-N odds. Only a crossing with the trio on the ledge adds a fifth row. The row sparkles on opening and uses static stars with reduced motion.
+Whole percentages in each group use largest-remainder rounding to total 100%. Combinations below 1% show `<1%` alongside their one-in-N odds. Only a crossing with the trio on the ledge adds a sixth row. The row sparkles on opening and uses static stars with reduced motion.
 
 `src/passage/ferries.js` draws the same vessel in the scene, Crossing log and ferry gallery. The ten names and three-letter codes follow [WSDOT’s VesselWatch app](https://github.com/WSDOT/wsdot-ios-app/blob/042fe63b2488130d3d51c054cc4145f3706468e5/wsdot/VesselWatchViewController.swift). The [archived VesselWatch manifest](https://github.com/anstosa/ferry.fyi/blob/d28cd84399c7442a7123e82dedbc647e4da50953/client/lib/generated/vessel-assets.json) links each vessel to its WSDOT profile. The [side elevations](https://github.com/anstosa/ferry.fyi/tree/d28cd84399c7442a7123e82dedbc647e4da50953/client/static/images/vessels) share an outline within each class. Our illustrations use those class silhouettes with enlarged names and compressed size differences for readability. Cabin lights, gallery backdrops and selection weights are artistic choices independent of service assignments.
 
