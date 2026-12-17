@@ -1,6 +1,11 @@
 name: Verify PR Changes
 
-on: [pull_request, workflow_call]
+on:
+    pull_request:
+    workflow_call:
+        secrets:
+            PUBLIC_POSTHOG_PROJECT_TOKEN:
+                required: false
 
 permissions:
     contents: read
@@ -22,8 +27,8 @@ jobs:
             - run: npm run check
             - run: npm run build
               env:
-                  PUBLIC_POSTHOG_PROJECT_TOKEN: ${{ vars.PUBLIC_POSTHOG_PROJECT_TOKEN }}
-                  PUBLIC_POSTHOG_HOST: ${{ vars.PUBLIC_POSTHOG_HOST }}
+                  PUBLIC_POSTHOG_PROJECT_TOKEN: ${{ github.event_name != 'pull_request' && secrets.PUBLIC_POSTHOG_PROJECT_TOKEN || '' }}
+                  PUBLIC_POSTHOG_HOST: https://us.i.posthog.com
             - name: Verify tracked files stayed unchanged
               run: git diff --exit-code HEAD --
             - uses: actions/upload-artifact@v7

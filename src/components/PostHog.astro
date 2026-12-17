@@ -1,14 +1,18 @@
 ---
-const token = import.meta.env.PUBLIC_POSTHOG_PROJECT_TOKEN;
-const host = import.meta.env.PUBLIC_POSTHOG_HOST;
+import { posthogConfig } from '../lib/posthog.js';
+
+const { token, host } = posthogConfig(
+    import.meta.env.PUBLIC_POSTHOG_PROJECT_TOKEN,
+    import.meta.env.PUBLIC_POSTHOG_HOST
+);
 const origin = Astro.site.origin;
 ---
 
 <script
     is:inline
     data-posthog
-    data-token={token || undefined}
-    data-host={host || undefined}
+    data-token={token}
+    data-host={host}
     data-origin={origin}
     data-dev={import.meta.env.DEV ? 'true' : undefined}
 >
