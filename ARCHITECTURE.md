@@ -86,6 +86,23 @@ Whole percentages in each group use largest-remainder rounding to total 100%. Co
 
 Music defaults to off. The sound menu remembers the visitor's track choice, and volume starts at 18%. Verify all four views with reduced motion enabled as well.
 
+## Crossing analytics
+
+[PostHog](README.md#crossing-analytics) runs only on the production origin. The [browser snippet](src/components/PostHog.astro) respects Do Not Track and Global Privacy Control, uses cookieless mode, and disables person profiles, session replay and automatic click tracking. PostHog timestamps events. Content blockers can cause undercounts.
+
+Both layouts track page views, outbound clicks by host (`outbound_link_clicked`) and successful email copies (`email_copied`). The homepage also records inline reader opens (`blog_post_opened`), successful scene link copies (`scene_link_copied`) and [crossing events](src/passage/crossing-analytics.js). Copy events omit the copied text.
+
+| Event | When it counts | Event data |
+| --- | --- | --- |
+| `crossing` | Once on the first visible frame of a new draw, even if the log stays closed | `bird`, `shore`, `marine`, `pier`, `ferry`, `cameo`, `rarity`, `one_in`, `source` |
+| `wildlife_seen` | Once per habitat per draw when the rendered view comes within 10% of that stop | `animal`, `habitat`, `rarity`, `source` |
+
+The four habitats are `bird` at Home, `shore` at Writing, `marine` at Talks and `pier` at Sites. A sighting measures the section reaching the screen. It cannot establish that someone noticed the animal.
+
+Ordinary visits use `source = random`. A link that pins any valid subject uses `shared`. Randomize and reset use `reroll`. Changing a subject manually ends observation for that draw. Reopening the log, resizing, changing light and scrolling back do not create new draws.
+
+To check rarity over time, filter `crossing` events by `source = random` and group by `rarity`. [The same calculation as the log](src/passage/crossing-odds.js) gives the cameo priority, then assigns `exceptional` below 1 in 2,000, `rare` below 1 in 800 and `ordinary` otherwise. `one_in` is the rounded denominator for that exact combination. Many combinations individually have low probabilities, so rare labels as a group can be common. Filter for `cameo` to isolate the roughly 1% lighthouse sighting.
+
 ## Verification and deployment
 
 The [verification workflow](.github/workflows/pr-check.yml) installs dependencies from the lockfile, runs `npm run check`, and builds `dist/` once. The site, image, desktop Chromium, and mobile WebKit jobs download the same `site-dist` artifact. For local verification see [the command reference](README.md#commands).

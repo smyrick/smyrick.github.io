@@ -28,9 +28,6 @@
     },
     "no-empty": {
       "count": 1
-    },
-    "no-nested-ternary": {
-      "count": 2
     }
   },
   "src/passage/shore.js": {

@@ -51,6 +51,19 @@ Playwright starts and stops Astro preview on `127.0.0.1:4328`. Run any of these 
 
 Pull requests and Pages releases run the four suites in parallel against one build. GitHub Actions keeps browser screenshots and failure traces for seven days. Pushes to `main` publish the tested artifact only after all checks pass.
 
+## Crossing analytics
+
+The [PostHog browser snippet](src/components/PostHog.astro) sends events directly to PostHog Cloud from `https://shanemyrick.com`. GitHub Pages only serves the built files. Local previews and development sessions do not send events.
+
+Astro reads the following public values at build time. They appear in the built HTML. Never use a personal API key. Leave either value empty and rebuild to disable tracking.
+
+```dotenv
+PUBLIC_POSTHOG_PROJECT_TOKEN=
+PUBLIC_POSTHOG_HOST=https://us.i.posthog.com
+```
+
+In [PostHog](https://us.posthog.com/project/824091), break down `wildlife_seen` by `animal` to count the animals in sections visitors reached. Use `crossing` to see the full draw and when rare crossings occurred. Filter by `source = random` to exclude shared links and rerolls. See [event fields and counting rules](ARCHITECTURE.md#crossing-analytics).
+
 ## Repository guide
 
 - [Contributing](CONTRIBUTING.md) covers JavaScript conventions, writing, and testing.
