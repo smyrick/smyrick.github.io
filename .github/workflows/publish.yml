@@ -17,8 +17,6 @@ jobs:
     verify:
         if: github.repository == 'smyrick/smyrick.github.io'
         uses: ./.github/workflows/pr-check.yml
-        secrets:
-            PUBLIC_POSTHOG_PROJECT_TOKEN: ${{ secrets.PUBLIC_POSTHOG_PROJECT_TOKEN }}
 
     deploy:
         needs: verify

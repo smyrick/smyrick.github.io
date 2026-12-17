@@ -55,16 +55,16 @@ Pull requests and Pages releases run the four suites in parallel against one bui
 
 The [PostHog browser snippet](src/components/PostHog.astro) sends events directly to PostHog Cloud from `https://shanemyrick.com`. GitHub Pages only serves the built files. Local previews and development sessions do not send events.
 
-For GitHub Pages, set the [Actions repository secret](https://github.com/smyrick/smyrick.github.io/settings/secrets/actions) `PUBLIC_POSTHOG_PROJECT_TOKEN` to the public `phc_` token from [PostHog project settings](https://us.posthog.com/project/824091/settings/project). The publish workflow passes it to the build with the US Cloud host. Pull request builds leave the token empty.
+Set the [Actions repository variable](https://github.com/smyrick/smyrick.github.io/settings/variables/actions) `PUBLIC_POSTHOG_PROJECT_TOKEN` to the public `phc_` token from [PostHog project settings](https://us.posthog.com/project/824091/settings/project). The shared PR and Pages build defaults to the US Cloud host shown below.
 
-GitHub masks the value in logs. **Visitors can see the project token in the published HTML.** Never use a personal API key. For a local production build, use an ignored `.env.production` file.
+**Both values are public in build logs and the published HTML.** Never use a personal API key. For a local production build, use an ignored `.env.production` file.
 
 ```dotenv
 PUBLIC_POSTHOG_PROJECT_TOKEN=
 PUBLIC_POSTHOG_HOST=https://us.i.posthog.com
 ```
 
-After a token change, run [Publish Latest Code](https://github.com/smyrick/smyrick.github.io/actions/workflows/publish.yml) on `main`. To disable tracking, remove the secret and rebuild.
+After a token change, run [Publish Latest Code](https://github.com/smyrick/smyrick.github.io/actions/workflows/publish.yml) on `main`. To disable tracking, remove the token variable and rebuild.
 
 In [PostHog](https://us.posthog.com/project/824091), break down `wildlife_seen` by `animal` to count the animals in sections visitors reached. Use `crossing` to see the full draw and when rare crossings occurred. Filter by `source = random` to exclude shared links and rerolls. See [event fields and counting rules](ARCHITECTURE.md#crossing-analytics).
 
