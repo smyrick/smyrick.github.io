@@ -250,6 +250,7 @@ document.addEventListener('click', (event) => {
     if (a.hasAttribute('data-slug')) {
         event.preventDefault();
         const id = a.closest('section').id;
+        window.posthog?.capture('blog_post_opened', { post_slug: a.dataset.slug, from_section: id });
         history.replaceState(null, '', '#' + id);
         location.hash = 'blog/' + a.dataset.slug;
     } else if (reader.hidden && stops.includes(a.hash.slice(1))) {
