@@ -19,6 +19,7 @@ export function observeCrossing(subjects, source, { full, rarity }) {
         const habitat = habitats[stop];
         if (Math.abs(progress - stop) > 0.1 || seen.has(habitat)) return;
         seen.add(habitat);
-        capture('wildlife_seen', { habitat, animal: subjects[habitat], source, rarity });
+        const animal = habitat === 'pier' ? subjects.bird : subjects[habitat];
+        capture('wildlife_seen', { habitat, animal, source, rarity });
     };
 }

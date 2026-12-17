@@ -559,8 +559,6 @@ html:not(.day) #guide {
     padding: 0;
 }
 #birdArt,
-#pierArt,
-.catalog .pier,
 .catalog .bird {
     background: linear-gradient(#afdae5, #ffe6bd);
 }
@@ -794,7 +792,6 @@ html:not(.day) #guide {
     color: var(--gold);
 }
 .catalog .bird,
-.catalog .pier,
 .catalog .marine,
 .catalog .shore {
     padding: 4%;
@@ -1425,6 +1422,9 @@ body.at-sea:not(.is-reading) .portrait img {
     display: grid;
     grid-template-columns: 1fr 1fr;
     gap: 11px 12px;
+}
+.deck-options label:has([data-option='section']) {
+    grid-column: 1 / -1;
 }
 .deck-options label,
 .deck-level {

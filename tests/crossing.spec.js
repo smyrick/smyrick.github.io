@@ -18,7 +18,7 @@ test('changing the ferry affects Home alone, including after scrolling back', as
     page,
 }, info) => {
     await page.goto(
-        '/?time=sunset&ferry=tacoma&shore=fox&marine=orcas&bird=gulls&pier=heron&cameo=false'
+        '/?time=sunset&ferry=tacoma&shore=fox&marine=orcas&bird=gulls&cameo=false'
     );
     await page.waitForFunction(() => window.passage?.time() === 'sunset');
     await page.evaluate(() => document.fonts.ready);
@@ -40,48 +40,83 @@ test('changing the ferry affects Home alone, including after scrolling back', as
     expect(await page.pageErrors()).toEqual([]);
 });
 
-test('the pier bird changes only Sites and skips the previous sighting', async ({
+test('one bird changes both Home and Sites and skips the previous sighting', async ({
     page,
 }) => {
-    await page.goto('/?time=day&shore=fox&pier=heron&cameo=false');
-    await page.waitForFunction(() => window.passage?.pier() === 'heron');
+    await page.goto('/?time=day&shore=fox&bird=gulls&pier=heron&cameo=false');
+    await page.waitForFunction(() => window.passage?.bird() === 'gulls');
     await page.evaluate(() => document.fonts.ready);
+    const options = await page.evaluate(() => window.passage.options());
+    expect(options.bird).toEqual(['gulls', 'eagle', 'geese', 'heron']);
+    expect(options).not.toHaveProperty('pier');
     for (const section of ['home', 'writing', 'talks', 'sites']) {
         await page.evaluate((stop) => window.passage.section(stop), section);
-        const heron = await sceneWith(page, { pier: 'heron' });
-        const owl = await sceneWith(page, { pier: 'owl' });
-        expect(heron !== owl, section).toBe(section === 'sites');
+        const scenes = new Set();
+        for (const bird of options.bird) {
+            scenes.add(await sceneWith(page, { bird }));
+        }
+        expect(scenes.size, section).toBe(
+            section === 'home' || section === 'sites' ? 4 : 1
+        );
     }
     expect(await page.evaluate(() => window.passage.shore())).toBe('fox');
-    const next = await page.evaluate(() => window.passage.randomize().pier);
-    expect(next).not.toBe('owl');
+    const next = await page.evaluate(() => window.passage.randomize());
+    expect(next).not.toHaveProperty('pier');
+    expect(next.bird).not.toBe('heron');
+    expect(new URL(page.url()).searchParams.has('pier')).toBe(false);
     await page.reload();
-    await page.waitForFunction(() => window.passage?.pier());
-    expect(await page.evaluate(() => window.passage.pier())).not.toBe(next);
+    await page.waitForFunction(() => window.passage?.bird());
+    expect(await page.evaluate(() => window.passage.bird())).not.toBe(
+        next.bird
+    );
     expect(await page.pageErrors()).toEqual([]);
 });
 
-test('the shared pier selection appears in the log, guide and combined odds', async ({
+test('the shared bird appears once in the log, guide, odds and scene link', async ({
     page,
 }) => {
     await page.goto(
-        '/?controls=1&ferry=salish&bird=eagle&marine=orcas&shore=fox&cameo=false'
+        '/?controls=1&ferry=salish&bird=geese&pier=puffin&marine=orcas&shore=fox&cameo=false'
     );
-    await page.locator('[data-option="pier"]').selectOption('puffin');
+    await expect(page.locator('[data-option="pier"]')).toHaveCount(0);
+    await page.locator('[data-option="bird"]').selectOption('eagle');
     const link = await page.evaluate(() => window.passage.link());
-    expect(new URL(link).searchParams.get('pier')).toBe('puffin');
+    const params = new URL(link).searchParams;
+    expect(params.getAll('bird')).toEqual(['eagle']);
+    expect(params.has('pier')).toBe(false);
     await page.goto(link);
     await page.locator('#log').click();
-    await expect(page.locator('#pierName')).toHaveText('Tufted puffin');
-    await expect(page.locator('#pierChance')).toHaveText('18%');
-    await expect(page.locator('#wildlifeRatio')).toHaveText('1 in 502');
-    await expect(page.locator('#crossingOdds')).toHaveText('1 in 7,930');
+    await expect(page.locator('.manifest .sighting')).toHaveCount(4);
+    await expect(page.locator('#pierEntry')).toHaveCount(0);
+    await expect(page.locator('#birdLabel')).toHaveText('Sky & pier');
+    await expect(page.locator('#birdName')).toHaveText('Bald eagle');
+    await expect(page.locator('#birdChance')).toHaveText('17%');
+    await expect(page.locator('#wildlifeRatio')).toHaveText('1 in 123');
+    await expect(page.locator('#crossingOdds')).toHaveText('1 in 1,943');
     await page.locator('[aria-controls="wildlifeGuide"]').click();
     const selected = page.locator('#wildlifeGuide [aria-current="true"]');
-    await expect(selected).toHaveCount(4);
-    await expect(selected.filter({ hasText: 'On the pier' })).toContainText(
-        'Tufted puffin'
+    await expect(selected).toHaveCount(3);
+    await expect(selected.filter({ hasText: 'Sky & pier' })).toContainText(
+        'Bald eagle'
     );
+    expect(await page.pageErrors()).toEqual([]);
+});
+
+test('the perched heron and the wading heron are independent sightings', async ({
+    page,
+}) => {
+    await page.goto('/?controls=1&bird=eagle&shore=heron&cameo=false');
+    await page.locator('[data-option="bird"]').selectOption({ label: 'Heron' });
+    const link = await page.evaluate(() => window.passage.link());
+    expect(new URL(link).searchParams.get('bird')).toBe('heron');
+    await page.goto(link);
+    await page.locator('#log').click();
+    await expect(page.locator('#birdName')).toHaveText('Great blue heron');
+    await expect(page.locator('#birdChance')).toHaveText('20%');
+    await expect(page.locator('#shoreName')).toHaveText('Great blue heron');
+    const portrait = (id) =>
+        page.locator(id).evaluate((canvas) => canvas.toDataURL());
+    expect(await portrait('#birdArt')).not.toBe(await portrait('#shoreArt'));
     expect(await page.pageErrors()).toEqual([]);
 });
 

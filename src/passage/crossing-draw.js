@@ -1,4 +1,4 @@
-// The last slot is always the cameo. Older saved crossings have no pier slot.
+// The cameo stays last, even in saved trips with a retired pier slot before it.
 export function drawTrip(draws, last, cameoRate) {
     const previous = last.slice(0, -1);
     const cameo = last.at(-1) !== 1 && Math.random() < cameoRate;

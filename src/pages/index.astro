@@ -122,10 +122,9 @@ const posts = await getVisiblePosts();
                 {
                     [
                         ['ferry', 'Ferry'],
-                        ['bird', 'In the sky'],
+                        ['bird', 'Sky & pier'],
                         ['marine', 'At sea'],
                         ['shore', 'On shore'],
-                        ['pier', 'On the pier'],
                     ].map(([key, label]) => (
                         <div class="sighting" id={key + 'Entry'}>
                             <canvas id={key + 'Art'} width="300" height="200" aria-hidden="true" />
@@ -160,7 +159,8 @@ const posts = await getVisiblePosts();
                     <ul class="catalog" id="wildlifeGuide" aria-label="Wildlife" hidden></ul>
                     <div id="oddsGuide" hidden>
                         <p>
-                            Wildlife odds include sightings in the sky, at sea, on shore and on the pier.
+                            Wildlife odds count the bird, the marine life and the shore animal.
+                            The bird you saw in flight returns on the pier and counts once.
                             The full crossing counts every row in your log, including the ferry.
                         </p>
                         <p>
@@ -201,11 +201,10 @@ const posts = await getVisiblePosts();
         </div>
         <div class="deck-options">
             <label>Ferry<select data-option="ferry"></select></label>
-            <label>Birds<select data-option="bird"></select></label>
+            <label>Sky &amp; pier<select data-option="bird"></select></label>
             <label>On shore<select data-option="shore"></select></label>
             <label>Lighthouse cameo<select data-option="cameo"></select></label>
             <label>At sea<select data-option="marine"></select></label>
-            <label>On the pier<select data-option="pier"></select></label>
             <label>Light<select data-option="time"></select></label>
             <label>View<select data-option="section"></select></label>
             <label>Music<select data-option="music"></select></label>
