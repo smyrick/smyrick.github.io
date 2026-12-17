@@ -40,7 +40,30 @@ test('changing the ferry affects Home alone, including after scrolling back', as
     expect(await page.pageErrors()).toEqual([]);
 });
 
-test('one bird changes both Home and Sites and skips the previous sighting', async ({
+test('shore and marine animals appear one stop before their close-up', async ({
+    page,
+}) => {
+    await page.goto(
+        '/?time=day&ferry=salish&bird=eagle&shore=fox&marine=orcas&cameo=false'
+    );
+    await page.waitForFunction(() => window.passage?.time() === 'day');
+    await page.evaluate(() => document.fonts.ready);
+    for (const stop of ['home', 'writing', 'talks', 'sites']) {
+        await page.evaluate((name) => window.passage.section(name), stop);
+        const first = await sceneWith(page, { shore: 'fox', marine: 'orcas' });
+        const shore = await sceneWith(page, { shore: 'owl' });
+        const marine = await sceneWith(page, { marine: 'humpback' });
+        expect(first !== shore, stop).toBe(
+            stop === 'home' || stop === 'writing'
+        );
+        expect(shore !== marine, stop).toBe(
+            stop === 'writing' || stop === 'talks'
+        );
+    }
+    expect(await page.pageErrors()).toEqual([]);
+});
+
+test('one bird flies at Home, perches at Talks and Sites and skips a repeat', async ({
     page,
 }) => {
     await page.goto('/?time=day&shore=fox&bird=gulls&pier=heron&cameo=false');
@@ -55,9 +78,7 @@ test('one bird changes both Home and Sites and skips the previous sighting', asy
         for (const bird of options.bird) {
             scenes.add(await sceneWith(page, { bird }));
         }
-        expect(scenes.size, section).toBe(
-            section === 'home' || section === 'sites' ? 4 : 1
-        );
+        expect(scenes.size, section).toBe(section === 'writing' ? 1 : 4);
     }
     expect(await page.evaluate(() => window.passage.shore())).toBe('fox');
     const next = await page.evaluate(() => window.passage.randomize());

@@ -74,7 +74,11 @@ passage.randomize();
 passage.reset();
 ```
 
-[The crossing](src/passage/crossing-view.js) follows the ferry toward Seattle until it leaves the right edge before Writing. The lighthouse recedes as marine life comes into view at Talks. At Sites, one of the birds [flying over Home](src/passage/bird-flight.js) perches on [the pier](src/passage/pier.js). The pier and Crossing log share [close-ups](src/passage/birds.js) of a glaucous-winged gull, bald eagle, Canada goose or great blue heron. A heron can also appear independently in the shallows at Writing.
+[The crossing](src/passage/crossing-view.js) approaches Seattle as you scroll. The skyline grows behind the ferry at Home, the lighthouse island and shore wildlife at Writing, the marine life at Talks and [the pier](src/passage/pier.js) at Sites. Each layer takes its position and scale from the same scroll progress. The view holds while you read a long list and retraces the route on the way back. Reduced motion goes directly to each section's view.
+
+Each stop gives a faint glimpse of the next animal in the distance. It uses the same animal selection and does not trigger an early sighting in analytics.
+
+One of the birds [flying over Home](src/passage/bird-flight.js) perches on the pier at Sites. The pier and Crossing log share [close-ups](src/passage/birds.js) of a glaucous-winged gull, bald eagle, Canada goose or great blue heron. A heron can also appear independently in the shallows at Writing.
 
 Ordinary visits draw a ferry, birds, marine life and shore wildlife independently. Each draw uses relative weights and skips the previous choice. A separate draw gives Shane, Breann and Diva a 1% chance on the lighthouse ledge unless they appeared last time. `boat` and `animal` are aliases for `ferry` and `shore`. The old `?shore=friends` link still enables the cameo. Older links keep their `bird` choice and ignore `pier`. Use `passage.link()` to share exact visual choices.
 
