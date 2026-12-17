@@ -37,8 +37,9 @@ typings/
 # Output of 'npm pack'
 *.tgz
 
-# dotenv environment variables file
+# Local environment files for every Astro build mode
 .env
+.env.*
 
 # Generated site output
 .cache/

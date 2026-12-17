@@ -51,6 +51,23 @@ Playwright starts and stops Astro preview on `127.0.0.1:4328`. Run any of these 
 
 Pull requests and Pages releases run the four suites in parallel against one build. GitHub Actions keeps browser screenshots and failure traces for seven days. Pushes to `main` publish the tested artifact only after all checks pass.
 
+## Crossing analytics
+
+The [PostHog browser snippet](src/components/PostHog.astro) sends events directly to PostHog Cloud from `https://shanemyrick.com`. GitHub Pages only serves the built files. Local previews and development sessions do not send events.
+
+Set two [Actions repository variables](https://github.com/smyrick/smyrick.github.io/settings/variables/actions) for the shared PR and Pages build. Use the public `phc_` token from [PostHog project settings](https://us.posthog.com/project/824091/settings/project) and the US Cloud host shown below. The host accepts a trailing slash.
+
+**Both values are public in build logs and the published HTML.** Never use a personal API key. For a local production build, use an ignored `.env.production` file.
+
+```dotenv
+PUBLIC_POSTHOG_PROJECT_TOKEN=
+PUBLIC_POSTHOG_HOST=https://us.i.posthog.com
+```
+
+After a token change, run [Publish Latest Code](https://github.com/smyrick/smyrick.github.io/actions/workflows/publish.yml) on `main`. To disable tracking, remove the token variable and rebuild.
+
+In [PostHog](https://us.posthog.com/project/824091), break down `wildlife_seen` by `animal` to count the animals in sections visitors reached. Use `crossing` to see the full draw and when rare crossings occurred. Filter by `source = random` to exclude shared links and rerolls. See [event fields and counting rules](ARCHITECTURE.md#crossing-analytics).
+
 ## Repository guide
 
 - [Contributing](CONTRIBUTING.md) covers JavaScript conventions, writing, and testing.

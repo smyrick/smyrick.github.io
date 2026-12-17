@@ -1,0 +1,61 @@
+---
+import { posthogConfig } from '../lib/posthog.js';
+
+const { token, host } = posthogConfig(
+    import.meta.env.PUBLIC_POSTHOG_PROJECT_TOKEN,
+    import.meta.env.PUBLIC_POSTHOG_HOST
+);
+const origin = Astro.site.origin;
+---
+
+<script
+    is:inline
+    data-posthog
+    data-token={token}
+    data-host={host}
+    data-origin={origin}
+    data-dev={import.meta.env.DEV ? 'true' : undefined}
+>
+    {
+        const { token, host, origin, dev } = document.currentScript.dataset;
+        if (dev && (!token || !host)) {
+            const key = !token ? 'PUBLIC_POSTHOG_PROJECT_TOKEN' : 'PUBLIC_POSTHOG_HOST';
+            console.error(
+                `${key} variable required by PostHog is missing or un-configured, this causes events to be silently missed. This error stops appearing once ${key} is configured`
+            );
+        }
+        if (
+            !dev && token?.startsWith('phc_') && host && location.origin === origin &&
+            navigator.doNotTrack !== '1' && !navigator.globalPrivacyControl
+        ) {
+            // POSTHOG_BROWSER_SNIPPET_START
+            !function(t,e){var o,n,p,r;e.__SV||(window.posthog=e,e._i=[],e.init=function(i,s,a){function g(t,e){var o=e.split(".");2==o.length&&(t=t[o[0]],e=o[1]),t[e]=function(){t.push([e].concat(Array.prototype.slice.call(arguments,0)))}}(p=t.createElement("script")).type="text/javascript",p.crossOrigin="anonymous",p.async=!0,p.src=s.api_host+"/static/array.js",(r=t.getElementsByTagName("script")[0]).parentNode.insertBefore(p,r);var u=e;for(void 0!==a?u=e[a]=[]:a="posthog",u.people=u.people||[],Object.defineProperty(u,"toString",{configurable:!0,enumerable:!0,writable:!0,value:function(t){var e="posthog";return"posthog"!==a&&(e+="."+a),t||(e+=" (stub)"),e}}),Object.defineProperty(u.people,"toString",{configurable:!0,enumerable:!0,writable:!0,value:function(){return u.toString(1)+".people (stub)"}}),o="capture identify alias people.set people.set_once set_config register register_once unregister opt_out_capturing has_opted_out_capturing opt_in_capturing reset isFeatureEnabled onFeatureFlags getFeatureFlag getFeatureFlagResult reloadFeatureFlags group updateEarlyAccessFeatureEnrollment getEarlyAccessFeatures getActiveMatchingSurveys getSurveys getNextSurveyStep onSessionId".split(" "),n=0;n<o.length;n++)g(u,o[n]);e._i.push([i,s,a])},e.__SV=1)}(document,window.posthog||[]);
+            // POSTHOG_BROWSER_SNIPPET_END
+            window.posthog.init(token, {
+                api_host: host,
+                defaults: '2026-08-30',
+                cookieless_mode: 'always',
+                person_profiles: 'never',
+                autocapture: false,
+                capture_pageview: true,
+                capture_pageleave: false,
+                capture_dead_clicks: false,
+                capture_exceptions: false,
+                capture_heatmaps: false,
+                capture_performance: false,
+                disable_session_recording: true,
+                disable_surveys: true,
+                advanced_disable_flags: true,
+                disable_external_dependency_loading: true,
+                save_campaign_params: false,
+                save_referrer: false,
+                before_send(event) {
+                    if (!event) return null;
+                    event.properties.$current_url = location.origin + location.pathname;
+                    delete event.properties.$referrer;
+                    return event;
+                },
+            });
+        }
+    }
+</script>

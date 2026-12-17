@@ -1,4 +1,8 @@
+import { capture } from '../scripts/analytics.js';
+import { copyScene } from './copy-scene.js';
+import { observeCrossing } from './crossing-analytics.js';
 import { crossingDraw, drawTrip } from './crossing-draw.js';
+import { crossingOdds } from './crossing-odds.js';
 import { crossingView, departingFerry } from './crossing-view.js';
 import { FerryArt } from './ferries.js';
 import { createPier, pierBirds } from './pier.js';
@@ -77,15 +81,18 @@ const draws = collections.map((group) => crossingDraw(group.map((entry) => entry
 const cameoRate = 0.01;
 // Every sighting is followed by one ineligible trip.
 const cameoFrequency = cameoRate / (1 + cameoRate);
-let trip, paintedShip;
+let trip, odds, observe, paintedShip;
 const hasCameo = () => trip.at(-1) === 1;
-function planTrip() {
+function planTrip(source, patch = {}) {
     const last = trip || readSetting('trip')?.split(',').map(Number) || [];
-    chooseTrip(drawTrip(draws, last, cameoRate));
+    chooseTrip(selectSubjects(patch, drawTrip(draws, last, cameoRate)), source);
     remember('trip', trip.join(','));
 }
-function chooseTrip(next) {
+function chooseTrip(next, source) {
     trip = next;
+    odds = crossingOdds(draws, trip, cameoFrequency);
+    // Manual subject changes end observation without generating another draw.
+    observe = source && observeCrossing(selectedSubjects(), source, odds);
     logDirty = true;
     requestPaint();
 }
@@ -103,10 +110,7 @@ function updateCameoEntry() {
     }
 }
 function describeTrip() {
-    const chances = draws.map((draw, i) => draw.chance(trip[i]));
-    const [ferry, bird, marine, shore, pier] = chances;
-    const wildlife = bird * marine * shore * pier;
-    const full = ferry * wildlife * (hasCameo() ? cameoFrequency : 1 - cameoFrequency);
+    const { wildlife, full, title } = odds;
     const [, kind, , code] = fleet[trip[0]];
     $('#ferryLabel').textContent = code + ' · ' + kind + ' class';
     updateCameoEntry();
@@ -118,13 +122,7 @@ function describeTrip() {
     $('#wildlifeRatio').textContent = ratio(wildlife);
     $('#fullPercent').textContent = comboPercent(full);
     $('#crossingOdds').textContent = ratio(full);
-    $('#rarity').textContent = hasCameo()
-        ? 'You found us!'
-        : full < 1 / 2000
-          ? 'An exceptionally rare find!'
-          : full < 1 / 800
-            ? 'A rare crossing!'
-            : 'Nice catch!';
+    $('#rarity').textContent = title;
 }
 function paintCameo(time) {
     const portrait = $('#cameoArt');
@@ -250,6 +248,7 @@ document.addEventListener('click', (event) => {
     if (a.hasAttribute('data-slug')) {
         event.preventDefault();
         const id = a.closest('section').id;
+        capture('blog_post_opened', { post_slug: a.dataset.slug, from_section: id });
         history.replaceState(null, '', '#' + id);
         location.hash = 'blog/' + a.dataset.slug;
     } else if (reader.hidden && stops.includes(a.hash.slice(1))) {
@@ -1422,7 +1421,9 @@ function frame(now) {
     active(stops[Math.round(progress)]);
     const shade = ease((progress - 0.25) * 2.35);
     document.body.classList.toggle('at-sea', progress > 0.37);
-    draw(reduce.matches ? Math.round(progress) : progress, clock, shade, skyView);
+    const position = reduce.matches ? Math.round(progress) : progress;
+    draw(position, clock, shade, skyView);
+    observe?.(position);
     if (guide.open && logDirty) paintLog();
     if (guide.open && hasCameo()) paintCameo(reduce.matches ? 0 : clock);
     $('.bio').style.opacity = 1 - ease((progress - 0.014) * 4.8);
@@ -1464,20 +1465,21 @@ const controls = $('#controls'),
 const inputs = [...controls.querySelectorAll('[data-option]')];
 const initial = new URLSearchParams(location.search);
 let logDirty = false;
+function selectedSubjects() {
+    return Object.fromEntries(subjects.map((key, i) => [key, options[key][trip[i]]]));
+}
 function sceneState() {
-    const current = Object.fromEntries(subjects.map((key, i) => [key, options[key][trip[i]]]));
-    return { ...current, time: sky.mode, section: lastStop || 'home', ...soundtrack.state() };
+    return { ...selectedSubjects(), time: sky.mode, section: lastStop || 'home', ...soundtrack.state() };
 }
 function normalize(key, value) {
     const next = typeof value === 'string' ? value.toLowerCase().trim() : value;
     if (key === 'ferry' && typeof next === 'string') return next.replace(/^m\/v\s*/, '');
     return next;
 }
-function selectSubjects(patch) {
-    const next = subjects.map((key, i) =>
-        Object.hasOwn(patch, key) ? options[key].indexOf(patch[key]) : trip[i]
+function selectSubjects(patch, current) {
+    return subjects.map((key, i) =>
+        Object.hasOwn(patch, key) ? options[key].indexOf(patch[key]) : current[i]
     );
-    if (next.some((value, i) => value !== trip[i])) chooseTrip(next);
 }
 function jump(section) {
     if (guide.open) guide.close();
@@ -1506,7 +1508,8 @@ function setScene(changes) {
             throw new RangeError('Invalid ' + key + '. See passage.options().' + key);
         patch[key] = next;
     }
-    selectSubjects(patch);
+    const nextTrip = selectSubjects(patch, trip);
+    if (nextTrip.some((value, i) => value !== trip[i])) chooseTrip(nextTrip);
     if (patch.time && patch.time !== sky.mode) {
         sky.select(patch.time, false);
         logDirty = true;
@@ -1531,7 +1534,7 @@ function randomize(reset = false) {
     if (reset) url.searchParams.delete('time');
     if (url.hash === '#portrait') url.hash = 'home';
     if (url.href !== location.href) history.replaceState(null, '', url.href);
-    planTrip();
+    planTrip('reroll');
     if (reset) {
         sky.select('live');
         return setScene({ music: 'off', waves: false, volume: 18, section: 'home' });
@@ -1598,18 +1601,7 @@ function initControls() {
     toggle.onclick = () => showControls(true);
     $('#collapse').onclick = () => showControls(false, true);
     $('#deckReset').onclick = () => randomize(true);
-    $('#deckCopy').onclick = async () => {
-        const url = sceneLink();
-        try {
-            await navigator.clipboard.writeText(url);
-            $('#deckNotice').textContent = 'Scene link copied.';
-        } catch {
-            const field = $('#sceneLink');
-            field.value = url;
-            field.hidden = false;
-            field.select();
-        }
-    };
+    $('#deckCopy').onclick = () => copyScene(sceneLink());
     document.addEventListener('keydown', (e) => {
         if (e.key === 'Escape' && !controls.hidden) showControls(false, true);
         if (e.ctrlKey && e.shiftKey && e.code === 'Period') {
@@ -1624,8 +1616,7 @@ function initControls() {
 }
 function loadScene() {
     const patch = {};
-    // A fresh roll on every visit. A shared scene pins only its explicit choices.
-    planTrip();
+    // Apply any pinned subjects before logging or remembering the crossing.
     for (const name of [...Object.keys(aliases), ...subjects, 'time']) {
         if (!initial.has(name)) continue;
         const key = aliases[name] || name;
@@ -1635,8 +1626,8 @@ function loadScene() {
             value = value === 'true' || value === '1';
         if (options[key].includes(value)) patch[key] = value;
     }
-    selectSubjects(patch);
-    remember('trip', trip.join(','));
+    const shared = subjects.some((key) => Object.hasOwn(patch, key));
+    planTrip(shared ? 'shared' : 'random', patch);
     if (patch.time) sky.select(patch.time, false, true);
 }
 const commands = {
@@ -1687,3 +1678,4 @@ window.addEventListener('resize', () => {
     settling = setTimeout(() => resizeScene?.(), 100);
 });
 window.addEventListener('scroll', requestPaint, { passive: true });
+document.addEventListener('visibilitychange', requestPaint);

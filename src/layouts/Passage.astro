@@ -1,5 +1,6 @@
 ---
 import { Image } from 'astro:assets';
+import PostHog from '../components/PostHog.astro';
 import Seo from '../components/Seo.astro';
 import { profileImage } from '../lib/images.js';
 import { postDescription } from '../lib/post-summary.js';
@@ -27,6 +28,8 @@ const root = home ? '' : '/';
             article={!!post}
         />
         <script src="../scripts/legacy-cache.js"></script>
+        <PostHog />
+        <script src="../scripts/track-outbound.js"></script>
     </head>
     <body class:list={{ 'is-reading': !home }}>
         <header>
