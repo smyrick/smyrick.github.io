@@ -55,12 +55,14 @@ Pull requests and Pages releases run the four suites in parallel against one bui
 
 The [PostHog browser snippet](src/components/PostHog.astro) sends events directly to PostHog Cloud from `https://shanemyrick.com`. GitHub Pages only serves the built files. Local previews and development sessions do not send events.
 
-Astro reads the following public values at build time. They appear in the built HTML. Never use a personal API key. Leave either value empty and rebuild to disable tracking.
+Set the following [repository variables](https://github.com/smyrick/smyrick.github.io/settings/variables/actions) for the shared PR and Pages build. Use the project's public browser token. Both values appear in the built HTML. Never use a personal API key.
 
 ```dotenv
 PUBLIC_POSTHOG_PROJECT_TOKEN=
 PUBLIC_POSTHOG_HOST=https://us.i.posthog.com
 ```
+
+After a variable change, run [Publish Latest Code](https://github.com/smyrick/smyrick.github.io/actions/workflows/publish.yml) on `main`. To disable tracking, remove either variable and rebuild.
 
 In [PostHog](https://us.posthog.com/project/824091), break down `wildlife_seen` by `animal` to count the animals in sections visitors reached. Use `crossing` to see the full draw and when rare crossings occurred. Filter by `source = random` to exclude shared links and rerolls. See [event fields and counting rules](ARCHITECTURE.md#crossing-analytics).
 

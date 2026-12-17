@@ -7,8 +7,8 @@ const origin = Astro.site.origin;
 <script
     is:inline
     data-posthog
-    data-token={token}
-    data-host={host}
+    data-token={token || undefined}
+    data-host={host || undefined}
     data-origin={origin}
     data-dev={import.meta.env.DEV ? 'true' : undefined}
 >

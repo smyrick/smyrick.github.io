@@ -21,6 +21,9 @@ jobs:
             - run: npm ci --ignore-scripts
             - run: npm run check
             - run: npm run build
+              env:
+                  PUBLIC_POSTHOG_PROJECT_TOKEN: ${{ vars.PUBLIC_POSTHOG_PROJECT_TOKEN }}
+                  PUBLIC_POSTHOG_HOST: ${{ vars.PUBLIC_POSTHOG_HOST }}
             - name: Verify tracked files stayed unchanged
               run: git diff --exit-code HEAD --
             - uses: actions/upload-artifact@v7
