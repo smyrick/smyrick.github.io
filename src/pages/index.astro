@@ -39,7 +39,7 @@ const posts = await getVisiblePosts();
                         <svg viewBox="0 0 44 36" class="ticket-stamp" aria-hidden="true">
                             <circle cx="29" cy="12" r="11" fill="#ed8a51"></circle>
                             <path fill="currentColor" d="M2 23h40l-6 6H8zM7 22V14h30v8H7Zm6-9V9h18v4zM21 4h2v6h-2z"></path>
-                            <path stroke="#fff4db" stroke-width="3" d="M11 17v3m5-3v3m6-3v3m6-3v3m5-3v3"></path>
+                            <path stroke="var(--windows)" stroke-width="3" d="M11 17v3m5-3v3m6-3v3m6-3v3m5-3v3"></path>
                             <path stroke="currentColor" stroke-width="2" fill="none" d="M2 32q5-3 10 0t10 0 10 0 10 0"></path>
                         </svg>
                         <span>Crossing log<small id="ticketSummary"></small></span>
@@ -97,8 +97,8 @@ const posts = await getVisiblePosts();
     </main>
     <dialog id="guide" aria-labelledby="guideTitle">
         <div class="log-heading">
-            <h2 id="guideTitle">Your crossing</h2>
-            <button id="dismiss" aria-label="Close crossing log" autofocus>
+            <h2 id="guideTitle" tabindex="-1" autofocus>Your crossing</h2>
+            <button id="dismiss" aria-label="Close crossing log">
                 <svg viewBox="0 0 20 20" aria-hidden="true">
                     <path
                         d="m4 4 12 12M4 16 16 4"
@@ -160,10 +160,10 @@ const posts = await getVisiblePosts();
         [['fleetGuide', 'All ferries'], ['wildlifeGuide', 'All wildlife']].map(([id, title]) => (
             <dialog id={id} class="collection" aria-labelledby={id + 'Title'}>
                 <div class="log-heading">
+                    <h2 id={id + 'Title'} tabindex="-1" autofocus>{title}</h2>
                     <form method="dialog">
-                        <button autofocus aria-label="Back to crossing log">Back</button>
+                        <button aria-label="Back to crossing log">Back</button>
                     </form>
-                    <h2 id={id + 'Title'}>{title}</h2>
                 </div>
                 <div class="catalog" />
             </dialog>
