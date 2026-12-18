@@ -8,6 +8,7 @@ import { crossingDraw, drawTrip } from './crossing-draw.js';
 import { crossingOdds } from './crossing-odds.js';
 import { crossingView, departingFerry } from './crossing-view.js';
 import { FerryArt } from './ferries.js';
+import { drawIslandFirs } from './island-firs.js';
 import { createPier } from './pier.js';
 import { drawLandmarks } from './seattle-landmarks.js';
 import { Shore } from './shore.js';
@@ -89,8 +90,7 @@ function planTrip(source, patch = {}) {
 function chooseTrip(next, source) {
     trip = next;
     odds = crossingOdds(draws, trip, cameoFrequency);
-    $('#ticketSummary').textContent =
-        collections[0][trip[0]].name + (hasCameo() ? ' · 4 sightings' : ' · 3 sightings');
+    $('#ticketSummary').textContent = hasCameo() ? '4 sightings' : '3 sightings';
     // Manual subject changes end observation without generating another draw.
     observe = source && observeCrossing(selectedSubjects(), source, odds);
     logDirty = true;
@@ -665,10 +665,11 @@ function buildScene() {
         if (hasCameo()) paintCameo(0);
     };
     const beacon = litPlate(-500, -340, 725, 370, 2.4, ({ day, glow, peach, fir, deep }) => {
+        const distantFir = day ? '#245960' : '#302544';
         forest(
-            '#39294a',
+            distantFir,
             [
-                [-480, -16],
+                [-456, -4],
                 [-334, -58],
                 [-202, -71],
                 [-126, -60],
@@ -676,14 +677,9 @@ function buildScene() {
                 [130, -3],
             ],
             0,
-            29
+            12
         );
-        for (let i = 0; i < 70; i++) {
-            const x = rand(-398, -104);
-            pine(x, -14, rand(72, 235) * (1 - Math.abs(x + 224) / 330), fir);
-        }
-        pine(-154, -10, 202, fir);
-        pine(-179, -11, 242, fir);
+        drawIslandFirs({ at, fill, pine, rand }, { distantFir, fir, deep });
         // Keeper's cottage
         rect('#b06765', -111, -94, 94, 34);
         fill('#ffcb87', 'M-111 -94L-88 -118 -65 -94V-54H-111Z');
@@ -756,14 +752,13 @@ function buildScene() {
             day ? '#43644f' : '#293449',
             'M32 -49L26 -53L31 -52L31 -57L34 -52L38 -54L36 -49Z M96 -49L93 -54L97 -52L99 -57L100 -52L106 -54L101 -49Z M30 -34L25 -38L30 -37L32 -41L33 -36L36 -37L34 -34Z'
         );
+        // Broken reflections anchor the wooded point to the water.
+        wave(deep, -413, 4, 126, 4);
+        wave(peach, -377, 5, 54, 2);
+        wave(deep, -327, 8, 79, 3);
+        wave(deep, -244, 4, 131, 4);
         for (let x = -120; x < 180; x += 4)
             wave(rand() < 0.6 ? peach : deep, x, rand(2, 13), rand(3, 56), rand(1, 4));
-        // Soften the receding tip of the island as the ferry passes it.
-        const edge = c.createLinearGradient(-480, 0, -283, 0);
-        edge.addColorStop(0, '#0000');
-        edge.addColorStop(1, '#000');
-        c.globalCompositeOperation = 'destination-in';
-        rect(edge, -500, -340, 725, 370);
     });
     const trees = plate(-170, -930, 650, 960, 1.14, () => {
         for (let i = 0; i < 2; i++) {

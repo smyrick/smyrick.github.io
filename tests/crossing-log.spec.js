@@ -18,12 +18,10 @@ test('the phone ticket sits under the social links, apart from the scroll prompt
 }) => {
     await loadTrip(page);
     const ticket = page.locator('#log');
-    await expect(ticket).toContainText('M/V Tacoma · 3 sightings');
+    await expect(ticket).toHaveAccessibleName('Crossing log 3 sightings');
     for (const width of [320, 390]) {
-        await page.setViewportSize({
-            width,
-            height: width === 320 ? 568 : 844,
-        });
+        const height = width === 320 ? 568 : 844;
+        await page.setViewportSize({ width, height });
         const links = await page.locator('.social').boundingBox();
         const button = await ticket.boundingBox();
         const prompt = await page.locator('.scroll').boundingBox();
@@ -33,6 +31,7 @@ test('the phone ticket sits under the social links, apart from the scroll prompt
         expect(button.x + button.width).toBeLessThan(width);
         expect(prompt.y - button.y - button.height).toBeGreaterThan(100);
         await ticket.click();
+        await expect(page.locator('#ferryName')).toHaveText('M/V Tacoma');
         await expect(page.locator('.log-links button').last()).toBeInViewport({
             ratio: 1,
         });
@@ -47,7 +46,9 @@ test('the phone ticket sits under the social links, apart from the scroll prompt
     await page.evaluate(() =>
         window.passage.set({ ferry: 'salish', cameo: true })
     );
-    await expect(ticket).toContainText('M/V Salish · 4 sightings');
+    await expect(ticket).toHaveAccessibleName('Crossing log 4 sightings');
+    await ticket.click();
+    await expect(page.locator('#ferryName')).toHaveText('M/V Salish');
 });
 
 test('expanded odds show each wildlife draw by location', async ({ page }) => {
