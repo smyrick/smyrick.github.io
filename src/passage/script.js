@@ -3,11 +3,13 @@ import { drawFlight } from './bird-flight.js';
 import { birds } from './birds.js';
 import { copyScene } from './copy-scene.js';
 import { observeCrossing } from './crossing-analytics.js';
+import { fillCatalog, markSightings } from './crossing-catalog.js';
 import { crossingDraw, drawTrip } from './crossing-draw.js';
 import { crossingOdds } from './crossing-odds.js';
 import { crossingView, departingFerry } from './crossing-view.js';
 import { FerryArt } from './ferries.js';
 import { createPier } from './pier.js';
+import { drawLandmarks } from './seattle-landmarks.js';
 import { Shore } from './shore.js';
 import { SeattleSky } from './sky.js';
 import { PassageSound } from './sound.js';
@@ -87,13 +89,14 @@ function planTrip(source, patch = {}) {
 function chooseTrip(next, source) {
     trip = next;
     odds = crossingOdds(draws, trip, cameoFrequency);
+    $('#ticketSummary').textContent =
+        collections[0][trip[0]].name + (hasCameo() ? ' · 4 sightings' : ' · 3 sightings');
     // Manual subject changes end observation without generating another draw.
     observe = source && observeCrossing(selectedSubjects(), source, odds);
     logDirty = true;
     requestPaint();
 }
-const comboPercent = (chance) => (chance < 0.01 ? '<1%' : Math.round(chance * 100) + '%');
-const ratio = (chance) => '1 in ' + Math.round(1 / chance).toLocaleString('en-US');
+const percent = new Intl.NumberFormat('en-US', { style: 'percent', maximumSignificantDigits: 2 });
 function updateCameoEntry() {
     const entry = $('#cameoEntry');
     if (!hasCameo()) {
@@ -101,23 +104,19 @@ function updateCameoEntry() {
     } else if (!entry) {
         const row = $('#specialSighting').content.cloneNode(true);
         row.querySelector('#cameoName').textContent = Shore.cameo.name;
-        row.querySelector('#cameoChance').textContent = Math.round(cameoFrequency * 100) + '%';
         guide.querySelector('.manifest').append(row);
     }
 }
 function describeTrip() {
-    const { wildlife, full, title } = odds;
+    const { full, title } = odds;
     const [, kind, , code] = fleet[trip[0]];
     $('#ferryLabel').textContent = code + ' · ' + kind + ' class';
     updateCameoEntry();
-    draws.forEach((draw, i) => {
-        $('#' + subjects[i] + 'Name').textContent = collections[i][trip[i]].name;
-        $('#' + subjects[i] + 'Chance').textContent = draw.label(trip[i]);
+    collections.forEach((group, i) => {
+        $('#' + subjects[i] + 'Name').textContent = group[trip[i]].name;
     });
-    $('#wildlifeOdds').textContent = comboPercent(wildlife);
-    $('#wildlifeRatio').textContent = ratio(wildlife);
-    $('#fullPercent').textContent = comboPercent(full);
-    $('#crossingOdds').textContent = ratio(full);
+    $('#fullPercent').textContent = percent.format(full);
+    $('#crossingOdds').textContent = '1 in ' + Math.round(1 / full).toLocaleString('en-US');
     $('#rarity').textContent = title;
 }
 function paintCameo(time) {
@@ -131,71 +130,41 @@ function paintCameo(time) {
 function showLog() {
     if (!draw || paintedShip !== trip[0]) rebuild();
     paintLog();
+    $('#oddsGuide').open = false;
     guide.showModal();
     guide.querySelector('.log-body').scrollTop = 0;
 }
 $('#log').onclick = showLog;
 $('#dismiss').onclick = () => guide.close();
-guide.addEventListener('close', () => showNote(null));
-guide.addEventListener('click', (e) => {
-    if (e.target !== guide) return;
-    const r = guide.getBoundingClientRect();
-    if (e.clientX < r.left || e.clientX > r.right || e.clientY < r.top || e.clientY > r.bottom) guide.close();
-});
-// The collection is illustrated only when someone opens it.
-function fillCatalog(list) {
-    const groups = list.id === 'fleetGuide' ? [0] : [1, 2, 3];
-    for (const group of groups) {
-        collections[group].forEach(({ name, place }, index) => {
-            const item = document.createElement('li');
-            const picture = document.createElement('canvas');
-            const ship = group === 0;
-            picture.width = ship ? 900 : 300;
-            picture.height = ship ? 312 : 200;
-            picture.className = subjects[group];
-            picture.setAttribute('aria-hidden', 'true');
-            paintPortrait(picture, subjects[group], index);
-            const label = document.createElement('small');
-            const category = ship ? fleet[index][3] + ' · ' + place : place;
-            label.textContent = category + ' · ' + draws[group].label(index);
-            item.append(picture, name, label);
-            if (ship && fleet[index - 1]?.[1] !== place) {
-                const clue = document.createElement('p');
-                clue.className = 'fleet-clue';
-                const heading = document.createElement('strong');
-                heading.textContent = place + ' class';
-                clue.append(heading, FerryArt.classes[place].clue);
-                item.prepend(clue);
-            }
-            item.dataset.group = group;
-            item.dataset.index = index;
-            list.append(item);
-        });
-    }
+guide.addEventListener('close', () => $('.collection[open]')?.close());
+for (const dialog of document.querySelectorAll('#guide, .collection')) {
+    dialog.addEventListener('click', (event) => {
+        if (event.target !== dialog) return;
+        const { left, right, top, bottom } = dialog.getBoundingClientRect();
+        const { clientX: x, clientY: y } = event;
+        if (x < left || x > right || y < top || y > bottom) dialog.close();
+    });
 }
-function markSightings() {
-    for (const item of guide.querySelectorAll('.catalog li')) {
-        const selected = trip[item.dataset.group] === Number(item.dataset.index);
-        item.setAttribute('aria-current', selected);
-    }
+function prepareCatalog(catalog) {
+    if (!catalog.children.length)
+        fillCatalog(catalog, { collections, subjects, fleet, draws }, paintPortrait);
+    markSightings(trip);
 }
-const noteButtons = guide.querySelectorAll('.log-links button');
-function showNote(selected) {
-    for (const button of noteButtons) {
-        const panel = document.getElementById(button.getAttribute('aria-controls'));
-        const open = selected === button;
-        button.setAttribute('aria-expanded', open);
-        panel.hidden = !open;
-        if (open && panel.matches('.catalog') && !panel.children.length) fillCatalog(panel);
-    }
-    if (selected) {
-        markSightings();
-        $('.log-notes').scrollIntoView({ block: 'nearest', behavior: reduce.matches ? 'instant' : 'smooth' });
-    }
+for (const button of guide.querySelectorAll('.log-links button')) {
+    const dialog = document.getElementById(button.getAttribute('aria-controls'));
+    const catalog = dialog.querySelector('.catalog');
+    button.onclick = () => {
+        prepareCatalog(catalog);
+        dialog.showModal();
+        catalog.scrollTop = 0;
+    };
 }
-for (const button of noteButtons) {
-    button.onclick = () => showNote(button.getAttribute('aria-expanded') === 'true' ? null : button);
-}
+$('#oddsGuide').ontoggle = (event) => {
+    const details = event.target;
+    if (!details.open) return;
+    prepareCatalog(details.querySelector('.catalog'));
+    details.scrollIntoView({ block: 'start' });
+};
 
 function active(stop) {
     if (stop === lastStop) return;
@@ -449,7 +418,8 @@ function buildScene() {
         g.addColorStop(1, color.slice(0, 7) + '00');
         rect(g, x - r, y - r, 2 * r, 2 * r);
     }
-    const city = litPlate(-280, -440, 1000, 445, 0.82, ({ glow, peach, fir, harbor }) => {
+    const city = litPlate(-280, -370, 1000, 375, 1, (palette) => {
+        const { glow, peach, fir, harbor } = palette;
         // Seattle high-rises and the Space Needle, seen across Elliott Bay.
         const tower = (x, h, w, color, top = 0) => {
             rect(color, x, -h, w, h);
@@ -477,7 +447,7 @@ function buildScene() {
                 const w = rand(11, 36);
                 tower(
                     x,
-                    rand(25, 79) + Math.max(0, 1 - Math.abs(x - 327) / 267) * rand(44, 121),
+                    rand(25, 79) + Math.max(0, 1 - Math.abs(x - 249) / 234) * rand(44, 121),
                     w,
                     '#573456',
                     Math.floor(rand(0, 3))
@@ -486,52 +456,28 @@ function buildScene() {
             }
             [
                 [-182, 65, 18, 1],
-                [-116, 89, 22, 2],
-                [-91, 70, 28, 0],
+                [-116, 62, 22, 1],
+                [-91, 69, 28, 0],
                 [69, 107, 24, 1],
                 [100, 97, 20, 0],
-                [156, 132, 34, 1],
-                [194, 154, 29, 0],
-                [232, 180, 22, 2],
-                [261, 139, 21, 1],
-                [303, 210, 24, 1],
-                [334, 174, 35, 0],
-                [387, 107, 36, 2],
+                [143, 164, 34, 1],
+                [189, 159, 29, 0],
+                [225, 143, 22, 2],
+                [276, 128, 21, 1],
+                [292, 162, 22, 1],
+                [327, 109, 35, 0],
+                [379, 107, 36, 2],
                 [438, 128, 27, 1],
                 [488, 149, 28, 3],
                 [528, 92, 26, 1],
             ].forEach(([x, h, w, t]) => tower(x, h, w, harbor, t));
-            tower(282, 205, 13, fir, 0);
-            tower(295, 225, 20, fir, 0);
-            tower(315, 236, 19, fir, 0);
-            tower(361, 156, 33, fir, 1);
+            tower(159, 188, 33, fir, 1);
+            tower(164, 210, 23, fir, 1);
+            tower(169, 223, 13, fir, 0);
+            tower(282, 148, 19, fir, 1);
             tower(124, 113, 21, fir, 2);
-            tower(415, 96, 16, fir, 3);
             tower(449, 127, 14, fir, 0);
-
-            at(0, -382, 1, () => {
-                fill(
-                    fir,
-                    'M-2 0L0 -47 2 0Z M-5 -4H5V6H-5Z M-20 7L-9 1H9L20 7V10H-20Z M-43 19L-22 10H22L43 19Z M-42 21H42L36 26H-36Z M-34 27H34L27 43H-27Z M-27 45H27L15 54H-15Z'
-                );
-                rect(fir, -4.5, 50, 9, 315);
-                for (let i = -1; i <= 1; i += 2)
-                    at(
-                        0,
-                        0,
-                        i,
-                        () => {
-                            fill(fir, 'M16 51Q-10 170 47 365L38 360Q-7 165 12 50Z');
-                            fill(fir, 'M24 49Q6 83 6 169L6 90 11 54Z');
-                            fill(fir, 'M5 160L8 192 12 205 6 196Z M4 187L17 261 22 277 5 218Z');
-                        },
-                        1
-                    );
-                rect(fir, -14, 127, 28, 9);
-                rect(fir, -12, 138, 24, 3);
-                for (let i = -29; i < 32; i += 5) rect(peach, i, 31, 2.7, 5.6);
-                circle('#ca4532', 0, -48, 2.3);
-            });
+            drawLandmarks({ at, fill, line, rect, circle }, palette);
             for (let x = -210; x < 646; ) {
                 const w = rand(10, 31);
                 tower(x, rand(18, 58), w, fir, Math.round(rand()));
@@ -680,7 +626,7 @@ function buildScene() {
     paintLog = () => {
         logDirty = false;
         describeTrip();
-        markSightings();
+        markSightings(trip);
         const sceneContext = c,
             day = lighting < 0.5;
         c = $('#vesselArt').getContext('2d');
@@ -1062,7 +1008,7 @@ function buildScene() {
             canvas.height = Math.round(fullHeight * px);
             c.scale(px, px);
         }
-        b = ($('.social').getBoundingClientRect().bottom + window.scrollY) * units;
+        b = ($('.bio').getBoundingClientRect().bottom + window.scrollY) * units;
         unit = Math.max(0.48, Math.min(small ? 1.18 : 1.38, (H - b) / 548));
         depth = small
             ? Math.max(H * 0.17, Math.min((H - b) * 0.55, H * 0.27, 545))
@@ -1098,13 +1044,16 @@ function buildScene() {
             moonR = 0.76 * sunR;
         const altitude = (distance, r) => {
             // Ease away from the high point, then sink behind the wooded ridge.
+            const clearance = y - b - r - 19 * unit;
             const low = small
-                ? pan(Math.min(unit * 174, H * 0.13), H * 0.135, H * 0.123, H * 0.116)
+                ? pan(
+                      Math.min(unit * 174, H * 0.13, Math.max(0, clearance - 16 * unit)),
+                      H * 0.135,
+                      H * 0.123,
+                      H * 0.116
+                  )
                 : pan(unit * 153, H * 0.295, H * 0.318, H * 0.347);
-            const peak = Math.max(
-                low + 16 * unit,
-                mix(y - b - r - 19 * unit, small ? H * 0.15 : H * 0.49, a)
-            );
+            const peak = Math.max(low + 16 * unit, mix(clearance, small ? H * 0.15 : H * 0.49, a));
             if (distance <= 0.36) return mix(peak, low, (distance / 0.36) ** 2);
             return mix(low, -r * 1.4, clamp((distance - 0.36) / 0.145));
         };
@@ -1359,8 +1308,8 @@ function frame(now) {
     if (guide.open && logDirty) paintLog();
     if (guide.open && hasCameo()) paintCameo(reduce.matches ? 0 : clock);
     $('.bio').style.opacity = 1 - ease((progress - 0.014) * 4.8);
-    $('.crossing').style.opacity = 1 - ease(progress * 4);
-    $('.crossing').inert = progress > 0.22;
+    $('.scroll').style.opacity = 1 - ease(progress * 4);
+    $('#home').inert = progress > 0.22;
     if (!reduce.matches) requestPaint();
 }
 function requestPaint() {

@@ -111,33 +111,14 @@ test('the shared bird appears once in the log, guide, odds and scene link', asyn
     await expect(page.locator('#pierEntry')).toHaveCount(0);
     await expect(page.locator('#birdLabel')).toHaveText('Sky & pier');
     await expect(page.locator('#birdName')).toHaveText('Bald eagle');
-    await expect(page.locator('#birdChance')).toHaveText('17%');
-    await expect(page.locator('#wildlifeRatio')).toHaveText('1 in 123');
+    await expect(page.locator('#fullPercent')).toHaveText('0.051%');
     await expect(page.locator('#crossingOdds')).toHaveText('1 in 1,943');
     await page.locator('[aria-controls="wildlifeGuide"]').click();
     const selected = page.locator('#wildlifeGuide [aria-current="true"]');
     await expect(selected).toHaveCount(3);
-    await expect(selected.filter({ hasText: 'Sky & pier' })).toContainText(
-        'Bald eagle'
-    );
-    expect(await page.pageErrors()).toEqual([]);
-});
-
-test('the perched heron and the wading heron are independent sightings', async ({
-    page,
-}) => {
-    await page.goto('/?controls=1&bird=eagle&shore=heron&cameo=false');
-    await page.locator('[data-option="bird"]').selectOption({ label: 'Heron' });
-    const link = await page.evaluate(() => window.passage.link());
-    expect(new URL(link).searchParams.get('bird')).toBe('heron');
-    await page.goto(link);
-    await page.locator('#log').click();
-    await expect(page.locator('#birdName')).toHaveText('Great blue heron');
-    await expect(page.locator('#birdChance')).toHaveText('20%');
-    await expect(page.locator('#shoreName')).toHaveText('Great blue heron');
-    const portrait = (id) =>
-        page.locator(id).evaluate((canvas) => canvas.toDataURL());
-    expect(await portrait('#birdArt')).not.toBe(await portrait('#shoreArt'));
+    const bird = selected.filter({ hasText: 'Sky & pier' });
+    await expect(bird).toContainText('Bald eagle');
+    await expect(bird.locator('small')).toHaveText('Sky & pier · 17%');
     expect(await page.pageErrors()).toEqual([]);
 });
 

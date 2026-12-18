@@ -296,7 +296,7 @@ nav a[aria-current]:after {
     left: 0;
     pointer-events: none;
 }
-section {
+#journey > section {
     position: relative;
     min-height: 100svh;
     display: flex;
@@ -307,6 +307,7 @@ section {
     text-align: center;
 }
 .bio {
+    align-self: flex-start;
     /* Allow for the fixed header, the portrait frame and a gap below it. */
     padding-top: max(11.7svh, calc(var(--header-inset) + var(--portrait-size) + 22px));
 }
@@ -354,41 +355,67 @@ h2,
 .social svg {
     width: 1.23em;
 }
-.crossing {
+/* A separate boarding ticket leaves the waterline free for the scroll cue. */
+#log {
     position: absolute;
-    bottom: max(1.8svh, env(safe-area-inset-bottom));
+    bottom: max(3.5svh, env(safe-area-inset-bottom));
     left: var(--edge);
-    right: var(--edge);
-    display: grid;
-    align-items: center;
-    grid-template-columns: 1fr auto 1fr;
-    color: var(--paper);
-}
-.crossing button,
-.scroll {
     display: flex;
     align-items: center;
-    gap: 0.62em;
-    font-size: clamp(14px, 1.1vw, 18px);
-    font-weight: 650;
+    gap: 13px;
+    padding: 8px 13px;
+    min-height: 48px;
+    border: 1px solid #eab871;
+    border-radius: 10px;
+    color: #103c43;
+    background: #fff3d8;
+    box-shadow: 0 4px 14px #10132735;
+    text-align: left;
+    font: 600 18px/1.1 Fraunces, serif;
+    letter-spacing: -0.02em;
+    transition: background 0.2s, box-shadow 0.2s;
+}
+#log:hover {
+    background: #ffdf9d;
+    box-shadow: 0 5px 16px #10132752;
+}
+#log:focus-visible {
+    outline-color: var(--paper);
+    box-shadow: 0 0 0 7px #143943;
+}
+.ticket-stamp {
+    width: 37px;
+}
+#log span {
+    padding-left: 13px;
+    border-left: 1px dashed #19434861;
+}
+#log small {
+    display: block;
+    font: 600 12px/1.4 DM, sans-serif;
+    letter-spacing: 0;
+    margin-top: 2px;
+}
+.log-arrow {
+    width: 14px;
+    transition: transform 0.2s;
+}
+#log:hover .log-arrow {
+    transform: translateX(3px);
+}
+.scroll {
+    position: absolute;
+    bottom: max(1.8svh, env(safe-area-inset-bottom));
     min-height: 44px;
-    text-shadow: 0 1px 5px #0d223a;
-}
-.crossing button svg {
-    width: 1.5em;
-    stroke: #ffdb9e;
-}
-.crossing button:first-child {
-    justify-self: start;
-}
-.crossing .scroll {
     font-size: 12px;
     color: #ffdb9e;
+    text-shadow: 0 1px 5px #0d223a;
     letter-spacing: 0.16em;
     flex-direction: column;
     justify-content: center;
     gap: 6px;
 }
+
 .scroll:after {
     content: '';
     height: 6px;
@@ -396,8 +423,8 @@ h2,
     background: url("data:image/svg+xml,%3Csvg viewBox='0 0 40 6' xmlns='http://www.w3.org/2000/svg'%3E%3Cpath fill='none' stroke='%23ffdb9e' stroke-width='1.6' d='M0 3Q5 -1 10 3T20 3T30 3T40 3'/%3E%3C/svg%3E")
         center/contain no-repeat;
 }
-.crossing :is(a, button):hover {
-    color: #ffdb9e;
+.scroll:hover {
+    color: var(--paper);
 }
 #light {
     width: 44px;
@@ -440,9 +467,6 @@ html.day {
     --gold: #903c23;
     --ink: #0d3840;
 }
-.day .crossing {
-    --gold: #ffdb9e;
-}
 .day .is-reading {
     background: #fff7e3;
 }
@@ -468,14 +492,9 @@ body.at-sea.is-reading header {
 .is-reading article {
     padding-bottom: 110px;
 }
-.crossing #log .log-arrow {
-    width: 0.8em;
-    transition: transform 0.2s;
-}
-#log:hover .log-arrow {
-    transform: translateX(3px);
-}
-#guide {
+#guide,
+.collection {
+    --sheet: #fff8e7;
     --line: #1746492b;
     --muted: #49615e;
     --stub: #f5e9ca;
@@ -485,22 +504,24 @@ body.at-sea.is-reading header {
     padding: 0;
     border: 0;
     border-radius: 18px;
-    background: #fff8e7;
+    background: var(--sheet);
     color: #123b42;
     box-shadow: 0 20px 80px #030f2966;
 }
-#guide[open] {
+#guide[open],
+.collection[open] {
     display: flex;
     flex-direction: column;
 }
-html:not(.day) #guide {
+html:not(.day) :is(#guide, .collection) {
+    --sheet: #1c2040;
     --line: #ffedc833;
     --muted: #c4c8db;
     --stub: #2b2c50;
-    background: #1c2040;
+    background: var(--sheet);
     color: var(--paper);
 }
-#guide::backdrop {
+:is(#guide, .collection)::backdrop {
     background: #0810279e;
     backdrop-filter: blur(5px);
 }
@@ -508,7 +529,7 @@ html:not(.day) #guide {
     position: relative;
     padding: 15px 42px;
 }
-#guide h2 {
+.log-heading h2 {
     font-size: clamp(24px, 6.6vw, 30px);
     text-align: center;
     word-spacing: normal;
@@ -527,10 +548,15 @@ html:not(.day) #guide {
 #dismiss svg {
     width: 18px;
 }
-.log-body {
+.log-body,
+.collection .catalog {
     overflow-y: auto;
     overscroll-behavior: contain;
     scrollbar-width: thin;
+}
+.log-heading,
+.log-links {
+    flex: none;
 }
 #vesselArt {
     display: block;
@@ -579,13 +605,6 @@ html:not(.day) #guide {
     color: var(--muted);
     margin-bottom: 2px;
 }
-.sighting span {
-    margin-left: auto;
-    font-size: 15px;
-    font-weight: 700;
-    font-variant-numeric: tabular-nums;
-    color: var(--gold);
-}
 #cameoEntry {
     --gold: #ffdb8d;
     --muted: var(--gold);
@@ -606,9 +625,6 @@ html:not(.day) #guide {
     width: clamp(78px, 21vw, 98px);
     padding: 0;
     background: transparent;
-}
-#cameoChance {
-    font-size: 18px;
 }
 #guide #cameoName {
     font-size: clamp(16px, 4.4vw, 19px);
@@ -676,126 +692,213 @@ html:not(.day) #guide {
     clip-path: polygon(50% 0, 62% 38%, 100% 50%, 62% 62%, 50% 100%, 38% 62%, 0 50%, 38% 38%);
     background: currentColor;
 }
-.log-stub dl {
-    display: grid;
-    grid-template-columns: 1fr 1fr;
-    margin: 11px 0 0;
+#oddsGuide summary {
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    gap: 10px;
+    width: fit-content;
+    min-height: 44px;
+    margin: auto;
+    list-style: none;
+    cursor: pointer;
+    font: 560 clamp(18px, 5.4vw, 24px)/1.2 Fraunces, serif;
+    letter-spacing: -0.02em;
 }
-.log-stub dl div + div {
+#oddsGuide summary::-webkit-details-marker {
+    display: none;
+}
+#fullPercent {
     border-left: 1px solid var(--line);
+    padding-left: 10px;
+    font: 650 15px/1.2 DM, sans-serif;
+    letter-spacing: 0;
 }
-.log-stub dt {
-    font-size: 13px;
+#oddsGuide svg {
+    width: 18px;
     color: var(--muted);
-    font-weight: 650;
 }
-.log-stub dd {
-    font: 580 clamp(19px, 5.6vw, 26px)/1.2 Fraunces, serif;
-    letter-spacing: -0.025em;
-    margin: 0;
+#oddsGuide summary:hover,
+#oddsGuide[open] svg {
+    color: var(--gold);
 }
-.log-stub small {
-    display: block;
-    font: 550 12px/1.4 DM, sans-serif;
-    letter-spacing: normal;
-    color: var(--muted);
+#oddsGuide p {
+    text-align: left;
+    padding: 0 10px 10px;
+    font-size: 14px;
+    line-height: 1.45;
 }
 .log-links {
     display: flex;
-    margin-top: 4px;
-    position: sticky;
-    top: 0;
+    gap: 10px;
+    padding: 10px clamp(10px, 4vw, 20px) 16px;
     background: var(--stub);
 }
 .log-links button {
     flex: 1;
-    font-size: 13px;
-    min-height: 44px;
-    text-decoration: underline;
-    text-underline-offset: 3px;
+    border: 1px solid var(--line);
+    border-radius: 9px;
+    font-weight: 700;
+    font-size: 15px;
+    min-height: 46px;
+    background: var(--sheet);
 }
-.log-links button::after {
+.log-links button:hover {
+    border-color: currentColor;
+}
+.log-links button::after,
+.collection button::before {
     content: '';
     display: inline-block;
-    margin: 0 0 3px 6px;
-    width: 5px;
-    height: 5px;
+    margin: 0 0 1px 8px;
+    width: 7px;
+    height: 7px;
     transform: rotate(45deg);
-    border: solid currentColor;
-    border-width: 0 1.5px 1.5px 0;
+    border: solid var(--gold);
+    border-width: 2px 2px 0 0;
 }
-.log-links button[aria-expanded='true'] {
-    color: var(--gold);
-    font-weight: 800;
+.collection {
+    width: min(820px, 94vw);
 }
-.log-links button[aria-expanded='true']::after {
-    transform: rotate(225deg);
-    margin-bottom: 0;
+.collection .log-heading {
+    border-bottom: 1px solid var(--line);
 }
-#oddsGuide p {
-    text-align: left;
-    padding: 0 12px 12px;
-    font-size: 14px;
-    line-height: 1.45;
+.collection button {
+    position: absolute;
+    top: 50%;
+    transform: translateY(-50%);
+    left: 10px;
+    min-height: 44px;
+    padding: 0 8px;
+    font-size: 15px;
+    font-weight: 700;
+}
+.collection button::before {
+    transform: rotate(-135deg);
+    margin: 0 5px 1px 0;
 }
 .catalog {
+    padding: 0 clamp(16px, 4vw, 24px) 22px;
+}
+.catalog h3 {
+    padding: 18px 0 12px;
+    color: var(--gold);
+    font: 600 21px/1.15 Fraunces, serif;
+}
+:is(#wildlifeGuide, #oddsGuide) .catalog h3 {
+    position: sticky;
+    top: 0;
+    z-index: 1;
+    /* Cover the outline around this crossing's pick as it scrolls past. */
+    margin-inline: -5px;
+    padding-inline: 5px;
+    background: var(--sheet);
+}
+.catalog p {
+    color: var(--muted);
+    margin: -5px 0 14px;
+    font-size: 14px;
+    line-height: 1.4;
+}
+.catalog ul {
     display: grid;
     grid-template-columns: repeat(2, minmax(0, 1fr));
-    gap: 16px 12px;
+    gap: 16px 14px;
     margin: 0;
-    padding: 6px 6px 16px;
+    padding: 0;
     list-style: none;
-    font-size: 14px;
-    font-weight: 700;
+}
+.catalog section + section {
+    margin-top: 18px;
+    border-top: 1px dashed var(--line);
+}
+.catalog li {
+    position: relative;
+    font: 600 17px/1.15 Fraunces, serif;
+    text-wrap: balance;
+}
+.catalog small {
+    display: block;
+    margin-top: 4px;
+    color: var(--muted);
+    font: 550 13px/1.3 DM, sans-serif;
 }
 .catalog canvas {
     display: block;
     width: 100%;
     background: #e0e9de;
     border-radius: 10px;
-    margin-bottom: 5px;
+    margin-bottom: 8px;
 }
-#fleetGuide {
-    grid-template-columns: minmax(0, 1fr);
-    font-size: 15px;
-}
-#fleetGuide li {
-    display: grid;
-    grid-template-columns: auto 1fr;
-    align-items: baseline;
-    text-align: left;
-    gap: 2px 6px;
-}
-#fleetGuide small {
-    text-align: right;
-}
-#fleetGuide canvas,
-.fleet-clue {
-    grid-column: 1 / -1;
-}
-.fleet-clue {
-    color: var(--muted);
-    margin-block: 8px 11px;
-    font: 500 14px/1.4 DM, sans-serif;
-}
-.fleet-clue strong {
-    display: block;
-    color: var(--gold);
-    margin-bottom: 3px;
-    font: 600 21px/1.15 Fraunces, serif;
+.catalog canvas:not(.ferry) {
+    padding: 5%;
 }
 .catalog [aria-current='true'] canvas {
     outline: 2px solid var(--gold);
     outline-offset: 2px;
 }
-.catalog [aria-current='true'] {
-    color: var(--gold);
+.catalog li span {
+    position: absolute;
+    top: 6px;
+    left: 6px;
+    border-radius: 5px;
+    padding: 3px 7px;
+    font: 750 12px/1.25 DM, sans-serif;
+    background: #103c43;
+    color: #fff4db;
 }
-.catalog .bird,
-.catalog .marine,
-.catalog .shore {
-    padding: 4%;
+@media (min-width: 740px) {
+    :where(#wildlifeGuide) .catalog ul {
+        grid-template-columns: repeat(4, minmax(0, 1fr));
+    }
+    .catalog ul:has(> li:nth-child(3):last-child) {
+        grid-template-columns: repeat(3, minmax(0, 1fr));
+    }
 }
+@media (max-width: 589px) {
+    #fleetGuide ul {
+        grid-template-columns: minmax(0, 1fr);
+    }
+}
+#oddsGuide .catalog {
+    --sheet: var(--stub);
+    text-align: left;
+    padding: 0 10px 12px;
+}
+#oddsGuide .catalog h3 {
+    padding-block: 10px;
+}
+#oddsGuide section + section {
+    margin-top: 12px;
+}
+#oddsGuide ul {
+    display: block;
+}
+#oddsGuide li {
+    display: grid;
+    grid-template-columns: 46px minmax(0, 1fr) auto 34px;
+    gap: 8px;
+    align-items: center;
+    padding-block: 5px;
+    font: 600 14px/1.25 DM, sans-serif;
+    text-wrap: pretty;
+}
+#oddsGuide canvas {
+    border-radius: 6px;
+    margin: 0;
+}
+#oddsGuide li span {
+    position: static;
+    grid-area: 1 / 3;
+}
+#oddsGuide small {
+    grid-area: 1 / 4;
+    margin: 0;
+    font: 700 14px/1.25 DM, sans-serif;
+    font-variant-numeric: tabular-nums;
+    text-align: right;
+}
+
 @media (max-height: 740px) {
     .log-heading {
         padding-block: 11px;
@@ -813,8 +916,8 @@ html:not(.day) #guide {
     .log-stub {
         padding-top: 10px;
     }
-    .log-stub dl {
-        margin-top: 7px;
+    .log-links {
+        padding-block: 6px 10px;
     }
 }
 @media (max-height: 620px) {
@@ -827,32 +930,15 @@ html:not(.day) #guide {
     #vesselArt {
         max-height: 16svh;
     }
+    /* Keep the full log in view on short screens with the extra sighting. */
+    #guide:has(#cameoEntry) #vesselArt {
+        display: none;
+    }
 }
 html:has(dialog[open]) {
     overflow: hidden;
 }
 @media (max-width: 630px) {
-    .crossing {
-        grid-template-columns: 1fr;
-        justify-items: center;
-        bottom: max(4px, env(safe-area-inset-bottom));
-    }
-    .crossing .scroll {
-        grid-area: 1/1/2/2;
-        min-height: 20px;
-        gap: 3px;
-        letter-spacing: 0.1em;
-    }
-    .crossing button:first-child {
-        justify-self: center;
-    }
-    .crossing button {
-        font-size: 14px;
-        gap: 0.38em;
-    }
-    .crossing button svg {
-        width: 1.3em;
-    }
     #light,
     #tune {
         width: 39px;
@@ -1103,12 +1189,12 @@ blockquote {
         padding-top: max(104px, 14svh);
     }
     .bio h1 {
-        font-size: 13.65vw;
+        font-size: min(13.65vw, 10svh);
         margin: 0.25em 0 0.3em;
     }
     .intro {
         width: min(83vw, 29em);
-        font-size: clamp(16px, 3.75vw, 21px);
+        font-size: clamp(16px, min(3.75vw, 2.3svh), 21px);
     }
     .social {
         font-size: clamp(14px, 3.7vw, 19px);
@@ -1162,8 +1248,9 @@ blockquote {
         gap: 0.4em;
         font-size: 10px;
     }
-    .scroll svg {
-        width: 1.95em;
+    #log {
+        position: static;
+        margin: clamp(8px, 1.6svh, 24px) auto 0;
     }
 }
 @media (max-width: 360px) {
@@ -1217,6 +1304,22 @@ blockquote {
     .intro {
         font-size: 15px;
     }
+    #log {
+        padding-block: 6px;
+        font-size: 16px;
+    }
+    #log small {
+        font-size: 11px;
+    }
+}
+@media (max-height: 620px) and (orientation: portrait) {
+    .intro {
+        line-height: 1.35;
+        width: 90vw;
+    }
+    .social {
+        margin-top: 4px;
+    }
 }
 body.at-sea header {
     background: linear-gradient(to bottom, #10132afc 9%, #10132af2 55%, #10132a00 100%);
@@ -1266,14 +1369,8 @@ body.at-sea:not(.is-reading) .portrait img {
         gap: 0.12em;
         font-size: 9px;
     }
-    .scroll svg {
-        width: 1.4em;
-    }
 }
 @media (max-width: 370px) {
-    .crossing button {
-        font-size: 13px;
-    }
     header nav {
         gap: 3vw;
         font-size: 13px;
@@ -1309,31 +1406,27 @@ body.at-sea:not(.is-reading) .portrait img {
         max-height: calc(100dvh - 84px);
     }
 }
-@media (max-height: 540px) {
-    .crossing {
-        bottom: 0;
-        grid-template-columns: 1fr auto 1fr;
+@media (max-height: 540px) and (orientation: landscape) {
+    #log {
+        position: absolute;
+        bottom: 2svh;
+        margin: 0;
+        gap: 8px;
+        font-size: 16px;
     }
-    .crossing .scroll {
-        grid-area: auto;
+    .ticket-stamp {
+        width: 27px;
+    }
+    #log span {
+        padding-left: 8px;
+    }
+    .scroll {
+        right: var(--edge);
     }
 }
-@media (max-height: 675px) and (max-width: 630px) {
-    .crossing {
-        grid-template-columns: 1fr;
-        justify-items: center;
-    }
-    .crossing .scroll {
+@media (max-width: 740px) and (max-height: 540px) and (orientation: landscape) {
+    #log small {
         display: none;
-    }
-}
-@media (max-width: 370px) {
-    .crossing {
-        left: 3vw;
-        right: 3vw;
-    }
-    .crossing button {
-        white-space: nowrap;
     }
 }
 .day .library .row:hover {

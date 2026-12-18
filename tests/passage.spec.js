@@ -93,9 +93,7 @@ test('writing and talk readers return to the correct section and Sites retains t
     ).toHaveAttribute('href', 'https://sites.shanemyrick.com/upstairs-closet');
 });
 
-test('crossing log paints the selected artwork and reveals the rare portrait only when selected', async ({
-    page,
-}, info) => {
+test('the log paints the cameo only when drawn', async ({ page }, info) => {
     expect(
         await page.evaluate(() => [passage.music(), passage.waves()])
     ).toEqual(['off', false]);
@@ -107,7 +105,8 @@ test('crossing log paints the selected artwork and reveals the rare portrait onl
     await expect(page.locator('#cameoName')).toHaveText(
         'Shane, Breann and Diva'
     );
-    await expect(page.locator('#cameoChance')).toHaveText('1%');
+    await expect(page.locator('#fullPercent')).toHaveText('0.00051%');
+    await expect(page.locator('#crossingOdds')).toHaveText('1 in 194,293');
     // A successful image fetch alone does not guarantee it reached the canvas.
     await expect
         .poll(() =>

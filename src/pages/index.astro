@@ -35,28 +35,20 @@ const posts = await getVisiblePosts();
                             )
                         }
                     </div>
-                </div>
-                <div class="crossing">
                     <button id="log" aria-haspopup="dialog" aria-controls="guide">
-                        <svg
-                            viewBox="0 0 32 26"
-                            aria-hidden="true"
-                            fill="none"
-                            stroke="currentColor"
-                            stroke-width="1.8"
-                            stroke-linejoin="round"
-                            ><path
-                                d="M2 15h28l-4 5H6zM6 15V9h20v6M10 9V5h12v4m-6-4V1M10 11v2m4-2v2m4-2v2m4-2v2M1 24q3-3 6 0t6 0 6 0 6 0 6 0"
-                            ></path></svg
-                        >
-                        Crossing log
+                        <svg viewBox="0 0 44 36" class="ticket-stamp" aria-hidden="true">
+                            <circle cx="29" cy="12" r="11" fill="#ed8a51"></circle>
+                            <path fill="currentColor" d="M2 23h40l-6 6H8zM7 22V14h30v8H7Zm6-9V9h18v4zM21 4h2v6h-2z"></path>
+                            <path stroke="#fff4db" stroke-width="3" d="M11 17v3m5-3v3m6-3v3m6-3v3m5-3v3"></path>
+                            <path stroke="currentColor" stroke-width="2" fill="none" d="M2 32q5-3 10 0t10 0 10 0 10 0"></path>
+                        </svg>
+                        <span>Crossing log<small id="ticketSummary"></small></span>
                         <svg class="log-arrow" viewBox="0 0 12 12" aria-hidden="true">
-                            <path d="m4 2 4 4-4 4" fill="none" stroke-width="1.7" stroke-linecap="round"
-                            ></path>
+                            <path d="m4 2 4 4-4 4" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round"></path>
                         </svg>
                     </button>
-                    <a href="#writing" class="scroll">Scroll to sail</a>
                 </div>
+                <a href="#writing" class="scroll">Scroll to sail</a>
             </section>
             <section id="writing" aria-labelledby="writing-title">
                 <div class="library">
@@ -132,46 +124,51 @@ const posts = await getVisiblePosts();
                                 <p id={key + 'Label'}>{label}</p>
                                 <h3 id={key + 'Name'} />
                             </div>
-                            <span id={key + 'Chance'} />
                         </div>
                     ))
                 }
             </div>
             <div class="log-stub">
                 <h3 id="rarity"></h3>
-                <dl>
-                    <div>
-                        <dt>Wildlife</dt>
-                        <dd><span id="wildlifeOdds"></span><small id="wildlifeRatio"></small></dd>
-                    </div>
-                    <div>
-                        <dt>Full crossing</dt>
-                        <dd><span id="fullPercent"></span><small id="crossingOdds"></small></dd>
-                    </div>
-                </dl>
-                <div class="log-notes">
-                    <div class="log-links">
-                        <button aria-controls="fleetGuide" aria-expanded="false">Ferries</button>
-                        <button aria-controls="wildlifeGuide" aria-expanded="false">Wildlife</button>
-                        <button aria-controls="oddsGuide" aria-expanded="false">The odds</button>
-                    </div>
-                    <ul class="catalog" id="fleetGuide" aria-label="Ferries" hidden></ul>
-                    <ul class="catalog" id="wildlifeGuide" aria-label="Wildlife" hidden></ul>
-                    <div id="oddsGuide" hidden>
-                        <p>
-                            Wildlife odds count the bird, the marine life and the shore animal.
-                            The bird you saw in flight returns on the pier and counts once.
-                            The full crossing counts every row in your log, including the ferry.
-                        </p>
-                        <p>
-                            These odds are rounded averages over many crossings. Each new crossing skips
-                            your last picks, so you won’t get the same scene twice in a row.
-                        </p>
-                    </div>
-                </div>
+                <details id="oddsGuide">
+                    <summary>
+                        <span id="crossingOdds"></span>
+                        <span id="fullPercent"></span>
+                        <svg viewBox="0 0 20 20" fill="none" stroke="currentColor" stroke-width="1.6" role="img" aria-label="Crossing odds and wildlife by location">
+                            <circle cx="10" cy="10" r="8"></circle>
+                            <path d="M10 9v6m0-10v2"></path>
+                        </svg>
+                    </summary>
+                    <p>
+                        Your odds include the ferry, one sighting per location and whether anyone
+                        appears on the lighthouse ledge. The bird in the sky and on the pier counts once.
+                    </p>
+                    <p>
+                        Each random crossing skips your last picks. These percentages are averages
+                        over many trips.
+                    </p>
+                    <div class="catalog"></div>
+                </details>
             </div>
         </div>
+        <div class="log-links">
+            <button aria-controls="fleetGuide" aria-haspopup="dialog">All ferries</button>
+            <button aria-controls="wildlifeGuide" aria-haspopup="dialog">All wildlife</button>
+        </div>
     </dialog>
+    {
+        [['fleetGuide', 'All ferries'], ['wildlifeGuide', 'All wildlife']].map(([id, title]) => (
+            <dialog id={id} class="collection" aria-labelledby={id + 'Title'}>
+                <div class="log-heading">
+                    <form method="dialog">
+                        <button autofocus aria-label="Back to crossing log">Back</button>
+                    </form>
+                    <h2 id={id + 'Title'}>{title}</h2>
+                </div>
+                <div class="catalog" />
+            </dialog>
+        ))
+    }
     <template id="specialSighting">
         <div class="sighting" id="cameoEntry">
             <canvas id="cameoArt" width="248" height="168" aria-hidden="true"></canvas>
@@ -179,7 +176,6 @@ const posts = await getVisiblePosts();
                 <p>Ultra-rare sighting</p>
                 <h3 id="cameoName"></h3>
             </div>
-            <span id="cameoChance"></span>
             <div class="sparkles" aria-hidden="true">
                 <i></i><i></i><i></i><i></i><i></i><i></i>
             </div>
