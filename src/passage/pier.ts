@@ -3,7 +3,7 @@ import type { Frame, Observer } from './frame.ts';
 import { Shore } from './shore.ts';
 
 interface PierTools extends ArtTools {
-    rect(color: string, x: number, y: number, width: number, height: number): void;
+    rect: ArtTools['rect'];
     clip(path: Path2D): void;
 }
 
@@ -22,8 +22,8 @@ export function createPier(art: PierTools) {
     const { at, plate, rand, ctx } = art;
     const posts = piles.map(([offset, height, size, depth]) => {
         const h = height / size;
-        const paint = plate(-80, -h - 10, 160, h + 200, 1.6, () => {
-            at(0, 0, rand(0.81, 1.08), () => paintPile(art, h), 1);
+        const paint = plate([-80, -h - 10, 160, h + 200], 1.6, () => {
+            at([0, 0, rand(0.81, 1.08)], () => paintPile(art, h), 1);
         });
         return { offset, height, size, depth, paint };
     });
@@ -47,7 +47,7 @@ export function renderSites(
         post.paint(x, y, size);
         if (post.offset === 0) {
             const zoom = bird.scale * size;
-            at(x, y - post.height * scale, -zoom, () => Shore.perch(ctx, bird, time), zoom);
+            at([x, y - post.height * scale, -zoom], () => Shore.perch(ctx, bird, time), zoom);
             observe?.rendered('bird');
         }
     }
@@ -57,12 +57,12 @@ export function renderSites(
 function paintPile(art: PierTools, h: number) {
     const { at, fill, clip } = art;
     reflections(art);
-    at(0, -h, 1, () => {
+    at([0, -h, 1], () => {
         const body = new Path2D(
             `M-31 0L-27 -3L-22 -1L-20 -3L-11 2L-5 -1L5 1L13 -4L19 0L32 -1L30 51L32 ${h - 13}L27 ${h}L15 ${h + 2}H-26L-34 ${h - 11}L-32 62Z`
         );
         fill('#15142d', body);
-        at(0, 0, 1, () => {
+        at([0, 0, 1], () => {
             clip(body);
             timber(art, h);
             barnacles(art, h);
@@ -74,7 +74,7 @@ function paintPile(art: PierTools, h: number) {
     for (let i = 0; i < 36; i++) {
         const light = i % 2 ? '#ffad75' : '#ffe1b4';
         opacity(rand(0.26, 0.9));
-        wave(i % 3 ? '#171332' : light, rand(-58, 60), rand(-6, 15), rand(3, 43), rand(1.1, 3.4));
+        wave(i % 3 ? '#171332' : light, [rand(-58, 60), rand(-6, 15), rand(3, 43), rand(1.1, 3.4)]);
     }
 }
 
@@ -83,7 +83,7 @@ function reflections({ wave, rand, opacity }: PierTools) {
         const y = rand(3, 186);
         const x = rand(-24, 24) + Math.sin(y * 0.07) * y * 0.035;
         opacity(rand(0.3, 0.95) * (1 - y / 190));
-        wave(i % 8 ? '#0a1530' : '#e79367', x, y, rand(15, 80), rand(2, 9));
+        wave(i % 8 ? '#0a1530' : '#e79367', [x, y, rand(15, 80), rand(2, 9)]);
     }
     opacity(1);
 }
@@ -102,11 +102,11 @@ function timber({ fill, line, rect, rand, opacity }: PierTools, h: number) {
         );
     }
     opacity(1);
-    rect('#0b1026a1', -36, h * 0.68, 78, h);
+    rect('#0b1026a1', [-36, h * 0.68, 78, h]);
     for (const y of [13, 19]) {
         fill('#0c1228', `M-39 ${y}q44 7 78 -1v9q-32 6 -78 0Z`);
         line('#985548', `M-37 ${y}q17 4 44 3`, 1.9);
-        rect('#d38258', -28, y + 2, 3, 3);
+        rect('#d38258', [-28, y + 2, 3, 3]);
     }
 }
 
@@ -115,7 +115,7 @@ function barnacles({ rand, circle }: PierTools, h: number) {
         const x = rand(-34, 34);
         const y = h - rand() ** 2 * 68;
         const r = rand(1, 4);
-        circle(x < -15 ? '#a65340' : '#34253f', x, y, r);
-        circle(x < -15 ? '#f1aa65' : '#855251', x - 0.3 * r, y - 0.3 * r, 0.52 * r);
+        circle(x < -15 ? '#a65340' : '#34253f', [x, y], r);
+        circle(x < -15 ? '#f1aa65' : '#855251', [x - 0.3 * r, y - 0.3 * r], 0.52 * r);
     }
 }

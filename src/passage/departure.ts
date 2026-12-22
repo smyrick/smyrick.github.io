@@ -29,12 +29,12 @@ function renderFerry(
     boat: NonNullable<ReturnType<typeof departingFerry>>,
     time: number
 ) {
-    at(boat.x, boat.y, boat.size, () => {
+    at([boat.x, boat.y, boat.size], () => {
         ctx.rotate(0.009 * Math.sin(1.5 * time));
         ctx.globalAlpha = 0.86;
         wake(0, 0);
         ctx.globalAlpha = 1;
-        at(0, 0, -1, () => ferry(0, 0), 1);
+        at([0, 0, -1], () => ferry(0, 0), 1);
     });
 }
 
@@ -44,8 +44,8 @@ function renderTrees(
 ) {
     const scale = Math.min(height / 1050, 1.3);
     const opening = width * 0.72 * ease(progress * 1.86) + (small ? 125 : 0);
-    trees(-opening, fullHeight, small ? 0.77 : 1, scale);
-    at(width + opening, fullHeight, -0.91, () => trees(0, 0), scale * 0.97);
+    trees(-opening, fullHeight, [small ? 0.77 : 1, scale]);
+    at([width + opening, fullHeight, -0.91], () => trees(0, 0), scale * 0.97);
 }
 
 function renderFlyingBird({ ctx, at, flight }: Departure, { view, time, bird }: Frame, observe: Observer) {
@@ -58,7 +58,7 @@ function renderFlyingBird({ ctx, at, flight }: Departure, { view, time, bird }: 
         bioBottom + unit * 59 - progress * height * 0.61,
         horizon - unit * (342 + 25 * Math.sin(t * 0.22) + progress * 154)
     );
-    at(width * x, y, 0.84 * unit, () => {
+    at([width * x, y, 0.84 * unit], () => {
         ctx.globalAlpha = opacity;
         flight(bird, t);
         observe?.rendered('bird');

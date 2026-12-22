@@ -5,9 +5,6 @@
     },
     "max-lines-per-function": {
       "count": 5
-    },
-    "max-params": {
-      "count": 13
     }
   }
 }

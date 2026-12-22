@@ -39,10 +39,10 @@ export function createMarineLife(art: MarineTools) {
 }
 
 function createOrca({ plate, scatter, opacity, rand, wave, deep, light, fill, line, circle }: MarineTools) {
-    return plate(-235, -200, 470, 253, 1.35, () => {
+    return plate([-235, -200, 470, 253], 1.35, () => {
         scatter(110, () => {
             opacity(rand(0.17, 0.67));
-            wave(rand() > 0.5 ? deep : light, rand(-180, 165), rand(0, 39), rand(6, 75), rand(1, 5));
+            wave(rand() > 0.5 ? deep : light, [rand(-180, 165), rand(0, 39), rand(6, 75), rand(1, 5)]);
         });
         opacity(1);
         fill(
@@ -55,14 +55,14 @@ function createOrca({ plate, scatter, opacity, rand, wave, deep, light, fill, li
         for (let i = 0; i < 130; i++) {
             opacity(rand(0.22, 0.9));
             const x = rand(-190, 199);
-            wave(light, x, rand(-4, 6), rand(6, 27), rand(1, 4));
-            if (x > 136) circle(light, x, rand(-22, 0), rand(0.5, 2));
+            wave(light, [x, rand(-4, 6), rand(6, 27), rand(1, 4)]);
+            if (x > 136) circle(light, [x, rand(-22, 0)], rand(0.5, 2));
         }
     });
 }
 
 function createSeal({ plate, fill, circle, light, line, rand, wave, fir }: MarineTools) {
-    return plate(-144, -152, 302, 186, 1.6, () => {
+    return plate([-144, -152, 302, 186], 1.6, () => {
         fill(
             '#1a2236',
             'M-134 1Q-113 -12 -63 -10Q-61 -31 -75 -74C-100 -150 4 -167 46 -108Q75 -88 54 -64Q41 -41 23 -37Q19 -19 43 1Z'
@@ -70,27 +70,25 @@ function createSeal({ plate, fill, circle, light, line, rand, wave, fir }: Marin
         fill('#536479', 'M-76 -78Q-86 -146 -7 -134C36 -124 40 -110 43 -82Q30 -50 7 -44L-2 -2H-41Z');
         fill('#9da3a7', 'M-38 -82Q-9 -98 11 -91Q27 -106 51 -95Q70 -86 46 -65Q20 -48 -9 -59Z');
         fill('#111a2a', 'M5 -91Q12 -100 25 -95Q27 -86 16 -80Z');
-        circle('#101329', -33, -101, 8);
-        circle(light, -31, -105, 2);
-        circle('#101329', 29, -107, 6);
-        circle(light, 31, -109, 2);
+        circle('#101329', [-33, -101], 8);
+        circle(light, [-31, -105], 2);
+        circle('#101329', [29, -107], 6);
+        circle(light, [31, -109], 2);
         for (let i = 0; i < 4; i++) {
             line('#fbecd4', 'M0 ' + (-77 + 4 * i) + 'q-27 -3 -63 ' + (-8 + 8 * i), 1.1);
             line('#fbecd4', 'M30 ' + (-78 + 4 * i) + 'q27 -8 52 ' + (-6 + 7 * i), 1.1);
         }
-        for (let i = 0; i < 15; i++) circle('#354456', rand(-46, -7), rand(-50, -7), rand(1, 5));
+        for (let i = 0; i < 15; i++) circle('#354456', [rand(-46, -7), rand(-50, -7)], rand(1, 5));
         for (let i = 0; i < 70; i++)
-            wave(i % 2 ? light : fir, rand(-115, 115), rand(0, 19), rand(3, 58), rand(1, 4));
+            wave(i % 2 ? light : fir, [rand(-115, 115), rand(0, 19), rand(3, 58), rand(1, 4)]);
     });
 }
 
 function createFlukes({ plate, at, fill, line, rand, wave, light, fir, circle }: MarineTools) {
-    return plate(-245, -202, 490, 260, 1.5, () => {
+    return plate([-245, -202, 490, 260], 1.5, () => {
         for (const sign of [-1, 1])
             at(
-                0,
-                0,
-                sign,
+                [0, 0, sign],
                 () => {
                     fill(
                         '#0b1930',
@@ -109,8 +107,8 @@ function createFlukes({ plate, at, fill, line, rand, wave, light, fir, circle }:
             );
         for (let i = 0; i < 145; i++) {
             const x = rand(-174, 174);
-            wave(i % 2 ? light : fir, x, rand(0, 27), rand(4, 81), rand(1, 5));
-            if (Math.abs(x) < 96) circle(light, x, rand(-27, 2), rand(0.5, 2));
+            wave(i % 2 ? light : fir, [x, rand(0, 27), rand(4, 81), rand(1, 5)]);
+            if (Math.abs(x) < 96) circle(light, [x, rand(-27, 2)], rand(0.5, 2));
         }
     });
 }
@@ -137,10 +135,10 @@ const swimmers: Record<Frame['marine'], (art: MarineArt, position: Position, tim
         seal(x - scale * 44, y, scale);
     },
     humpback({ ctx, at, flukes }, { x, y, scale }, time) {
-        at(x, y, scale, () => {
+        at([x, y, scale], () => {
             const sway = Math.sin(time * 0.94);
             ctx.rotate(0.052 * sway);
-            flukes(0, 0, 1, 0.95 + 0.1 * sway);
+            flukes(0, 0, [1, 0.95 + 0.1 * sway]);
         });
     },
 };

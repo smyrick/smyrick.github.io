@@ -1,7 +1,7 @@
 import type { ArtTools } from './art-tools.ts';
 
 interface Trees extends Pick<ArtTools, 'at' | 'fill' | 'rand'> {
-    pine(x: number, y: number, height: number, color: string): void;
+    pine(point: [number, number], height: number, color: string): void;
 }
 // Uneven, overlapping boughs keep the crowns legible from across the water.
 // Each tree is anchored at the foot of its trunk, 100 units below its tip.
@@ -38,13 +38,13 @@ export function drawIslandFirs(
     for (let i = 0; i < 70; i++) {
         const x = rand(-411, -103);
         const rise = 1 - Math.abs(x + 218) / 265;
-        pine(x, -18, rand(66, 136) * rise, distantFir);
+        pine([x, -18], rand(66, 136) * rise, distantFir);
     }
-    pine(-295, -32, 93, distantFir);
-    pine(-165, -39, 97, distantFir);
+    pine([-295, -32], 93, distantFir);
+    pine([-165, -39], 97, distantFir);
     const tree = (x: number, height: number, spread: number) => {
         const shape = height > 120 ? tallFir : crown;
-        at(x, -32, (height * spread) / 100, () => fill(fir, shape), height / 100);
+        at([x, -32, (height * spread) / 100], () => fill(fir, shape), height / 100);
     };
     tree(-398, 29, 1.28);
     tree(-382, 49, -1.16);
@@ -57,8 +57,8 @@ export function drawIslandFirs(
     tree(-177, 108, -0.93);
     tree(-143, 136, -0.87);
     tree(-119, 68, 1.08);
-    at(-319, -24, -0.92, () => fill(deep, crown), 0.85);
-    at(-249, -39, 1.2, () => fill(deep, crown), 1.08);
-    at(-188, -45, -1.19, () => fill(deep, crown), 1.26);
-    at(-148, -40, 0.89, () => fill(deep, tallFir), 0.75);
+    at([-319, -24, -0.92], () => fill(deep, crown), 0.85);
+    at([-249, -39, 1.2], () => fill(deep, crown), 1.08);
+    at([-188, -45, -1.19], () => fill(deep, crown), 1.26);
+    at([-148, -40, 0.89], () => fill(deep, tallFir), 0.75);
 }

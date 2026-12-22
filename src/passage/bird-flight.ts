@@ -27,12 +27,10 @@ export function drawFlight(art: Flight, bird: keyof typeof flocks | 'eagle' | 'h
     if (bird === 'eagle') return eagle(art, time);
     const { at, fill, ink } = art;
     for (const [x, y, size] of flocks[bird]) {
-        at(x, y, size, () => {
+        at([x, y, size], () => {
             const beat = 0.46 + 0.68 * Math.sin(time * 3 + x + y);
             at(
-                0,
-                0,
-                1,
+                [0, 0, 1],
                 () => fill(ink, 'M-22 -6Q-11 -9 0 0Q12 -10 21 -5Q11 -7 1 5L-1 5Q-10 -6 -22 -6'),
                 beat
             );
@@ -45,9 +43,7 @@ function eagle({ ctx, at, fill, ink, circle }: Flight, time: number) {
     ctx.rotate(-0.08 + 0.12 * Math.sin(time * 0.41));
     const wing = 1 + 0.3 * Math.sin(time * 1.6);
     at(
-        0,
-        0,
-        0.9,
+        [0, 0, 0.9],
         () => {
             fill(
                 ink,
@@ -67,16 +63,14 @@ function eagle({ ctx, at, fill, ink, circle }: Flight, time: number) {
     fill('#829eac', 'M12 -3L29 -6L25 1L10 6L15 1Z');
     fill('#fff8df', 'M9 -5Q23 -15 29 -6L26 0L14 3L16 0L9 1L13 -3Z');
     fill('#ffb84d', 'M26 -6Q36 -7 34 0L32 -2L25 -2Z');
-    circle(ink, 24, -6, 1.25);
+    circle(ink, [24, -6], 1.25);
 }
 
 function heron({ at, fill, ink, circle }: Flight, time: number) {
     // In flight the neck folds back against the breast and the legs trail straight behind.
     const beat = 0.3 + 0.74 * Math.sin(2.4 * time + 1.2);
     at(
-        0,
-        0,
-        1,
+        [0, 0, 1],
         () => {
             fill(ink, 'M-12 0L-3 -31Q10 -48 48 -46L41 -41L53 -43L41 -36L48 -36L19 -24L10 2Z');
         },
@@ -89,11 +83,9 @@ function heron({ at, fill, ink, circle }: Flight, time: number) {
     fill('#fff0cd', 'M20 -13Q31 -21 40 -12L37 -9L24 -10L30 0Q25 -1 19 -8Z');
     fill(ink, 'M10 -12L27 -18Q35 -20 40 -13L32 -15Z');
     fill('#e08d36', 'M36 -14L64 -10L36 -9Z');
-    circle(ink, 34, -14, 1.5);
+    circle(ink, [34, -14], 1.5);
     at(
-        0,
-        0,
-        1,
+        [0, 0, 1],
         () => {
             fill(
                 ink,
