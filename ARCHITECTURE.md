@@ -2,9 +2,9 @@
 
 Astro renders the site to static HTML at build time. Tailwind runs through Vite. [global.css](src/styles/global.css) limits class detection to `src/` so edits to documentation and research cannot change the generated stylesheet. The deployed site needs no application server or client framework.
 
-## JavaScript modules
+## Modules
 
-The project uses native ES modules (`"type": "module"` in `package.json`). Keep shared logic in `src/lib/`, shared browser scripts in `src/scripts/`, and the crossing in `src/passage/`.
+The project uses native ES modules. TypeScript covers the configuration, publishing pipeline and shared contact controls. Astro bundles these alongside the existing Passage JavaScript modules. Keep shared logic in `src/lib/`, shared browser scripts in `src/scripts/`, and the crossing in `src/passage/`.
 
 Astro and Vite bundle the scripts, stylesheet, fonts and artwork into `dist/_astro/`. Each filename includes a content hash. When an asset changes, the build updates its URL and the files that reference it. Browsers can reuse unchanged files. GitHub Pages controls how long browsers may reuse the HTML that points to each build.
 
@@ -21,29 +21,29 @@ Astro and Vite bundle the scripts, stylesheet, fonts and artwork into `dist/_ast
 
 `PassageEntries` links to standalone article pages. The homepage also embeds `PassagePost` templates so readers can open a post without losing the current scene or music.
 
-[BaseLayout](src/layouts/BaseLayout.astro) wraps the archive and 404 page with a header and footer. Both layouts use `Seo` for metadata and `src/scripts/legacy-cache.js` to remove old Gatsby service workers. The homepage and footer share `src/scripts/copy-email.js`.
+[BaseLayout](src/layouts/BaseLayout.astro) wraps the archive and 404 page with a header and footer. Both layouts use `Seo` for metadata and `src/scripts/legacy-cache.ts` to remove old Gatsby service workers. The homepage and footer share [SocialLinks](src/components/SocialLinks.astro). Each layout positions its own status region. The [copy handler](src/scripts/copy-email.ts) uses the button’s `aria-controls` target to show confirmation or the email address if clipboard access fails.
 
-- [src/site.js](src/site.js) owns identity, contact details, social links, projects, and default copy. `site.projects` populates `/#sites`. The `/sites/` redirect and old closet bookmarks and downloads live in `public/sites/`.
-- [astro.config.js](astro.config.js) sets the public origin used by canonical links, social images, and the sitemap. It also configures Tailwind and fails builds on conflicting generated URLs.
-- [src/lib/images.js](src/lib/images.js) provides the profile image and optimized social previews. Astro processes images from `src/assets/`. Files in `public/` are copied directly to `dist/`.
+- [src/site.ts](src/site.ts) owns identity, contact details, social links, projects, and default copy. `site.projects` populates `/#sites`. The `/sites/` redirect and old closet bookmarks and downloads live in `public/sites/`.
+- [astro.config.ts](astro.config.ts) sets the public origin used by canonical links, social images, and the sitemap. It also configures Tailwind and fails builds on conflicting generated URLs.
+- [Seo](src/components/Seo.astro) combines each page’s public path with `Astro.site` and crops its featured image or the profile photo to 1200 × 630 for social cards. Astro processes images from `src/assets/`. Files in `public/` are copied directly to `dist/`.
 
 ## Content pipeline
 
 ```mermaid
 flowchart TD
-    Markdown["src/content/blog/**/*.md"] --> Schema["src/content.config.js"]
+    Markdown["src/content/blog/**/*.md"] --> Schema["src/content.config.ts"]
     Schema --> Collection["Astro blog collection"]
-    Collection --> Posts["src/lib/posts.js · getVisiblePosts()"]
-    Rules["src/lib/publication.js"] --> Posts
+    Collection --> Posts["src/lib/posts.ts · getVisiblePosts()"]
+    Rules["src/lib/publication.ts"] --> Posts
     Posts --> Home["Passage entries and inline articles"]
     Posts --> Archive["Archive links"]
     Posts --> Routes["getStaticPaths()"]
     Routes --> Page["Rendered Markdown and optional video"]
 ```
 
-The collection schema validates every entry, including drafts. The homepage, archive, and generated pages use the same query to keep links and routes in sync. All derive URLs from the frontmatter `path`. The filename supplies the collection ID.
+The [schema](src/lib/blog-schema.ts) validates every entry, including drafts. A blank date fails validation. The list builder rejects duplicate paths before filtering and reports both entry IDs. The homepage, archive, and generated pages use the same query to keep links and routes in sync. All derive URLs from the frontmatter `path`. The filename supplies the collection ID.
 
-[src/lib/publication.js](src/lib/publication.js) takes the current time and development flag as inputs. Its UTC date rule is independent of Astro and the host time zone.
+[src/lib/publication.ts](src/lib/publication.ts) takes the current time and development flag as inputs. The build shares one UTC clock across routes so a midnight rollover cannot change the list halfway through. Development reads the clock on each request.
 
 | Entry                                  | Development                | Production build |
 | -------------------------------------- | -------------------------- | ---------------- |

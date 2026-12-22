@@ -2,9 +2,11 @@
 
 Follow the [quick start](README.md#quick-start) to install dependencies and start Astro. See the [command reference](README.md#commands) for individual checks.
 
-## JavaScript
+## TypeScript
 
-Use `.js` files with `import` and `export`. Include the file extension on relative imports, for example `import { site } from '../site.js'`. Keep templates in `.astro` files and shared browser behavior in `src/scripts/`. Passage modules and assets live in `src/passage/`. Import them with relative paths so the build updates their URLs automatically.
+Use TypeScript ES modules for new code, configuration and tests. Include the file extension on relative imports, for example `import { site } from '../site.ts'`. Use `import type` for types. Node runs the unit tests directly. The test runners also discover existing JavaScript suites.
+
+Keep markup and typed props in `.astro` files, shared browser behavior in `src/scripts/` and Passage modules and assets in `src/passage/`. Keep publication decisions in [the list builder](src/lib/publication.ts) so the homepage, archive and article routes agree. Comment on constraints a future edit could break, such as reserving paths before filtering drafts.
 
 ## Reviewable changes
 
@@ -12,13 +14,13 @@ Follow [human-reviewable-code](https://github.com/smyrick/skills/tree/main/skill
 
 - Expose at most two values per module, including named re-exports. List them explicitly.
 - Keep functions within 40 code lines, three parameters, three levels of nesting and a cyclomatic complexity of eight.
-- Keep JavaScript files within 150 code lines and Astro templates within 300. Standalone comments and blank lines are excluded.
+- Keep script files within 150 code lines and Astro templates within 300. Standalone comments and blank lines are excluded.
 
 Five Passage modules and the browser spec have individual size caps at their existing lengths. [ESLint's baseline](eslint-suppressions.json) tracks existing violations by file and rule. It allows no increase in counts. When fixing one, prune the corresponding stale entry with `npx eslint . --prune-suppressions` and review the diff. Vendored SunCalc is excluded.
 
-Use PascalCase for components and layouts, lowercase kebab-case for helpers, routes, assets and posts. Use `tests/<purpose>.test.js` for Node tests and `tests/<purpose>.spec.js` for Playwright. The Node runner discovers unit tests separately from the site and image suites. Empty suites, skipped tests and TODO tests fail.
+Use PascalCase for components and layouts, lowercase kebab-case for helpers, routes, assets and posts. Use `tests/<purpose>.test.ts` for Node tests and `tests/<purpose>.spec.ts` for Playwright. The Node runner discovers unit tests separately from the site and image suites. Empty suites, skipped tests and TODO tests fail.
 
-**Ask a human before introducing a new file type.** [The file policy](scripts/file-policy.js) checks tracked and non-ignored untracked paths. Add a narrow rule and test after approval. Never change the baseline, exclusions or expected results just to make a check pass.
+**Ask a human before introducing a new file type.** [The file policy](scripts/file-policy.ts) checks tracked and non-ignored untracked paths. Add a narrow rule and test after approval. Never change the baseline, exclusions or expected results just to make a check pass.
 
 ## Enforce review on GitHub
 
@@ -39,10 +41,10 @@ draft: true
 ---
 ```
 
-- Choose a unique `/blog/<slug>` using lowercase letters, digits, and hyphens. The frontmatter path determines the public URL. Keep it stable when renaming a file.
-- Add a `description` for the archive and social previews. If omitted, the site derives an excerpt from the body.
+- Choose a unique `/blog/<slug>` using lowercase letters, digits, and hyphens. The frontmatter path determines the public URL. Keep it stable when renaming a file. Drafts and scheduled posts also reserve their paths.
+- Add a `description` for the archive and social previews. If omitted, the site uses up to 160 characters from the body, falling back to the title for an empty excerpt.
 - Store images in `src/assets/blog/` and reference them relative to the post, for example `featuredImage: ../../assets/blog/github-actions.png`.
-- For a talk, set `type: talk` and supply both `videoUrl` (watch link) and `embedUrl` (iframe URL). See [the schema](src/content.config.js) for optional fields.
+- For a talk, set `type: talk` and supply both `videoUrl` (watch link) and `embedUrl` (iframe URL). See [the schema](src/lib/blog-schema.ts) for optional fields.
 
 Run `npm run validate:content` for quick feedback. Check the archive at <http://localhost:4321/blog> and follow the link to your draft.
 
@@ -53,6 +55,8 @@ Set `draft: false` when ready. Omitting `draft` also marks a post ready. Drafts 
 The live site needs a **new build** on or after that date. Push to `main` or manually run the **Publish Latest Code** workflow on `main`. There is no scheduled rebuild.
 
 ## Before submitting
+
+Use `npm run fix` to apply ESLint fixes and format scripts and Astro templates in one pass. It leaves posts, research and generated files alone. Review the diff, especially whitespace around inline links. `npm run check` reports remaining issues without rewriting source files.
 
 1. Follow the [Playwright setup](README.md#browser-setup-and-focused-tests), then run `npm run verify`.
 2. For visible changes, run `npm run preview` and inspect the affected pages at narrow and wide widths. Rebuild after edits.

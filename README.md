@@ -23,8 +23,11 @@ Run `npm run` to list scripts. For a quick check during development, use `npm ru
 | -------------------------- | --------------------------------------------------------------------------------------------------- |
 | `npm run dev`              | Start Astro with live reload and drafts. Alias `npm start`.                                         |
 | `npm run validate:content` | Sync collections and validate frontmatter.                                                          |
-| `npm run lint`             | Check file names, file types and JavaScript and Astro lint rules.                                    |
-| `npm run check`            | Run lint, check JavaScript formatting and run unit tests without a build.                            |
+| `npm run lint`             | Check filenames, file types, module boundaries and ESLint rules.                                   |
+| `npm run typecheck`        | Sync content and check TypeScript and Astro diagnostics.                                           |
+| `npm run format:check`     | Check formatting in scripts, tests and Astro templates.                                            |
+| `npm run fix`              | Apply ESLint fixes and format code and templates in place. Review the diff afterward.                |
+| `npm run check`            | Run lint, formatting checks, type checks and unit tests without a production build.                 |
 | `npm run build`            | Validate content, render static routes, and write `dist/`.                                          |
 | `npm run preview`          | Serve the last build locally. Alias `npm run serve`.                                                |
 | `npm test`                 | Run all checks against an **existing** build.                                                       |
@@ -70,7 +73,7 @@ Enable cookieless tracking in PostHog’s Web analytics settings so the project 
 
 ## Repository guide
 
-- [Contributing](CONTRIBUTING.md) covers JavaScript conventions, writing, and testing.
+- [Contributing](CONTRIBUTING.md) covers TypeScript conventions, writing, and testing.
 - [Architecture](ARCHITECTURE.md) maps routes, publishing rules, Passage controls, and deployment.
 - [Research](research/README.md) explains where to keep notes outside the site.
 - [Agent instructions](AGENTS.md) describe the workflow for coding agents.
