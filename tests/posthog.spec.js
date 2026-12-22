@@ -1,4 +1,5 @@
 import { expect, test } from '@playwright/test';
+import { eventsAt } from './helpers/crossing.js';
 import { localSite, tracker } from './helpers/posthog.js';
 
 test('local visits and missing configuration leave the SDK unloaded', async ({
@@ -63,18 +64,17 @@ test('PostHog uses cookieless events and drops URL parameters and referrers', as
         cookieless_mode: 'always',
         autocapture: false,
         disable_session_recording: true,
-        event: { properties: { $current_url: origin + '/' } },
+        event: {
+            properties: {
+                $current_url: origin + '/',
+                pageview_id: expect.any(String),
+            },
+        },
     });
 });
 
-test('only successful copies count and a tracker error cannot break the clipboard', async ({
-    page,
-    baseURL,
-}) => {
-    const origin = await localSite(page, baseURL);
-    await page.goto(origin);
-    await page.waitForFunction(() => window.events?.length >= 2);
-    const actions = await page.evaluate(() => {
+async function deniedCopies(page) {
+    return page.evaluate(() => {
         const email = document.querySelector('[data-copy-email]');
         const scene = document.querySelector('#deckCopy');
         Object.defineProperty(navigator, 'clipboard', {
@@ -88,14 +88,26 @@ test('only successful copies count and a tracker error cannot break the clipboar
         scene.click();
         return window.events.length;
     });
-    expect(actions).toBe(2);
+}
+
+test('only successful copies count and a tracker error cannot break the clipboard', async ({
+    page,
+    baseURL,
+}) => {
+    const origin = await localSite(page, baseURL);
+    await page.goto(origin + '/?cameo=false');
+    const initial = await eventsAt(page, 'home');
+    expect(await deniedCopies(page)).toBe(initial.length);
     await page.evaluate(() => {
         navigator.clipboard.writeText = async () => {};
         document.querySelector('[data-copy-email]').click();
         document.querySelector('#deckCopy').click();
     });
     expect(
-        await page.evaluate(() => window.events.slice(2).map((e) => e.name))
+        await page.evaluate(
+            (n) => window.events.slice(n).map((e) => e.name),
+            initial.length
+        )
     ).toEqual(['email_copied', 'scene_link_copied']);
     await page.evaluate(() => {
         window.posthog.capture = () => {

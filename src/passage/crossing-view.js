@@ -1,5 +1,5 @@
-const clamp = (value) => Math.min(1, Math.max(0, value));
-const ease = (t) => clamp(t) ** 2 * (3 - 2 * clamp(t));
+import { ease } from './easing.js';
+
 const mix = (start, end, t) => start + (end - start) * t;
 
 // Each stop frames a nearer part of the same crossing. Derive the entire

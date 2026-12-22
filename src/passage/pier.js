@@ -20,18 +20,27 @@ export function createPier(art) {
         });
         return { offset, height, size, depth, paint };
     });
-    return function drawPier({ x: perch, scale, horizon, depth }, time, bird) {
-        for (const post of posts) {
-            const x = perch + scale * post.offset;
-            const y = horizon + depth * post.depth;
-            const size = scale * post.size;
-            post.paint(x, y, size);
-            if (post.offset === 0) {
-                const zoom = bird.scale * size;
-                at(x, y - post.height * scale, -zoom, () => Shore.perch(ctx, bird, time), zoom);
-            }
+    return { posts, ctx, at };
+}
+
+export function renderSites(pier, { view, time, bird }, observe) {
+    const { x: perch, scale, horizon, depth, opacity } = view.pier;
+    if (!opacity) return;
+    const { ctx, posts, at } = pier;
+    ctx.save();
+    ctx.globalAlpha = opacity;
+    for (const post of posts) {
+        const x = perch + scale * post.offset;
+        const y = horizon + depth * post.depth;
+        const size = scale * post.size;
+        post.paint(x, y, size);
+        if (post.offset === 0) {
+            const zoom = bird.scale * size;
+            at(x, y - post.height * scale, -zoom, () => Shore.perch(ctx, bird, time), zoom);
+            observe?.rendered('bird');
         }
-    };
+    }
+    ctx.restore();
 }
 
 function paintPile(art, h) {

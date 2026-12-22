@@ -130,22 +130,28 @@ const posts = await getVisiblePosts();
             </div>
             <div class="log-stub">
                 <h3 id="rarity"></h3>
+                <p id="rarityComparison"></p>
                 <details id="oddsGuide">
                     <summary>
+                        <span class="odds-label">Exact match</span>
                         <span id="crossingOdds"></span>
-                        <span id="fullPercent"></span>
                         <svg viewBox="0 0 20 20" fill="none" stroke="currentColor" stroke-width="1.6" role="img" aria-label="Crossing odds and wildlife by location">
                             <circle cx="10" cy="10" r="8"></circle>
                             <path d="M10 9v6m0-10v2"></path>
                         </svg>
                     </summary>
                     <p>
-                        Your odds include the ferry, one sighting per location and whether anyone
-                        appears on the lighthouse ledge. The bird in the sky and on the pier counts once.
+                        The chance of this exact crossing is <strong id="fullPercent"></strong>.
+                        That includes the ferry, the three animals and whether we appear on the lighthouse ledge.
                     </p>
                     <p>
-                        Each random crossing skips your last picks. These percentages are averages
-                        over many trips.
+                        Rarity compares the ferry and animals with other random crossings.
+                        The rarest 10% earn a rare label, including the top 2% marked exceptional.
+                        The lighthouse cameo gets its own label.
+                    </p>
+                    <p>
+                        The bird in the sky and on the pier counts once. Each trip skips your last picks,
+                        so the percentages reflect many trips.
                     </p>
                     <div class="catalog"></div>
                 </details>

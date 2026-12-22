@@ -1,12 +1,16 @@
 import { expect, test } from '@playwright/test';
+import { eventsAt, shared } from './helpers/crossing.js';
 import { localSite, tracker } from './helpers/posthog.js';
 
-// Older links can pin a different pier bird. Both sightings follow the sky bird.
-const shared =
-    '/?ferry=salish&bird=eagle&shore=fox&marine=orcas&pier=puffin&cameo=false';
+function renderings(events) {
+    return events
+        .filter((e) => e.name === 'subject_rendered')
+        .map(({ data }) => [data.slot, data.subject])
+        .sort();
+}
 
-function checkShared(events) {
-    expect(events[0]).toEqual({
+function checkShared(first, origin) {
+    expect(first[0]).toEqual({
         name: 'crossing',
         data: {
             source: 'shared',
@@ -16,40 +20,61 @@ function checkShared(events) {
             marine: 'orcas',
             cameo: false,
             one_in: 1943,
-            rarity: 'rare',
+            probability: expect.closeTo(0.0005146863000947537, 12),
+            rarity: 'ordinary',
+            rarity_percentile: expect.closeTo(85.19453675544, 8),
+            crossing_key: 'salish|eagle|orcas|fox|false',
+            crossing_id: expect.any(String),
+            pageview_id: expect.any(String),
+            $current_url: origin + '/',
         },
-    });
-    expect(events[1].name).toBe('wildlife_seen');
-    expect(events[1].data).toEqual({
-        habitat: 'pier',
-        animal: 'eagle',
-        source: 'shared',
-        rarity: 'rare',
     });
 }
 
-test('a shared crossing reports final selections and only habitats reached', async ({
+function checkSharedContext(events, draw) {
+    const { crossing_id, pageview_id, crossing_key, rarity_percentile } = draw;
+    for (const e of events)
+        expect(e.data).toMatchObject({
+            pageview_id,
+            crossing_id,
+            crossing_key,
+            source: 'shared',
+            rarity: 'ordinary',
+            rarity_percentile,
+        });
+}
+
+test('the same bird counts once across the pier and sky, even after opening the log', async ({
     page,
     baseURL,
 }) => {
     const origin = await localSite(page, baseURL);
     await page.goto(origin + shared + '&private=secret#sites');
-    await page.waitForFunction(() => window.events?.length >= 2);
-    checkShared(await page.evaluate(() => window.events));
-
+    const first = await eventsAt(page, 'sites');
+    checkShared(first, origin);
+    expect(renderings(first)).toEqual([['bird', 'eagle']]);
     await page.evaluate(() => window.passage.section('home'));
+    await eventsAt(page, 'home');
     await page.locator('#log').click();
-    await expect(page.locator('#rarity')).toHaveText('A rare crossing!');
+    await expect(page.locator('#rarity')).toHaveText('Nice catch!');
+    await expect(page.locator('#rarityComparison')).toHaveText(
+        'Rarer than 85.2% of crossings.'
+    );
     await page.locator('#dismiss').click();
     await page.evaluate(() => window.passage.section('sites'));
     await page.evaluate(() => new Promise(requestAnimationFrame));
     const events = await page.evaluate(() => window.events);
-    expect(
-        events.slice(1).map(({ data }) => [data.habitat, data.animal])
-    ).toEqual([
-        ['pier', 'eagle'],
+    expect(renderings(events)).toEqual([
         ['bird', 'eagle'],
+        ['ferry', 'salish'],
+        ['shore', 'fox'],
     ]);
+    expect(
+        events
+            .filter((e) => e.name === 'crossing_stop_reached')
+            .map((e) => e.data.stop)
+    ).toEqual(['sites', 'home']);
+    checkSharedContext(events, first[0].data);
 });
 
 test('manual edits do not create draws and rerolls start fresh sightings', async ({
@@ -58,27 +83,36 @@ test('manual edits do not create draws and rerolls start fresh sightings', async
 }) => {
     const origin = await localSite(page, baseURL);
     await page.goto(origin + '/?shore=friends');
-    await page.waitForFunction(() => window.events?.length >= 2);
-    const first = await page.evaluate(() => window.events[0].data);
-    expect(first).toMatchObject({
+    await page.waitForFunction(() =>
+        window.events?.some((e) => e.data.slot === 'cameo')
+    );
+    const first = await eventsAt(page, 'home');
+    expect(first[0].data).toMatchObject({
         rarity: 'cameo',
         cameo: true,
         source: 'shared',
     });
+    expect(first[0].data.crossing_key).toMatch(/\|true$/);
+    expect(renderings(first).filter(([slot]) => slot === 'cameo')).toEqual([
+        ['cameo', 'lighthouse'],
+    ]);
     await page.evaluate(() =>
         window.passage.set({ cameo: false, section: 'writing' })
     );
     await page.evaluate(() => new Promise(requestAnimationFrame));
-    expect(await page.evaluate(() => window.events.length)).toBe(2);
+    expect(await page.evaluate(() => window.events)).toEqual(first);
     await page.evaluate(() => window.passage.randomize());
-    await page.waitForFunction(() => window.events.length >= 4);
-    const reroll = await page.evaluate(() => window.events.slice(2));
-    expect(reroll.map((event) => event.name)).toEqual([
-        'crossing',
-        'wildlife_seen',
-    ]);
+    const events = await eventsAt(page, 'writing');
+    const reroll = events.slice(first.length);
+    expect(reroll[0].name).toBe('crossing');
     expect(reroll[0].data.source).toBe('reroll');
-    expect(reroll[1].data.habitat).toBe('shore');
+    expect(reroll.filter((e) => e.data.stop).map((e) => e.data.stop)).toEqual([
+        'writing',
+    ]);
+    const slots = reroll[0].data.cameo
+        ? ['cameo', 'marine', 'shore']
+        : ['marine', 'shore'];
+    expect(renderings(reroll).map(([slot]) => slot)).toEqual(slots);
 });
 
 test('blocked analytics leave ordinary crossings and the log usable', async ({
