@@ -1,4 +1,6 @@
-import { expect, test } from '@playwright/test';
+import { expect, test, type Page } from '@playwright/test';
+import { portraitsPainted, sampleScene } from './helpers/canvas.ts';
+import { bounds } from './helpers/layout.ts';
 
 const crossing =
     '/?time=day&ferry=salish&bird=eagle&shore=fox&marine=orcas&cameo=false';
@@ -16,7 +18,7 @@ test.afterEach(async ({ page }) => {
     expect(await page.pageErrors()).toEqual([]);
 });
 
-async function navigate(page, section) {
+async function navigate(page: Page, section: string) {
     const link = page.locator('nav a[href="#' + section + '"]');
     await link.click();
     await expect(link).toHaveAttribute('aria-current', 'location');
@@ -24,7 +26,9 @@ async function navigate(page, section) {
 }
 
 test('header, portrait and navigation stay usable', async ({ page }, info) => {
-    await page.locator('.portrait img').evaluate((image) => image.decode());
+    await page
+        .locator('.portrait img')
+        .evaluate((image: HTMLImageElement) => image.decode());
     await page.evaluate(async () => {
         const icon = new Image();
         icon.src = '/favicon.ico';
@@ -32,10 +36,13 @@ test('header, portrait and navigation stay usable', async ({ page }, info) => {
     });
     await page.screenshot({ path: info.outputPath('home-day.png') });
     // Include the short viewport where navigation used to overlap the bio.
-    for (const viewport of [page.viewportSize(), { width: 879, height: 662 }]) {
+    for (const viewport of [
+        page.viewportSize()!,
+        { width: 879, height: 662 },
+    ]) {
         await page.setViewportSize(viewport);
-        const nav = await page.locator('nav').boundingBox();
-        const heading = await page.locator('.bio h1').boundingBox();
+        const nav = await bounds(page.locator('nav'));
+        const heading = await bounds(page.locator('.bio h1'));
         expect(nav.y + nav.height).toBeLessThanOrEqual(heading.y);
         expect(nav.x + nav.width).toBeLessThanOrEqual(viewport.width);
         expect(
@@ -64,7 +71,9 @@ test('the scene stays the same size when the mobile toolbar moves', async ({
     );
 
     const canvas = page.locator('#journey canvas');
-    const pixels = await canvas.evaluate((element) => element.height);
+    const pixels = await canvas.evaluate(
+        (element: HTMLCanvasElement) => element.height
+    );
     for (const height of [750, 830, 750]) {
         await page.setViewportSize({ width: 390, height });
         await expect(canvas).toHaveCSS('height', '830px');
@@ -95,53 +104,28 @@ test('writing and talk readers return to the correct section and Sites retains t
 
 test('the log paints the cameo only when drawn', async ({ page }, info) => {
     expect(
-        await page.evaluate(() => [passage.music(), passage.waves()])
+        await page.evaluate(() => [
+            window.passage.music(),
+            window.passage.waves(),
+        ])
     ).toEqual(['off', false]);
     await page.locator('#log').click();
     await expect(page.locator('#ferryName')).toHaveText('M/V Salish');
     await expect(page.locator('#shoreName')).toHaveText('Red fox');
     await expect(page.locator('#cameoEntry')).toHaveCount(0);
-    await page.evaluate(() => passage.cameo(true));
+    await page.evaluate(() => window.passage.cameo(true));
     await expect(page.locator('#cameoName')).toHaveText(
         'Shane, Breann and Diva'
     );
     await expect(page.locator('#fullPercent')).toHaveText('0.00051%');
     await expect(page.locator('#crossingOdds')).toHaveText('1 in 194,293');
-    // A successful image fetch alone does not guarantee it reached the canvas.
-    await expect
-        .poll(() =>
-            page.locator('#guide canvas').evaluateAll((canvases) =>
-                canvases.every((canvas) =>
-                    canvas
-                        .getContext('2d')
-                        .getImageData(0, 0, canvas.width, canvas.height)
-                        .data.some((v, i) => i % 4 === 3 && v > 0)
-                )
-            )
-        )
-        .toBe(true);
+    await expect.poll(() => portraitsPainted(page)).toBe(true);
     await page.screenshot({ path: info.outputPath('crossing-log.png') });
-    await page.evaluate(() => passage.cameo(false));
+    await page.evaluate(() => window.passage.cameo(false));
     await expect(page.locator('#cameoEntry')).toHaveCount(0);
     await page.locator('#dismiss').click();
     await expect(page.locator('#guide')).toBeHidden();
 });
-
-// Compare a small sample of the actual canvas within this run, independent of fonts and screen density.
-async function sampleScene(page, ledge = false) {
-    return page.locator('#journey canvas').evaluate((canvas, crop) => {
-        const sample = document.createElement('canvas');
-        sample.width = 100;
-        sample.height = 80;
-        const { width, height } = canvas;
-        const x = crop ? width * 0.77 : 0;
-        const y = crop ? height * 0.55 : 0;
-        sample
-            .getContext('2d')
-            .drawImage(canvas, x, y, width - x, height - y, 0, 0, 100, 80);
-        return sample.toDataURL();
-    }, ledge);
-}
 
 test('the sky changes and the same lighthouse ledge gains and loses the cameo', async ({
     page,
@@ -156,12 +140,12 @@ test('the sky changes and the same lighthouse ledge gains and loses the cameo', 
     await navigate(page, 'writing');
     await page.screenshot({ path: info.outputPath('ledge-empty.png') });
     const empty = await sampleScene(page, true);
-    await page.evaluate(() => passage.cameo(true));
+    await page.evaluate(() => window.passage.cameo(true));
     await expect
         .poll(async () => (await sampleScene(page, true)) !== empty)
         .toBe(true);
     await page.screenshot({ path: info.outputPath('ledge-occupied.png') });
-    await page.evaluate(() => passage.cameo(false));
+    await page.evaluate(() => window.passage.cameo(false));
     await expect
         .poll(async () => (await sampleScene(page, true)) === empty)
         .toBe(true);

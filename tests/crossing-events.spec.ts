@@ -1,5 +1,5 @@
-import { expect, test } from '@playwright/test';
-import { eventsAt, shared } from './helpers/crossing.js';
+import { expect, test, type Page } from '@playwright/test';
+import { eventsAt, shared } from './helpers/crossing.ts';
 import { localSite } from './helpers/posthog.ts';
 
 test('the pageview links to each draw, while a reload preserves only the combination', async ({
@@ -34,7 +34,7 @@ test('the pageview links to each draw, while a reload preserves only the combina
     expect(next.data.crossing_key).toBe(draw.data.crossing_key);
 });
 
-async function checkExactPercentage(page) {
+async function checkExactPercentage(page: Page) {
     const percent = page.locator('#fullPercent');
     await expect(percent).toBeHidden();
     await page.locator('#oddsGuide summary').click();
@@ -116,7 +116,8 @@ test('a hidden tab waits for the scene and counts both heron slots once', async 
     await page.evaluate(() => new Promise(requestAnimationFrame));
     expect(await page.evaluate(() => window.events)).toEqual([]);
     await page.evaluate(() => {
-        delete document.hidden;
+        // Remove the test's override to expose the native read-only getter.
+        Reflect.deleteProperty(document, 'hidden');
         window.passage.section('home');
     });
     await eventsAt(page, 'home');

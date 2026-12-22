@@ -1,5 +1,5 @@
-import { expect, test } from '@playwright/test';
-import { eventsAt, shared } from './helpers/crossing.js';
+import { expect, test, type Route } from '@playwright/test';
+import { eventsAt, shared } from './helpers/crossing.ts';
 import { localSite } from './helpers/posthog.ts';
 
 // A direct visit has no earlier renders to hide an extra or missing slot.
@@ -22,6 +22,8 @@ for (const [stop, slots] of Object.entries(visible)) {
         const renders = events.filter((e) => e.name === 'subject_rendered');
         expect(renders.map((e) => e.data.slot).sort()).toEqual(slots);
         for (const { data } of renders) {
+            if (typeof data.slot !== 'string')
+                throw new Error('Missing subject slot');
             expect(data.subject).toBe(draw[data.slot]);
             expect(data.crossing_id).toBe(draw.crossing_id);
         }
@@ -36,7 +38,7 @@ test('a delayed cameo cannot report a sighting for an earlier crossing', async (
     baseURL,
 }) => {
     const origin = await localSite(page, baseURL);
-    const ledge = Promise.withResolvers();
+    const ledge = Promise.withResolvers<Route>();
     await page.route('**/*ledge*.webp', (route) => ledge.resolve(route));
     await page.goto(origin + '/?cameo=true', { waitUntil: 'domcontentloaded' });
     const first = await eventsAt(page, 'home');
@@ -53,9 +55,9 @@ test('a delayed cameo cannot report a sighting for an earlier crossing', async (
     await page.locator('#log').click();
     await (await ledge.promise).fallback();
     await page.waitForFunction(() => {
-        const canvas = document.querySelector('#cameoArt');
+        const canvas = document.querySelector<HTMLCanvasElement>('#cameoArt')!;
         return canvas
-            .getContext('2d')
+            .getContext('2d')!
             .getImageData(0, 0, canvas.width, canvas.height)
             .data.some(Boolean);
     });

@@ -1,5 +1,5 @@
-import { expect, test } from '@playwright/test';
-import { eventsAt } from './helpers/crossing.js';
+import { expect, test, type Page } from '@playwright/test';
+import { eventsAt } from './helpers/crossing.ts';
 import { localSite, tracker } from './helpers/posthog.ts';
 
 test('local visits and missing configuration leave the SDK unloaded', async ({
@@ -7,7 +7,7 @@ test('local visits and missing configuration leave the SDK unloaded', async ({
     baseURL,
 }) => {
     const origin = await localSite(page, baseURL, false);
-    const requests = [];
+    const requests: string[] = [];
     page.on('request', (request) => requests.push(request.url()));
     await page.goto('/');
     await page.goto(origin);
@@ -23,7 +23,7 @@ test('local visits and missing configuration leave the SDK unloaded', async ({
 for (const [key, value] of [
     ['globalPrivacyControl', true],
     ['doNotTrack', '1'],
-]) {
+] as const) {
     test(key + ' prevents PostHog from loading', async ({ page, baseURL }) => {
         const origin = await localSite(page, baseURL);
         await page.addInitScript(
@@ -73,10 +73,10 @@ test('PostHog uses cookieless events and drops URL parameters and referrers', as
     });
 });
 
-async function deniedCopies(page) {
+async function deniedCopies(page: Page) {
     return page.evaluate(() => {
-        const email = document.querySelector('[data-copy-email]');
-        const scene = document.querySelector('#deckCopy');
+        const email = document.querySelector<HTMLElement>('[data-copy-email]')!;
+        const scene = document.querySelector<HTMLElement>('#deckCopy')!;
         Object.defineProperty(navigator, 'clipboard', {
             value: {
                 writeText: () => {
@@ -100,8 +100,8 @@ test('only successful copies count and a tracker error cannot break the clipboar
     expect(await deniedCopies(page)).toBe(initial.length);
     await page.evaluate(() => {
         navigator.clipboard.writeText = async () => {};
-        document.querySelector('[data-copy-email]').click();
-        document.querySelector('#deckCopy').click();
+        document.querySelector<HTMLElement>('[data-copy-email]')!.click();
+        document.querySelector<HTMLElement>('#deckCopy')!.click();
     });
     expect(
         await page.evaluate(
@@ -110,11 +110,11 @@ test('only successful copies count and a tracker error cannot break the clipboar
         )
     ).toEqual(['email_copied', 'scene_link_copied']);
     await page.evaluate(() => {
-        window.posthog.capture = () => {
+        window.posthog!.capture = () => {
             throw new Error('Blocked');
         };
-        document.querySelector('#deckNotice').textContent = '';
-        document.querySelector('#deckCopy').click();
+        document.querySelector<HTMLElement>('#deckNotice')!.textContent = '';
+        document.querySelector<HTMLElement>('#deckCopy')!.click();
     });
     await expect(page.locator('#deckNotice')).toHaveText('Scene link copied.');
     expect(await page.pageErrors()).toEqual([]);

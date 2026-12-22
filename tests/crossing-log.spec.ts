@@ -1,10 +1,10 @@
-import { expect, test } from '@playwright/test';
+import { expect, test, type Page } from '@playwright/test';
+import { checkTicketPosition } from './helpers/layout.ts';
 
-const trip =
-    '/?time=sunset&ferry=tacoma&bird=eagle&marine=orcas&shore=fox&cameo=false';
-
-async function loadTrip(page) {
-    await page.goto(trip);
+async function loadTrip(page: Page) {
+    await page.goto(
+        '/?time=sunset&ferry=tacoma&bird=eagle&marine=orcas&shore=fox&cameo=false'
+    );
     await page.waitForFunction(() => window.passage?.time() === 'sunset');
     await page.evaluate(() => document.fonts.ready);
 }
@@ -22,14 +22,7 @@ test('the phone ticket sits under the social links, apart from the scroll prompt
     for (const width of [320, 390]) {
         const height = width === 320 ? 568 : 844;
         await page.setViewportSize({ width, height });
-        const links = await page.locator('.social').boundingBox();
-        const button = await ticket.boundingBox();
-        const prompt = await page.locator('.scroll').boundingBox();
-        expect(button.y).toBeGreaterThan(links.y + links.height);
-        expect(button.height).toBeGreaterThanOrEqual(44);
-        expect(button.x).toBeGreaterThan(0);
-        expect(button.x + button.width).toBeLessThan(width);
-        expect(prompt.y - button.y - button.height).toBeGreaterThan(100);
+        await checkTicketPosition(page, width);
         await ticket.click();
         await expect(page.locator('#ferryName')).toHaveText('M/V Tacoma');
         await expect(page.locator('.log-links button').last()).toBeInViewport({
@@ -143,9 +136,10 @@ test('the perched heron and the wading heron are independent sightings', async (
     await page.locator('#log').click();
     await expect(page.locator('#birdName')).toHaveText('Great blue heron');
     await expect(page.locator('#shoreName')).toHaveText('Great blue heron');
-    const portrait = (id) =>
-        page.locator(id).evaluate((canvas) => canvas.toDataURL());
-    expect(await portrait('#birdArt')).not.toBe(await portrait('#shoreArt'));
+    const portrait = (canvas: HTMLCanvasElement) => canvas.toDataURL();
+    const bird = await page.locator('#birdArt').evaluate(portrait);
+    const shore = await page.locator('#shoreArt').evaluate(portrait);
+    expect(bird).not.toBe(shore);
     await page.getByRole('button', { name: 'All wildlife' }).click();
     const herons = page
         .locator('#wildlifeGuide [aria-current="true"]')

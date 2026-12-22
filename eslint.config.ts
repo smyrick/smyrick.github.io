@@ -14,7 +14,6 @@ const existingSizes = {
     'src/passage/shore.ts': 477,
     'src/passage/sky.ts': 188,
     'src/passage/sound.ts': 309,
-    'tests/passage.spec.js': 154,
 };
 
 export default defineConfig(
@@ -52,10 +51,6 @@ export default defineConfig(
         languageOptions: { globals: globals.browser },
     },
     astro.configs.recommended,
-    {
-        files: ['tests/passage.spec.js'],
-        languageOptions: { globals: { passage: 'readonly' } },
-    },
     {
         linterOptions: { noInlineConfig: true },
         plugins: { site: { rules: { 'public-api': publicApi } } },

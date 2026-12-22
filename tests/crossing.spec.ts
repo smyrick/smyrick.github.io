@@ -1,15 +1,17 @@
-import { expect, test } from '@playwright/test';
+import { expect, test, type Page } from '@playwright/test';
+import type { ScenePatch } from '../src/passage/scene-options.ts';
 
 // With motion reduced, only the selected subject should change any pixels.
-async function sceneWith(page, changes) {
+async function sceneWith(page: Page, changes: ScenePatch) {
     return page.evaluate(async (patch) => {
         window.passage.set(patch);
         await new Promise(requestAnimationFrame);
-        const canvas = document.querySelector('#journey canvas');
+        const canvas =
+            document.querySelector<HTMLCanvasElement>('#journey canvas')!;
         const sample = document.createElement('canvas');
         sample.width = 240;
         sample.height = 160;
-        sample.getContext('2d').drawImage(canvas, 0, 0, 240, 160);
+        sample.getContext('2d')!.drawImage(canvas, 0, 0, 240, 160);
         return sample.toDataURL();
     }, changes);
 }
@@ -74,7 +76,7 @@ test('one bird flies at Home, perches at Talks and Sites and skips a repeat', as
     expect(options).not.toHaveProperty('pier');
     for (const section of ['home', 'writing', 'talks', 'sites']) {
         await page.evaluate((stop) => window.passage.section(stop), section);
-        const scenes = new Set();
+        const scenes = new Set<string>();
         for (const bird of options.bird) {
             scenes.add(await sceneWith(page, { bird }));
         }

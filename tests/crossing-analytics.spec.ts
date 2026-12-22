@@ -1,15 +1,17 @@
 import { expect, test } from '@playwright/test';
-import { eventsAt, shared } from './helpers/crossing.js';
+import { eventsAt, shared } from './helpers/crossing.ts';
 import { localSite, tracker } from './helpers/posthog.ts';
 
-function renderings(events) {
+type Events = Window['events'];
+
+function renderings(events: Events) {
     return events
         .filter((e) => e.name === 'subject_rendered')
         .map(({ data }) => [data.slot, data.subject])
         .sort();
 }
 
-function checkShared(first, origin) {
+function checkShared(first: Events, origin: string) {
     expect(first[0]).toEqual({
         name: 'crossing',
         data: {
@@ -31,7 +33,7 @@ function checkShared(first, origin) {
     });
 }
 
-function checkSharedContext(events, draw) {
+function checkSharedContext(events: Events, draw: Events[number]['data']) {
     const { crossing_id, pageview_id, crossing_key, rarity_percentile } = draw;
     for (const e of events)
         expect(e.data).toMatchObject({
@@ -138,6 +140,8 @@ test('random crossings use the same odds as the log', async ({
     await page.waitForFunction(() => window.events?.length >= 2);
     const { data } = await page.evaluate(() => window.events[0]);
     expect(data.source).toBe('random');
+    if (typeof data.one_in !== 'number')
+        throw new Error('Missing numeric odds');
     await page.locator('#log').click();
     await expect(page.locator('#crossingOdds')).toHaveText(
         '1 in ' + data.one_in.toLocaleString('en-US')
