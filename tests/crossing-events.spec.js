@@ -34,6 +34,54 @@ test('the pageview links to each draw, while a reload preserves only the combina
     expect(next.data.crossing_key).toBe(draw.data.crossing_key);
 });
 
+async function checkExactPercentage(page) {
+    const percent = page.locator('#fullPercent');
+    await expect(percent).toBeHidden();
+    await page.locator('#oddsGuide summary').click();
+    await expect(percent).toBeVisible();
+    await expect(percent).toHaveText('0.43%');
+}
+
+test('the log separates weighted rarity from exact odds when the scene changes', async ({
+    page,
+    baseURL,
+}) => {
+    const origin = await localSite(page, baseURL);
+    await page.goto(
+        origin +
+            '/?ferry=tacoma&bird=gulls&marine=seals&shore=heron&cameo=false'
+    );
+    const [draw] = await eventsAt(page, 'home');
+    expect(draw.data).toMatchObject({
+        rarity: 'ordinary',
+        rarity_percentile: 0,
+        one_in: 235,
+    });
+    await page.locator('#log').click();
+    const title = page.locator('#rarity');
+    const comparison = page.locator('#rarityComparison');
+    const exact = page.locator('#crossingOdds');
+    await expect(title).toHaveText('Nice catch!');
+    await expect(comparison).toHaveText('One of our most common crossings.');
+    await expect(exact).toHaveText('1 in 235');
+    await checkExactPercentage(page);
+    await page.evaluate(() =>
+        window.passage.set({
+            ferry: 'chimacum',
+            bird: 'heron',
+            marine: 'humpback',
+            shore: 'owl',
+        })
+    );
+    await expect(title).toHaveText('An exceptionally rare find!');
+    await expect(comparison).toHaveText('Rarer than 99.2% of crossings.');
+    await expect(exact).toHaveText('1 in 6,322');
+    await page.evaluate(() => window.passage.set({ cameo: true }));
+    await expect(title).toHaveText('You found us!');
+    await expect(comparison).toHaveText('We appear on about 1% of crossings.');
+    await expect(exact).toHaveText('1 in 632,235');
+});
+
 test('a missing cameo image counts as drawn but never rendered', async ({
     page,
     baseURL,

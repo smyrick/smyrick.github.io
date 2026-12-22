@@ -84,7 +84,7 @@ One of the birds [flying over Home](src/passage/bird-flight.js) perches on the p
 
 Ordinary visits draw a ferry, birds, marine life and shore wildlife independently. Each draw uses relative weights and skips the previous choice. A separate draw gives Shane, Breann and Diva a 1% chance on the lighthouse ledge unless they appeared last time. `boat` and `animal` are aliases for `ferry` and `shore`. The old `?shore=friends` link still enables the cameo. Older links keep their `bird` choice and ignore `pier`. Use `passage.link()` to share exact visual choices.
 
-The ticket on Home opens the Crossing log. It lists the current ferry and sightings with a single percentage and one-in-N estimate for the full crossing. Expanding the odds shows each animal's chance by location. The breakdown and [wildlife gallery](src/passage/crossing-catalog.js) share the same groups, portraits and selection markers. Each gallery opens in its own dialog. Browsing and returning to the log leaves the draw unchanged.
+The ticket on Home opens the Crossing log. It compares the ferry and three animal picks with other crossings and shows a separate one-in-N estimate for an exact match. Expanding the odds shows the full match percentage and each animal's chance by location. The breakdown and [wildlife gallery](src/passage/crossing-catalog.js) share the same groups, portraits and selection markers. Each gallery opens in its own dialog. Browsing and returning to the log leaves the draw unchanged.
 
 The odds use long-run frequencies, including on shared or manually selected scenes. For a weight `w` and pool total `T`, normalize `w × (T − w)` across the pool to account for skipped repeats. The first visit uses these frequencies. Multiply the three wildlife frequencies by the ferry frequency and the presence (1/101) or absence (100/101) of the cameo. Light and sound are independent of these odds.
 
@@ -102,11 +102,11 @@ Both layouts track page views, outbound clicks by host (`outbound_link_clicked`)
 
 The SDK adds an in-memory `pageview_id` to the automatic `$pageview` and every event in that document. Each draw gets a fresh `crossing_id`. Join by these IDs even if the browser queues the draw before the pageview. A direct blog visit has no crossing. One homepage visit can have several draws.
 
-All three crossing events share `pageview_id`, `crossing_id`, `crossing_key`, `source` and `rarity`. The key joins the stable ferry, bird, marine and shore names and the cameo flag in that order, e.g. `salish|eagle|orcas|fox|false`. Count distinct keys for combinations, or group by those five properties to include earlier draws. The 10 ferries, 4 birds, 3 marine options and 10 shore options give 1,200 combinations, or 2,400 including the cameo flag.
+All three crossing events share `pageview_id`, `crossing_id`, `crossing_key`, `source`, `rarity` and `rarity_percentile`. The key joins the stable ferry, bird, marine and shore names and the cameo flag in that order, e.g. `salish|eagle|orcas|fox|false`. Count distinct keys for combinations, or group by those five properties to include earlier draws. The 10 ferries, 4 birds, 3 marine options and 10 shore options give 1,200 combinations, or 2,400 including the cameo flag.
 
 | Event | When it counts | Additional data |
 | --- | --- | --- |
-| `crossing` | Once on the first visible frame of a draw | `ferry`, `bird`, `marine`, `shore`, `cameo`, `one_in` |
+| `crossing` | Once on the first visible frame of a draw | `ferry`, `bird`, `marine`, `shore`, `cameo`, `probability`, `one_in` |
 | `subject_rendered` | Once per slot per draw when the main canvas paints it, including distant appearances | `slot` (ferry, bird, marine, shore or cameo), `subject` (the selected name, or `lighthouse` for the cameo) |
 | `crossing_stop_reached` | Once per stop per draw when the view comes within 10% of that stop | `stop` (home, writing, talks or sites) and all five selections |
 
@@ -116,7 +116,11 @@ Historical `wildlife_seen` events counted stops. For equivalent data on new cros
 
 Ordinary visits use `source = random`. A link that pins any valid subject uses `shared`. Randomize and reset use `reroll`. Changing a subject manually ends observation for that draw. Reopening the log, resizing, changing light and scrolling back do not create new draws.
 
-To check rarity over time, filter `crossing` events by `source = random` and group by `rarity`. [The same calculation as the log](src/passage/crossing-odds.js) gives the cameo priority, then assigns `exceptional` below 1 in 2,000, `rare` below 1 in 800 and `ordinary` otherwise. `one_in` is the rounded denominator for that exact combination. Many combinations individually have low probabilities, so rare labels as a group can be common. Filter for `cameo` to isolate the roughly 1% lighthouse sighting.
+`probability` is the unrounded chance of an exact match including the cameo flag, from 0 to 1. Its reciprocal rounds to `one_in`. Even the most common match is about 1 in 235.
+
+The [log and events](src/passage/crossing-odds.js) use the same weighted percentile. `rarity_percentile` is the percentage of random crossings whose four picks form a strictly more likely combination. Equally likely combinations share a rank. A cameo keeps that rank and takes the `cameo` label. Otherwise the unrounded rank sets the label to `exceptional` at 98 or above, `rare` at 90 or above, and `ordinary` below 90.
+
+To check the distribution, filter `crossing` to `source = random` with `rarity_percentile` set and group by `rarity`. Older events used fixed odds thresholds. The current weights give about 89.1% ordinary, 7.9% rare, 2.0% exceptional and 1.0% cameo over many trips.
 
 ## Verification and deployment
 

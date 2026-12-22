@@ -20,6 +20,7 @@ export function crossingDraw(weights) {
     const order = shares.map((_, i) => i).sort((a, b) => remainder(b) - remainder(a));
     for (const i of order.slice(0, 100 - sum(labels))) labels[i]++;
     return {
+        rates: Object.freeze(rates),
         chance: (index) => rates[index] / scale,
         label: (index) => labels[index] + '%',
         pick(previous) {

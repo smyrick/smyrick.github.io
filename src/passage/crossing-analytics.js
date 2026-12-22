@@ -7,7 +7,7 @@ function crossingKey({ ferry, bird, marine, shore, cameo }) {
 
 // The main canvas can paint a distant subject before its stop is reached.
 // Count the slot once even when the same bird returns on the pier.
-export function observeCrossing(subjects, source, { full, rarity }) {
+export function observeCrossing(subjects, source, { full, rarity, percentile }) {
     if (!window.posthog?.capture) return;
     const rendered = new Set();
     const reached = new Set();
@@ -16,12 +16,13 @@ export function observeCrossing(subjects, source, { full, rarity }) {
         crossing_key: crossingKey(subjects),
         source,
         rarity,
+        rarity_percentile: percentile,
     };
     let reported = false;
     function reportDraw() {
         if (reported) return;
         reported = true;
-        capture('crossing', { ...context, ...subjects, one_in: Math.round(1 / full) });
+        capture('crossing', { ...context, ...subjects, probability: full, one_in: Math.round(1 / full) });
     }
     return {
         rendered(slot) {

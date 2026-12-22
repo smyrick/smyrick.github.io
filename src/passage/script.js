@@ -5,7 +5,7 @@ import { copyScene } from './copy-scene.js';
 import { observeCrossing } from './crossing-analytics.js';
 import { fillCatalog, markSightings } from './crossing-catalog.js';
 import { crossingDraw, drawTrip } from './crossing-draw.js';
-import { crossingOdds } from './crossing-odds.js';
+import { createCrossingOdds } from './crossing-odds.js';
 import { crossingView, departingFerry } from './crossing-view.js';
 import { FerryArt } from './ferries.js';
 import { drawIslandFirs } from './island-firs.js';
@@ -79,7 +79,7 @@ const collections = [
 const draws = collections.map((group) => crossingDraw(group.map((entry) => entry.weight)));
 const cameoRate = 0.01;
 // Every sighting is followed by one ineligible trip.
-const cameoFrequency = cameoRate / (1 + cameoRate);
+const crossingOdds = createCrossingOdds(draws, cameoRate / (1 + cameoRate));
 let trip, odds, observe, paintedShip;
 const hasCameo = () => trip.at(-1) === 1;
 function planTrip(source, patch = {}) {
@@ -89,7 +89,7 @@ function planTrip(source, patch = {}) {
 }
 function chooseTrip(next, source) {
     trip = next;
-    odds = crossingOdds(draws, trip, cameoFrequency);
+    odds = crossingOdds(trip);
     $('#ticketSummary').textContent = hasCameo() ? '4 sightings' : '3 sightings';
     // Manual subject changes end observation without generating another draw.
     observe = source && observeCrossing(selectedSubjects(), source, odds);
@@ -118,6 +118,7 @@ function describeTrip() {
     $('#fullPercent').textContent = percent.format(full);
     $('#crossingOdds').textContent = '1 in ' + Math.round(1 / full).toLocaleString('en-US');
     $('#rarity').textContent = title;
+    $('#rarityComparison').textContent = odds.description;
 }
 function paintCameo(time) {
     const portrait = $('#cameoArt');
