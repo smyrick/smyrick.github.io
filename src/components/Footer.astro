@@ -4,9 +4,11 @@ import SocialLinks from './SocialLinks.astro';
 ---
 
 <footer class="mx-auto w-full max-w-5xl px-5 py-10 text-sm text-[var(--color-muted)] sm:px-8">
-  <div class="flex flex-col gap-3 border-t border-[var(--color-line)] pt-6 sm:flex-row sm:items-center sm:justify-between">
-    <p>&copy; {new Date().getFullYear()} {site.name}</p>
-    <SocialLinks variant="footer" />
-  </div>
-  <div id="message" role="status" class="text-right"></div>
+    <div
+        class="flex flex-col gap-3 border-t border-[var(--color-line)] pt-6 sm:flex-row sm:items-center sm:justify-between"
+    >
+        <p>&copy; {new Date().getFullYear()} {site.name}</p>
+        <SocialLinks variant="footer" />
+    </div>
+    <div id="message" role="status" class="text-right"></div>
 </footer>

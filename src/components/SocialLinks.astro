@@ -7,9 +7,7 @@ interface Props {
 }
 
 const home = Astro.props.variant === 'home';
-const linkClass = home
-    ? undefined
-    : 'transition hover:text-[var(--color-accent-strong)]';
+const linkClass = home ? undefined : 'transition hover:text-[var(--color-accent-strong)]';
 ---
 
 <div class={home ? 'social' : 'flex gap-4'}>

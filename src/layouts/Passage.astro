@@ -42,14 +42,11 @@ const root = home ? '' : '/';
                 <Image src={profileImage} alt={site.name} width={160} height={160} loading="eager" />
             </a>
             <nav aria-label="Primary">
-                <a href={root + '#home'} aria-current={section === 'home' ? 'location' : undefined}
-                    >Home</a
-                >
+                <a href={root + '#home'} aria-current={section === 'home' ? 'location' : undefined}>Home</a>
                 <a href={root + '#writing'} aria-current={section === 'writing' ? 'location' : undefined}
                     >Writing</a
                 >
-                <a href={root + '#talks'} aria-current={section === 'talks' ? 'location' : undefined}
-                    >Talks</a
+                <a href={root + '#talks'} aria-current={section === 'talks' ? 'location' : undefined}>Talks</a
                 >
                 <a href={root + '#sites'}>Sites</a>
                 <button type="button" id="light" aria-label="Switch to day" title="Switch to day">

@@ -11,20 +11,20 @@ type Props = ComponentProps<typeof Seo>;
 
 <!doctype html>
 <html lang="en">
-  <head>
-    <meta charset="utf-8" />
-    <meta name="viewport" content="width=device-width, initial-scale=1" />
-    <meta name="theme-color" content="#fffaf3" />
-    <Seo {...Astro.props} />
-    <script src="../scripts/legacy-cache.ts"></script>
-    <PostHog />
-    <script src="../scripts/track-outbound.js"></script>
-  </head>
-  <body>
-    <Header />
-    <main>
-      <slot />
-    </main>
-    <Footer />
-  </body>
+    <head>
+        <meta charset="utf-8" />
+        <meta name="viewport" content="width=device-width, initial-scale=1" />
+        <meta name="theme-color" content="#fffaf3" />
+        <Seo {...Astro.props} />
+        <script src="../scripts/legacy-cache.ts"></script>
+        <PostHog />
+        <script src="../scripts/track-outbound.js"></script>
+    </head>
+    <body>
+        <Header />
+        <main>
+            <slot />
+        </main>
+        <Footer />
+    </body>
 </html>
