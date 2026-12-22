@@ -6,19 +6,17 @@ const lat = 47.6062,
 export const format = (options: Intl.DateTimeFormatOptions) =>
     new Intl.DateTimeFormat('en-US', { timeZone: 'America/Los_Angeles', ...options });
 const calendar = format({ year: 'numeric', month: 'numeric', day: 'numeric' });
-const offsets = format({ timeZoneName: 'longOffset' });
 const dayLength = 86400000;
 let cache: { day: string; events: Record<string, Date[]> } | undefined;
 function eventsOn(now: Date, day: string) {
     if (day === cache?.day) return cache.events;
-    // Find the next occurrence even on days without a moonrise or moonset.
+    // Scan contiguous UTC days. Seattle days can last 23 or 25 hours, so
+    // stepping in local time can skip an event. Allow for days without a moonrise or moonset.
     const values: Record<string, Date[]> = { sunrise: [], sunset: [], moonrise: [], moonset: [] };
     for (let shift = -1; shift <= 3; shift++) {
         const date = new Date(+now + shift * dayLength);
-        const offsetName = offsets.formatToParts(date).find((p) => p.type === 'timeZoneName')!.value;
-        const offset = parseInt(offsetName.slice(3), 10) * 60;
-        const sun = getTimes(date, lat, lon, 0, offset);
-        const moon = getMoonTimes(date, lat, lon, offset);
+        const sun = getTimes(date, lat, lon, 0, 0);
+        const moon = getMoonTimes(date, lat, lon, 0);
         const times = {
             sunrise: sun.sunrise,
             sunset: sun.sunset,
