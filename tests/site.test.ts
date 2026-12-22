@@ -84,46 +84,29 @@ for (const [file, { html }] of pages) {
             for (const key of ['href', 'src', 'poster']) {
                 if (attrs[key]) checkReference(file, attrs[key]);
             }
-            if (tag === 'img')
-                assert.ok('alt' in attrs, 'Missing alt for ' + attrs.src);
-            if (attrs.srcset && !attrs.srcset.startsWith('data:')) {
-                for (const candidate of attrs.srcset.split(',')) {
-                    checkReference(file, candidate.trim().split(/\s+/)[0]);
-                }
-            }
-            if (
-                ['og:image', 'twitter:image'].includes(
-                    attrs.property ?? attrs.name
-                )
-            ) {
-                assert.ok(
-                    attrs.content?.startsWith(origin + '/'),
-                    'Expected a local social image URL'
-                );
-                checkReference(file, attrs.content);
-            }
+            checkMedia(file, tag, attrs);
         }
     });
 }
 
-test('The archive lists published routes once, newest first', () => {
-    checkArchive(pages);
-});
-
-test('The sitemap covers the homepage, archive and published posts at their canonical URLs', () => {
-    const locations = (file: string) =>
-        [...read(file).matchAll(/<loc>([^<]+)<\/loc>/g)].map(
-            (match) => new URL(match[1])
-        );
-    const listed = new Set<string>();
-    for (const index of locations('sitemap-index.xml')) {
-        assert.equal(index.origin, origin);
-        for (const url of locations(index.pathname)) {
-            assert.equal(url.origin, origin);
-            checkReference(index.pathname, url.href);
-            listed.add(url.pathname.replace(/\/$/, '') || '/');
+function checkMedia(file: string, tag: string, attrs: Record<string, string>) {
+    if (tag === 'img')
+        assert.ok('alt' in attrs, 'Missing alt for ' + attrs.src);
+    if (attrs.srcset && !attrs.srcset.startsWith('data:')) {
+        for (const candidate of attrs.srcset.split(',')) {
+            checkReference(file, candidate.trim().split(/\s+/)[0]);
         }
     }
+    if (['og:image', 'twitter:image'].includes(attrs.property ?? attrs.name)) {
+        assert.ok(
+            attrs.content?.startsWith(origin + '/'),
+            'Expected a local social image URL'
+        );
+        checkReference(file, attrs.content);
+    }
+}
+
+function checkCanonicalPages(listed: Set<string>) {
     for (const [file, { html }] of pages) {
         if (file !== '/index.html' && !file.startsWith('/blog/')) continue;
         const path = file.replace(/\/index\.html$/, '') || '/';
@@ -144,4 +127,25 @@ test('The sitemap covers the homepage, archive and published posts at their cano
         }
         assert.ok(listed.has(path), 'Missing from sitemap: ' + path);
     }
+}
+
+test('The archive lists published routes once, newest first', () => {
+    checkArchive(pages);
+});
+
+test('The sitemap covers the homepage, archive and published posts at their canonical URLs', () => {
+    const locations = (file: string) =>
+        [...read(file).matchAll(/<loc>([^<]+)<\/loc>/g)].map(
+            (match) => new URL(match[1])
+        );
+    const listed = new Set<string>();
+    for (const index of locations('sitemap-index.xml')) {
+        assert.equal(index.origin, origin);
+        for (const url of locations(index.pathname)) {
+            assert.equal(url.origin, origin);
+            checkReference(index.pathname, url.href);
+            listed.add(url.pathname.replace(/\/$/, '') || '/');
+        }
+    }
+    checkCanonicalPages(listed);
 });

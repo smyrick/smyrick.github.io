@@ -68,10 +68,5 @@
     "no-empty": {
       "count": 2
     }
-  },
-  "tests/site.test.ts": {
-    "complexity": {
-      "count": 2
-    }
   }
 }
