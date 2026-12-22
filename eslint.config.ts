@@ -12,8 +12,8 @@ const existingSizes = {
     'src/passage/ferries.ts': 220,
     'src/passage/script.js': 1651,
     'src/passage/shore.ts': 477,
-    'src/passage/sky.js': 188,
-    'src/passage/sound.js': 309,
+    'src/passage/sky.ts': 188,
+    'src/passage/sound.ts': 309,
     'tests/passage.spec.js': 154,
 };
 

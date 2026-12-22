@@ -1,3 +1,4 @@
+import { context } from './elements.ts';
 import { profiles } from './wildlife.ts';
 import { cutOutLedge } from './ledge.ts';
 import ledgeUrl from './ledge.webp?url';
@@ -308,7 +309,7 @@ export const Shore = (() => {
             sunlit = cutOutLedge(painting);
             // Copy the canvas dimensions. The pixels are painted separately below.
             moonlit = sunlit.cloneNode() as HTMLCanvasElement;
-            const ctx = moonlit.getContext('2d')!;
+            const ctx = context(moonlit);
             ctx.drawImage(sunlit, 0, 0);
             // Cool the boots into the island's shadow, keeping the faces readable.
             const { width, height } = cameo;

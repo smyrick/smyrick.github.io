@@ -17,8 +17,8 @@ import { createMarineLife, renderTalks } from './marine-life.ts';
 import { createPier, renderSites } from './pier.ts';
 import { drawLandmarks } from './seattle-landmarks.ts';
 import { Shore } from './shore.ts';
-import { SeattleSky } from './sky.js';
-import { PassageSound } from './sound.js';
+import { SeattleSky } from './sky.ts';
+import { PassageSound } from './sound.ts';
 
 const $ = (selector) => document.querySelector(selector);
 const canvas = $('canvas');

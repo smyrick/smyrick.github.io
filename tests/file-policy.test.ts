@@ -12,7 +12,7 @@ test('names match the purpose of each directory', () => {
         'scripts/check-files.ts',
         'tests/blog.test.ts',
         'tests/contact.spec.ts',
-        'src/passage/reader.js',
+        'src/passage/reader.ts',
         'src/passage/style.css',
         'src/passage/fraunces.woff2',
         'src/passage/ledge.webp',
@@ -26,6 +26,7 @@ test('names match the purpose of each directory', () => {
 test('unknown types, hidden files and inconsistent names fail closed', () => {
     for (const path of [
         'public/photo.avif',
+        'public/passage/reader.ts',
         'public/passage/reader.js',
         'public/.env',
         'public/images/.svg',

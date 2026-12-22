@@ -41,15 +41,12 @@
       "count": 1
     }
   },
-  "src/passage/sky.js": {
+  "src/passage/sky.ts": {
     "complexity": {
-      "count": 2
-    },
-    "max-depth": {
       "count": 1
     },
     "max-lines-per-function": {
-      "count": 2
+      "count": 1
     },
     "no-empty": {
       "count": 2
@@ -58,7 +55,7 @@
       "count": 1
     }
   },
-  "src/passage/sound.js": {
+  "src/passage/sound.ts": {
     "complexity": {
       "count": 4
     },
