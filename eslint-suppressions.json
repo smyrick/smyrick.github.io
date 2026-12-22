@@ -48,16 +48,7 @@
   },
   "src/passage/sound.ts": {
     "complexity": {
-      "count": 4
-    },
-    "max-lines-per-function": {
-      "count": 2
-    },
-    "max-params": {
       "count": 1
-    },
-    "no-empty": {
-      "count": 2
     }
   }
 }
