@@ -10,6 +10,5 @@
 /.nvmrc                 @smyrick
 /.prettier*             @smyrick
 /src/content.config.ts  @smyrick
-/src/passage/suncalc.js @smyrick
 /AGENTS.md              @smyrick
 /CONTRIBUTING.md        @smyrick

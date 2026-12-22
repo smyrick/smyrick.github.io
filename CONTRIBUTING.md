@@ -16,7 +16,7 @@ Follow [human-reviewable-code](https://github.com/smyrick/skills/tree/main/skill
 - Keep functions within 40 code lines, three parameters, three levels of nesting and a cyclomatic complexity of eight.
 - Keep script files within 150 code lines and Astro templates within 300. Standalone comments and blank lines are excluded.
 
-Five Passage modules and the browser spec have individual size caps at their existing lengths. [ESLint's baseline](eslint-suppressions.json) tracks existing violations by file and rule. It allows no increase in counts. When fixing one, prune the corresponding stale entry with `npx eslint . --prune-suppressions` and review the diff. Vendored SunCalc is excluded.
+Five Passage modules and the browser spec have individual size caps at their existing lengths. [ESLint's baseline](eslint-suppressions.json) tracks existing violations by file and rule. It allows no increase in counts. When fixing one, prune the corresponding stale entry with `npx eslint . --prune-suppressions` and review the diff.
 
 Use PascalCase for components and layouts, lowercase kebab-case for helpers, routes, assets and posts. Use `tests/<purpose>.test.ts` for Node tests and `tests/<purpose>.spec.ts` for Playwright. The Node runner discovers unit tests separately from the site and image suites. Empty suites, skipped tests and TODO tests fail.
 

@@ -25,7 +25,6 @@ export default defineConfig(
         'coverage/',
         'test-results/',
         'playwright-report/',
-        'src/passage/suncalc.js',
     ]),
     js.configs.recommended,
     {

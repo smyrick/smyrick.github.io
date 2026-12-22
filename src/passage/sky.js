@@ -1,4 +1,4 @@
-import { SunCalc } from './suncalc.js';
+import { getMoonTimes, getTimes } from 'suncalc';
 
 // Local Seattle ephemeris. These illustrated stops deliberately compress the twilight hours.
 export const SeattleSky = (() => {
@@ -24,8 +24,8 @@ export const SeattleSky = (() => {
                 const date = new Date(+now + shift * dayLength);
                 const offsetName = offsets.formatToParts(date).find((p) => p.type === 'timeZoneName').value;
                 const offset = parseInt(offsetName.slice(3), 10) * 60;
-                const sun = SunCalc.getTimes(date, lat, lon, 0, offset);
-                const moon = SunCalc.getMoonTimes(date, lat, lon, offset);
+                const sun = getTimes(date, lat, lon, 0, offset);
+                const moon = getMoonTimes(date, lat, lon, offset);
                 const times = {
                     sunrise: sun.sunrise,
                     sunset: sun.sunset,
