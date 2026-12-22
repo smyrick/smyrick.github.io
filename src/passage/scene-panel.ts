@@ -1,9 +1,7 @@
 import { element as $ } from './elements.ts';
 import { sceneOptions, type ScenePatch } from './scene-options.ts';
-import { fleet } from './fleet.ts';
-import { birds } from './birds.ts';
+import { collections } from './crossing-subjects.ts';
 import { copyScene } from './copy-scene.ts';
-import { Shore } from './shore.ts';
 
 const { options, optionKey } = sceneOptions;
 const guide = $<HTMLDialogElement>('#guide');
@@ -20,10 +18,10 @@ export interface SceneActions {
 
 function populate(setScene: SceneActions['setScene']) {
     const labels = {
-        ferry: fleet.map(([name]) => name),
-        bird: birds.map((bird) => ('label' in bird ? bird.label : bird.name)),
-        marine: ['Orcas', 'Harbor seals', 'Humpback'],
-        shore: Shore.wildlife.map((entry) => entry.name),
+        ferry: collections.ferry.labels,
+        bird: collections.bird.labels,
+        marine: collections.marine.labels,
+        shore: collections.shore.labels,
         cameo: ['Off', 'Shane, Breann & Diva'],
         time: ['Seattle time', ...options.time.slice(1).map((t) => t[0].toUpperCase() + t.slice(1))],
         section: ['Home · Ferry', 'Writing · Shore', 'Talks · Sea', 'Sites · Seattle'],

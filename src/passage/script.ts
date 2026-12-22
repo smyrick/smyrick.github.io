@@ -37,7 +37,7 @@ function chooseTrip(next: Crossing) {
 
 // Batch commands in the same frame. Wildlife and lighting reuse all the scenery.
 function ensureScene() {
-    const ship = crossing.trip[0];
+    const ship = crossing.trip.ferry;
     if (scene?.ship !== ship) scene = buildScene(canvas, mobile.matches, ship);
     return scene;
 }
@@ -47,7 +47,8 @@ function resizeScene() {
         scene = undefined;
         return;
     }
-    if (!scene.surface.resize(mobile.matches)) scene = buildScene(canvas, mobile.matches, crossing.trip[0]);
+    if (!scene.surface.resize(mobile.matches))
+        scene = buildScene(canvas, mobile.matches, crossing.trip.ferry);
     requestPaint();
 }
 function paintCrossing(now: number, skyView: ReturnType<typeof sky.tick>) {

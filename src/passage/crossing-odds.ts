@@ -1,12 +1,14 @@
 import type { crossingDraw } from './crossing-draw.ts';
+import { slots, type Trip } from './trip.ts';
 
-type Draws = readonly ReturnType<typeof crossingDraw>[];
+type Draws = Record<(typeof slots)[number], ReturnType<typeof crossingDraw>>;
 
 // All combinations share a denominator. Multiply the integer rates before
 // normalizing so equally likely combinations stay tied across different slots.
 function rankCombinations(draws: Draws) {
     let weights = [1];
-    for (const { rates } of draws) {
+    for (const slot of slots) {
+        const { rates } = draws[slot];
         weights = weights.flatMap((weight) => rates.map((rate) => weight * rate));
     }
     const total = weights.reduce((sum, weight) => sum + weight, 0);
@@ -50,13 +52,14 @@ function comparison(percentile: number, rarity: keyof typeof titles, cameoFreque
 // changes the exact odds and title, but never the four-subject rank.
 export function createCrossingOdds(draws: Draws, cameoFrequency: number) {
     const ranks = rankCombinations(draws);
-    return (trip: readonly number[]) => {
-        const weight = draws.reduce((product, draw, i) => product * draw.rates[trip[i]], 1);
+    return (trip: Trip) => {
+        const weight = slots.reduce((product, slot) => product * draws[slot].rates[trip[slot]], 1);
         const percentile = ranks.get(weight);
         if (percentile === undefined) throw new Error('Trip contains an unknown subject');
-        const [ferry, bird, marine, shore] = draws.map((draw, i) => draw.chance(trip[i]));
-        const wildlife = bird * marine * shore;
-        const cameo = trip.at(-1) === 1;
+        const { cameo } = trip;
+        const ferry = draws.ferry.chance(trip.ferry);
+        const wildlife =
+            draws.bird.chance(trip.bird) * draws.marine.chance(trip.marine) * draws.shore.chance(trip.shore);
         const full = ferry * wildlife * (cameo ? cameoFrequency : 1 - cameoFrequency);
         const rarity = crossingRarity(percentile, cameo);
         const description = comparison(percentile, rarity, cameoFrequency);

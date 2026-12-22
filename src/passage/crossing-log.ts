@@ -1,9 +1,10 @@
 import { context, element as $ } from './elements.ts';
 import { fillCatalog, markSightings } from './crossing-catalog.ts';
 import { Shore } from './shore.ts';
+import type { Crossing } from './crossing.ts';
+import { collections } from './crossing-subjects.ts';
+import { slots } from './trip.ts';
 
-import { manifest, type Crossing } from './crossing.ts';
-const { subjects, collections, fleet, draws } = manifest;
 const guide = $<HTMLDialogElement>('#guide');
 const percent = new Intl.NumberFormat('en-US', { style: 'percent', maximumSignificantDigits: 2 });
 function updateCameoEntry(cameo: boolean) {
@@ -18,12 +19,12 @@ function updateCameoEntry(cameo: boolean) {
 }
 function describeTrip({ trip, odds, cameo }: Crossing) {
     const { full, title } = odds;
-    const [, kind, , code] = fleet[trip[0]];
+    const { place: kind, code } = collections.ferry.entries[trip.ferry];
     $('#ferryLabel').textContent = code + ' · ' + kind + ' class';
     updateCameoEntry(cameo);
-    collections.forEach((group, i) => {
-        $('#' + subjects[i] + 'Name').textContent = group[trip[i]].name;
-    });
+    for (const slot of slots) {
+        $('#' + slot + 'Name').textContent = collections[slot].entries[trip[slot]].name;
+    }
     $('#fullPercent').textContent = percent.format(full);
     $('#crossingOdds').textContent = '1 in ' + Math.round(1 / full).toLocaleString('en-US');
     $('#rarity').textContent = title;
@@ -39,7 +40,7 @@ function paintCameo(time: number) {
 }
 
 interface Illustrations {
-    paintPortrait: Parameters<typeof fillCatalog>[2];
+    paintPortrait: Parameters<typeof fillCatalog>[1];
     paintVessel: (bird: Crossing['bird']) => void;
 }
 
@@ -99,7 +100,7 @@ export class CrossingLog {
     }
 
     private prepareCatalog(catalog: Element) {
-        if (!catalog.children.length) fillCatalog(catalog, manifest, this.artwork().paintPortrait);
+        if (!catalog.children.length) fillCatalog(catalog, this.artwork().paintPortrait);
         markSightings(this.current().trip);
     }
 
@@ -111,7 +112,7 @@ export class CrossingLog {
         describeTrip(crossing);
         markSightings(trip);
         paintVessel(crossing.bird);
-        draws.forEach((_, i) => paintPortrait($('#' + subjects[i] + 'Art'), subjects[i], trip[i]));
+        for (const slot of slots) paintPortrait($('#' + slot + 'Art'), slot, trip[slot]);
         if (crossing.cameo) paintCameo(0);
     }
 
