@@ -13,9 +13,9 @@
       "count": 1
     }
   },
-  "src/passage/script.js": {
+  "src/passage/script.ts": {
     "complexity": {
-      "count": 9
+      "count": 7
     },
     "max-depth": {
       "count": 1

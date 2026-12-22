@@ -1,3 +1,7 @@
+import { context, element as $ } from './elements.ts';
+import type { ArtTools, Stamp } from './art-tools.ts';
+import type { Frame, Observer } from './frame.ts';
+import { sceneOptions, type ScenePatch } from './scene-options.ts';
 import { fleet } from './fleet.ts';
 import { capture } from '../scripts/analytics.ts';
 import { drawFlight } from './bird-flight.ts';
@@ -15,47 +19,55 @@ import { drawIslandFirs } from './island-firs.ts';
 import { renderWriting } from './lighthouse.ts';
 import { createMarineLife, renderTalks } from './marine-life.ts';
 import { createPier, renderSites } from './pier.ts';
-import { drawLandmarks } from './seattle-landmarks.ts';
+import { drawLandmarks, type Palette } from './seattle-landmarks.ts';
 import { Shore } from './shore.ts';
 import { SeattleSky } from './sky.ts';
 import { PassageSound } from './sound.ts';
 
-const $ = (selector) => document.querySelector(selector);
-const canvas = $('canvas');
+type Crossing = Pick<Frame, 'bird' | 'marine' | 'shore' | 'cameo'> & { observe: Observer };
+type Source = 'reroll' | 'shared' | 'random';
+type Sky = ReturnType<typeof sky.tick>;
+type Scene = Sky & { progress: number; time: number; shade: number };
+type View = Frame['view'];
+type Point = [number, number];
+type SkyPalette = (day: string, evening: string, midnight: string) => string;
+
+const canvas = $<HTMLCanvasElement>('canvas');
 const homeTitle = document.title;
 const journey = $('#journey'),
     reader = $('article');
-const stops = ['home', 'writing', 'talks', 'sites'];
+const { subjects, aliases, options, optionKey } = sceneOptions;
+const stops = options.section;
 const sections = stops.map((stop) => $('#' + stop));
 const links = [...document.querySelectorAll('nav a[href^="#"]')];
 const mobile = matchMedia('(max-width:820px),(max-aspect-ratio:1/1)');
 const reduce = matchMedia('(prefers-reduced-motion:reduce)');
 let lastStop = '',
-    sceneHeight,
-    draw,
-    raf,
+    sceneHeight: number,
+    draw: ReturnType<typeof buildScene> | null,
+    raf: number,
     clock = 0,
     previous = 0,
-    paintLog,
-    paintPortrait,
-    resizeScene;
+    paintLog: () => void,
+    paintPortrait: Parameters<typeof fillCatalog>[2],
+    resizeScene: () => void;
 const sky = SeattleSky.connect(requestPaint, reduce);
 const soundtrack = PassageSound.connect();
 
-const swimmers = [
+const swimmers: [string, number][] = [
     ['Orca pair', 32],
     ['Harbor seals', 54],
     ['Humpback whale', 14],
 ];
-const guide = $('#guide');
-function readSetting(key) {
+const guide = $<HTMLDialogElement>('#guide');
+function readSetting(key: string) {
     try {
         return localStorage.getItem('passage.' + key);
     } catch {
         return null;
     }
 }
-function remember(key, value) {
+function remember(key: string, value: string) {
     try {
         localStorage.setItem('passage.' + key, value);
     } catch {}
@@ -71,13 +83,13 @@ const draws = collections.map((group) => crossingDraw(group.map((entry) => entry
 const cameoRate = 0.01;
 // Every sighting is followed by one ineligible trip.
 const crossingOdds = createCrossingOdds(draws, cameoRate / (1 + cameoRate));
-let trip, odds, crossing, paintedShip;
-function planTrip(source, patch = {}) {
+let trip: number[], odds: ReturnType<typeof crossingOdds>, crossing: Crossing, paintedShip: number;
+function planTrip(source: Source, patch: ScenePatch = {}) {
     const last = trip || readSetting('trip')?.split(',').map(Number) || [];
     chooseTrip(selectSubjects(patch, drawTrip(draws, last, cameoRate)), source);
     remember('trip', trip.join(','));
 }
-function chooseTrip(next, source) {
+function chooseTrip(next: number[], source?: Source) {
     trip = next;
     odds = crossingOdds(trip);
     const picks = selectedSubjects();
@@ -95,13 +107,13 @@ function chooseTrip(next, source) {
 }
 const percent = new Intl.NumberFormat('en-US', { style: 'percent', maximumSignificantDigits: 2 });
 function updateCameoEntry() {
-    const entry = $('#cameoEntry');
+    const entry = document.querySelector('#cameoEntry');
     if (!crossing.cameo) {
         entry?.remove();
     } else if (!entry) {
-        const row = $('#specialSighting').content.cloneNode(true);
-        row.querySelector('#cameoName').textContent = Shore.cameo.name;
-        guide.querySelector('.manifest').append(row);
+        const row = $<HTMLTemplateElement>('#specialSighting').content.cloneNode(true) as DocumentFragment;
+        $('#cameoName', row).textContent = Shore.cameo.name;
+        $('.manifest', guide).append(row);
     }
 }
 function describeTrip() {
@@ -117,9 +129,9 @@ function describeTrip() {
     $('#rarity').textContent = title;
     $('#rarityComparison').textContent = odds.description;
 }
-function paintCameo(time) {
-    const portrait = $('#cameoArt');
-    const entry = portrait.getContext('2d');
+function paintCameo(time: number) {
+    const portrait = $<HTMLCanvasElement>('#cameoArt');
+    const entry = context(portrait);
     entry.clearRect(0, 0, portrait.width, portrait.height);
     const { width, height, seat, draw } = Shore.cameo;
     const scale = Math.min(portrait.width / width, portrait.height / height);
@@ -128,14 +140,16 @@ function paintCameo(time) {
 function showLog() {
     if (!draw || paintedShip !== trip[0]) rebuild();
     paintLog();
-    $('#oddsGuide').open = false;
+    details.open = false;
     guide.showModal();
-    guide.querySelector('.log-body').scrollTop = 0;
+    $('.log-body', guide).scrollTop = 0;
 }
 $('#log').onclick = showLog;
 $('#dismiss').onclick = () => guide.close();
-guide.addEventListener('close', () => $('.collection[open]')?.close());
-for (const dialog of document.querySelectorAll('#guide, .collection')) {
+guide.addEventListener('close', () =>
+    document.querySelector<HTMLDialogElement>('.collection[open]')?.close()
+);
+for (const dialog of document.querySelectorAll<HTMLDialogElement>('#guide, .collection')) {
     dialog.addEventListener('click', (event) => {
         if (event.target !== dialog) return;
         const { left, right, top, bottom } = dialog.getBoundingClientRect();
@@ -143,28 +157,28 @@ for (const dialog of document.querySelectorAll('#guide, .collection')) {
         if (x < left || x > right || y < top || y > bottom) dialog.close();
     });
 }
-function prepareCatalog(catalog) {
+function prepareCatalog(catalog: Element) {
     if (!catalog.children.length)
         fillCatalog(catalog, { collections, subjects, fleet, draws }, paintPortrait);
     markSightings(trip);
 }
-for (const button of guide.querySelectorAll('.log-links button')) {
-    const dialog = document.getElementById(button.getAttribute('aria-controls'));
-    const catalog = dialog.querySelector('.catalog');
+for (const button of guide.querySelectorAll<HTMLButtonElement>('.log-links button')) {
+    const dialog = $<HTMLDialogElement>('#' + button.getAttribute('aria-controls'));
+    const catalog = $('.catalog', dialog);
     button.onclick = () => {
         prepareCatalog(catalog);
         dialog.showModal();
         catalog.scrollTop = 0;
     };
 }
-$('#oddsGuide').ontoggle = (event) => {
-    const details = event.target;
+const details = $<HTMLDetailsElement>('#oddsGuide');
+details.ontoggle = () => {
     if (!details.open) return;
-    prepareCatalog(details.querySelector('.catalog'));
+    prepareCatalog($('.catalog', details));
     details.scrollIntoView({ block: 'start' });
 };
 
-function active(stop) {
+function active(stop: string) {
     if (stop === lastStop) return;
     lastStop = stop;
     if (!$('#controls').hidden) syncControls();
@@ -183,7 +197,7 @@ function route() {
     journey.hidden = !!post;
     reader.hidden = !post;
     reader.replaceChildren();
-    if (post) {
+    if (post instanceof HTMLTemplateElement) {
         reader.append(post.content.cloneNode(true));
         active(back);
         window.scrollTo(0, 0);
@@ -197,7 +211,8 @@ function route() {
     }
 }
 document.addEventListener('click', (event) => {
-    const a = event.target.closest('a[href^="#"], a[data-slug]');
+    if (!(event.target instanceof Element)) return;
+    const a = event.target.closest<HTMLAnchorElement>('a[href^="#"], a[data-slug]');
     if (
         !a ||
         event.defaultPrevented ||
@@ -208,9 +223,9 @@ document.addEventListener('click', (event) => {
         event.shiftKey
     )
         return;
-    if (a.hasAttribute('data-slug')) {
+    if (a.dataset.slug !== undefined) {
         event.preventDefault();
-        const id = a.closest('section').id;
+        const id = a.closest('section')!.id;
         capture('blog_post_opened', { post_slug: a.dataset.slug, from_section: id });
         history.replaceState(null, '', '#' + id);
         location.hash = 'blog/' + a.dataset.slug;
@@ -225,7 +240,7 @@ reduce.addEventListener('change', requestPaint);
 function paper() {
     const tile = document.createElement('canvas');
     tile.width = tile.height = 240;
-    const ctx = tile.getContext('2d');
+    const ctx = context(tile);
     const bits = ctx.createImageData(240, 240);
     for (let i = 0; i < bits.data.length; i += 4) {
         bits.data[i] = bits.data[i + 1] = bits.data[i + 2] = Math.random() * 256;
@@ -234,13 +249,13 @@ function paper() {
     ctx.putImageData(bits, 0, 0);
     document.documentElement.style.setProperty('--grain', 'url(' + tile.toDataURL() + ')');
 }
-const mix = (a, b, t) => a + (b - a) * t;
+const mix = (a: number, b: number, t: number) => a + (b - a) * t;
 function buildScene() {
     const small = mobile.matches;
     const ship = trip[0];
     paintedShip = ship;
     let lighting = 0;
-    const vesselScale = (index) => FerryArt.classes[fleet[index][1]].scale;
+    const vesselScale = (index: number) => FerryArt.classes[fleet[index][1]].scale;
     const W = small ? 1000 : 1600,
         viewportWidth = canvas.clientWidth;
     const units = W / viewportWidth;
@@ -249,7 +264,7 @@ function buildScene() {
     const px = Math.min(small ? 1.5 : 2, window.devicePixelRatio, 2400 / viewportWidth) / units;
     canvas.width = Math.round(W * px);
     canvas.height = Math.round(fullHeight * px);
-    let c = canvas.getContext('2d', { alpha: false });
+    let c = context(canvas, { alpha: false });
     c.scale(px, px);
     let seed = 187;
     const rand = (a = 0, b = 1) =>
@@ -276,43 +291,49 @@ function buildScene() {
         deep = '#0d182b',
         glow = '#ffe699',
         sy = 1;
-    const gradient = (y1, y2, ...colors) => {
+    const gradient = (y1: number, y2: number, ...colors: string[]) => {
         const g = c.createLinearGradient(0, y1, 0, y2);
         colors.forEach((color, i) => g.addColorStop(i / (colors.length - 1), color));
         return g;
     };
-    const fill = (color, d) => {
+    const fill: ArtTools['fill'] = (color, d) => {
         c.fillStyle = color;
         c.fill(typeof d === 'string' ? new Path2D(d) : d);
     };
-    const line = (color, d, w = 1) => {
+    const line: ArtTools['line'] = (color, d, w = 1) => {
         c.strokeStyle = color;
         c.lineWidth = w;
         c.stroke(typeof d === 'string' ? new Path2D(d) : d);
     };
-    const rect = (color, x, y, w, h) => {
+    const rect = (
+        color: CanvasRenderingContext2D['fillStyle'],
+        x: number,
+        y: number,
+        w: number,
+        h: number
+    ) => {
         c.fillStyle = color;
         c.fillRect(x, y, w, h);
     };
-    const circle = (color, x, y, r) => {
+    const circle: ArtTools['circle'] = (color, x, y, r) => {
         const p = new Path2D();
         p.arc(x, y, r, 0, 7);
         fill(color, p);
     };
-    const at = (x, y, s, fn, hs = s) => {
+    const at: ArtTools['at'] = (x, y, s, fn, hs = s) => {
         c.save();
         c.translate(x, y);
         c.scale(s, hs);
         fn();
         c.restore();
     };
-    const scatter = (count, fn) => {
+    const scatter = (count: number, fn: (i: number) => void) => {
         for (let i = 0; i < count; i++) fn(i);
     };
-    function ridge(color, points, bottom, rough = 2) {
+    function ridge(color: string, points: Point[], bottom: number, rough = 2) {
         const path = new Path2D();
-        const edge = [];
-        function split(x, y, u, v) {
+        const edge: Point[] = [];
+        function split(x: number, y: number, u: number, v: number) {
             if (u - x < 3) {
                 edge.push([x, y]);
                 return;
@@ -323,31 +344,31 @@ function buildScene() {
             split(mid, high, u, v);
         }
         points.slice(1).forEach(([u, v], i) => split(...points[i], u, v));
-        edge.push(points.at(-1));
+        edge.push(points[points.length - 1]);
         path.moveTo(points[0][0], bottom);
         edge.forEach(([x, y]) => path.lineTo(x, y));
-        path.lineTo(points.at(-1)[0], bottom);
+        path.lineTo(points[points.length - 1][0], bottom);
         fill(color, path);
         return edge;
     }
-    const forest = (color, points, bottom, height) => {
+    const forest = (color: string, points: Point[], bottom: number, height: number) => {
         const edge = ridge(color, points, bottom);
         edge.forEach(([x, y]) => {
             const h = rand(height * 0.3, height);
             fill(color, `M${x - h * 0.27} ${y + 2}l${h * 0.27} ${-h}l${h * 0.27} ${h}Z`);
         });
     };
-    const wave = (color, x, y, width, height) => {
+    const wave: ArtTools['wave'] = (color, x, y, width, height) => {
         fill(
             color,
             `M${x - width / 2} ${y}l${width * 0.3} ${-height * 0.5}h${width * 0.24}l${width * 0.46} ${height * 0.56}l${-width * 0.68} ${height * 0.45}Z`
         );
     };
     // Hand-cut Douglas fir silhouettes. Each crown has its own branch rhythm.
-    const pine = (x, y, h, color) =>
+    const pine = (x: number, y: number, h: number, color: string) =>
         at(x, y, h / 300, () => {
             fill(color, 'M-4 0L-.6 -300H.6L4 0Z');
-            for (let side of [1, -1]) {
+            for (const side of [1, -1]) {
                 for (let t = 7; t < 270; t += rand(4, 12)) {
                     const b = rand(4, 8) + Math.pow(t / 270, 0.9) * rand(20, 49);
                     at(
@@ -372,13 +393,13 @@ function buildScene() {
             }
         });
     // Draw intricate shapes once, then move the individual plates at different depths.
-    function plate(x, y, w, h, scale, paint) {
+    function plate(x: number, y: number, w: number, h: number, scale: number, paint: () => void): Stamp {
         const target = c,
             layer = document.createElement('canvas'),
             resolution = Math.min(2.4, Math.max(0.65, scale * px));
         layer.width = Math.ceil(w * resolution);
         layer.height = Math.ceil(h * resolution);
-        c = layer.getContext('2d');
+        c = context(layer);
         c.scale(resolution, resolution);
         c.translate(-x, -y);
         paint();
@@ -393,7 +414,14 @@ function buildScene() {
             );
     }
     // Cache the same cutout in both palettes. Switching skies never rebuilds the scene.
-    function litPlate(x, y, w, h, scale, paint) {
+    function litPlate(
+        x: number,
+        y: number,
+        w: number,
+        h: number,
+        scale: number,
+        paint: (palette: Palette) => void
+    ): Stamp {
         const saved = seed;
         const sunlit = plate(x, y, w, h, scale, () => paint(dayPaint));
         seed = saved;
@@ -408,7 +436,7 @@ function buildScene() {
             }
         };
     }
-    function halo(x, y, r, color) {
+    function halo(x: number, y: number, r: number, color: string) {
         const g = c.createRadialGradient(x, y, 0, x, y, r);
         g.addColorStop(0, color);
         g.addColorStop(1, color.slice(0, 7) + '00');
@@ -417,7 +445,7 @@ function buildScene() {
     const city = litPlate(-280, -370, 1000, 375, 1, (palette) => {
         const { glow, peach, fir, harbor } = palette;
         // Seattle high-rises and the Space Needle, seen across Elliott Bay.
-        const tower = (x, h, w, color, top = 0) => {
+        const tower = (x: number, h: number, w: number, color: string, top = 0) => {
             rect(color, x, -h, w, h);
             if (top === 1) rect(color, x + 4, -h - 8, w - 10, 8);
             if (top === 2) {
@@ -533,14 +561,14 @@ function buildScene() {
     const wakeLength = 450;
     const wake = litPlate(-wakeLength, -4, wakeLength, 28, 3, drawWake);
     const ferry = litPlate(-160, -96, 320, 144, 3, (palette) => drawHull(ship, palette));
-    function drawWake({ glow }) {
+    function drawWake({ glow }: Palette) {
         scatter(72, () => {
             c.globalAlpha = rand(0.22, 0.88);
             wave(rand() > 0.36 ? light : glow, rand(-368, -75), rand(1, 17), rand(12, 113), rand(1, 3));
         });
         c.globalAlpha = 1;
     }
-    function drawHull(index, { day, fir }) {
+    function drawHull(index: number, { day, fir }: Palette) {
         scatter(172, () => {
             c.globalAlpha = rand(0.1, 0.72);
             wave(rand() > 0.25 ? fir : light, rand(-105, 105), rand(2, 36), rand(5, 56), rand(1, 4));
@@ -550,12 +578,12 @@ function buildScene() {
         wave(light, 83, 1, 121, 4);
         wave(light, -92, 1, 84, 3);
     }
-    function drawFerry(index, palette) {
+    function drawFerry(index: number, palette: Palette) {
         drawWake(palette);
         drawHull(index, palette);
     }
     // Sister ships share a hull. The gallery gives each a different sky and viewpoint.
-    const portraitSkies = {
+    const portraitSkies: Record<string, [string, number, string]> = {
         TAC: ['#82c9df', 0.17, 'rainier'],
         WEN: ['#f39d80', 0.81, 'city'],
         PUY: ['#b4aadb', 0.32, 'beacon'],
@@ -567,7 +595,7 @@ function buildScene() {
         KEN: ['#8acbd1', 0.76, 'beacon'],
         CHZ: ['#a7b2e0', 0.18, 'rainier'],
     };
-    function ferryPortrait(index, wide) {
+    function ferryPortrait(index: number, wide: boolean) {
         const width = wide ? 600 : 300;
         const horizon = wide ? 135 : 130;
         const [tint, sun, view] = portraitSkies[fleet[index][3]];
@@ -595,7 +623,7 @@ function buildScene() {
     paintPortrait = (canvas, subject, index) => {
         const sceneContext = c;
         const sceneSeed = seed;
-        c = canvas.getContext('2d');
+        c = context(canvas);
         c.clearRect(0, 0, canvas.width, canvas.height);
         if (subject === 'ferry') {
             seed = 187 + index;
@@ -619,7 +647,7 @@ function buildScene() {
         markSightings(trip);
         const sceneContext = c,
             day = lighting < 0.5;
-        c = $('#vesselArt').getContext('2d');
+        c = context($('#vesselArt'));
         rect(
             day ? gradient(0, 185, '#8bcbd8', '#ffe2b2') : gradient(0, 185, '#24204c', '#af5471', '#ffa873'),
             0,
@@ -880,7 +908,7 @@ function buildScene() {
         );
     });
     // Plates swap the current canvas while painting. These helpers follow that canvas.
-    const art = {
+    const art: ArtTools = {
         ctx: c,
         at,
         plate,
@@ -894,7 +922,7 @@ function buildScene() {
         },
     };
     const marineLife = createMarineLife({ ...art, scatter, deep, light, fir });
-    function flight(bird, time) {
+    function flight(bird: Frame['bird'], time: number) {
         const ink = lighting < 0.5 ? '#164451' : '#1a1936';
         drawFlight({ ctx: c, at, fill, circle, ink }, bird.id, time);
     }
@@ -903,7 +931,7 @@ function buildScene() {
     const pier = createPier({ ...art, rect, clip: (path) => c.clip(path) });
     const lighthouse = { ctx: c, at, beacon, fill, halo, circle };
     const departure = { ctx: c, at, wake, ferry, trees, flight, vesselScale: vesselScale(ship), wakeLength };
-    let H, b, unit, depth;
+    let H: number, b: number, unit: number, depth: number;
     resizeScene = () => {
         if (journey.hidden || small !== mobile.matches || canvas.clientWidth !== viewportWidth)
             return rebuild();
@@ -926,20 +954,20 @@ function buildScene() {
     resizeScene();
 
     // Midnight and midday share a path. The two halves of the cycle mirror the arcs.
-    const blend = (x, z, t) => {
-        const channel = (i) =>
+    const blend = (x: string, z: string, t: number) => {
+        const channel = (i: number) =>
             Math.round(mix(parseInt(x.slice(i, i + 2), 16), parseInt(z.slice(i, i + 2), 16), t))
                 .toString(16)
                 .padStart(2, '0');
         return '#' + channel(1) + channel(3) + channel(5) + (x.length === 9 ? channel(7) : '');
     };
-    function celestialPositions({ progress, horizon: y, scale, pan }, dusk, morning) {
+    function celestialPositions({ progress, horizon: y, scale, pan }: View, dusk: number, morning: boolean) {
         const a = ease(progress);
         const east = morning ? -1 : 1;
         const focus = small ? pan(0.46, 0.47, 0.48, 0.49) : pan(0.461, 0.656, 0.635, 0.613);
         const sunR = scale * 79,
             moonR = 0.76 * sunR;
-        const altitude = (distance, r) => {
+        const altitude = (distance: number, r: number) => {
             // Ease away from the high point, then sink behind the wooded ridge.
             const clearance = y - b - r - 19 * unit;
             const low = small
@@ -960,7 +988,7 @@ function buildScene() {
             moonY = y - altitude(1 - dusk, moonR);
         return { sunX, sunY, sunR, moonX, moonY, moonR };
     }
-    function renderSkyGradient(y, morning, palette) {
+    function renderSkyGradient(y: number, morning: boolean, palette: SkyPalette) {
         rect(
             gradient(
                 0,
@@ -977,7 +1005,7 @@ function buildScene() {
             H
         );
     }
-    function renderStars({ progress, horizon: y }, time, { phase, dusk }) {
+    function renderStars({ progress, horizon: y }: View, time: number, { phase, dusk }: Sky) {
         const a = ease(progress);
         const starlight = ease((dusk - 0.27) / 0.23);
         if (starlight > 0)
@@ -994,7 +1022,11 @@ function buildScene() {
             }
         c.globalAlpha = 1;
     }
-    function renderSun({ sunX, sunY, sunR }, y, twilight) {
+    function renderSun(
+        { sunX, sunY, sunR }: ReturnType<typeof celestialPositions>,
+        y: number,
+        twilight: number
+    ) {
         if (sunY - sunR < y) {
             circle(
                 gradient(
@@ -1009,7 +1041,11 @@ function buildScene() {
             );
         }
     }
-    function renderMoon({ moonX, moonY, moonR }, moonGlow, night) {
+    function renderMoon(
+        { moonX, moonY, moonR }: ReturnType<typeof celestialPositions>,
+        moonGlow: number,
+        night: number
+    ) {
         if (moonGlow > 0) {
             c.globalAlpha = moonGlow;
             halo(moonX, moonY, moonR * 4.3, '#ffccac91');
@@ -1034,12 +1070,13 @@ function buildScene() {
             c.globalAlpha = 1;
         }
     }
-    function renderSky(view, time, skyView) {
+    function renderSky(view: View, time: number, skyView: Sky) {
         const { phase, dusk } = skyView;
         const morning = phase > 1;
         const twilight = ease((dusk - 0.18) / 0.2);
         const night = ease((dusk - 0.4) / 0.44);
-        const palette = (day, evening, midnight) => blend(blend(day, evening, twilight), midnight, night);
+        const palette: SkyPalette = (day, evening, midnight) =>
+            blend(blend(day, evening, twilight), midnight, night);
         const positions = celestialPositions(view, dusk, morning);
         const { sunX, sunY, moonX } = positions;
         const sunGlow = 1 - ease((dusk - 0.38) / 0.16);
@@ -1057,7 +1094,7 @@ function buildScene() {
         const brightness = 0.08 + 0.92 * sunGlow + 0.82 * moonGlow;
         return { palette, night, shineX, brightness };
     }
-    function renderCoast(view, time, night) {
+    function renderCoast(view: View, time: number, night: number) {
         const { progress, horizon: y, scale, range, zoom, offset } = view;
         const a = ease(progress),
             d = ease(progress - 1);
@@ -1093,7 +1130,11 @@ function buildScene() {
         city(view.city.x, y, view.city.scale);
         c.globalAlpha = 1;
     }
-    function renderWater(view, time, { palette, shineX, brightness }) {
+    function renderWater(
+        view: View,
+        time: number,
+        { palette, shineX, brightness }: ReturnType<typeof renderSky>
+    ) {
         const { progress, horizon: y, offset, zoom } = view;
         const a = ease(progress),
             d = ease(progress - 1);
@@ -1123,7 +1164,7 @@ function buildScene() {
         }
         c.globalAlpha = 1;
     }
-    function renderShade(sea, shade, dusk) {
+    function renderShade(sea: number, shade: number, dusk: number) {
         const fade = H - sea * 0.41;
         rect(gradient(fade, H, '#10102700', '#090d21e8'), 0, fade, W, fullHeight - fade);
         if (shade > 0) {
@@ -1132,24 +1173,15 @@ function buildScene() {
             const left = blend('#fff7e0f9', '#10132af2', dim),
                 mid = blend('#fff5dadf', '#161630db', dim),
                 right = blend('#fff5da00', '#13142600', dim);
-            (small
-                ? [
-                      [0, left],
-                      [0.51, mid],
-                      [0.686, right],
-                  ]
-                : [
-                      [0, left],
-                      [0.45, mid],
-                      [0.59, right],
-                  ]
-            ).forEach(([t, color]) => veil.addColorStop(t, color));
+            veil.addColorStop(0, left);
+            veil.addColorStop(small ? 0.51 : 0.45, mid);
+            veil.addColorStop(small ? 0.686 : 0.59, right);
             c.globalAlpha = shade;
             rect(veil, 0, 0, W, H);
             c.globalAlpha = 1;
         }
     }
-    return function paint(scene, { bird, marine, shore, cameo, observe }) {
+    return function paint(scene: Scene, { bird, marine, shore, cameo, observe }: Crossing) {
         const { progress, time, shade, dusk } = scene;
         const view = crossingView(progress, {
             width: W,
@@ -1177,7 +1209,7 @@ function buildScene() {
         renderShade(view.sea, shade, dusk);
     };
 }
-function frame(now) {
+function frame(now: number) {
     raf = 0;
     const skyView = sky.tick(now);
     soundtrack.tint(skyView.dusk);
@@ -1208,8 +1240,8 @@ function frame(now) {
     crossing.observe?.atStop(lastStop, position);
     if (guide.open && logDirty) paintLog();
     if (guide.open && crossing.cameo) paintCameo(reduce.matches ? 0 : clock);
-    $('.bio').style.opacity = 1 - ease((progress - 0.014) * 4.8);
-    $('.scroll').style.opacity = 1 - ease(progress * 4);
+    $('.bio').style.opacity = String(1 - ease((progress - 0.014) * 4.8));
+    $('.scroll').style.opacity = String(1 - ease(progress * 4));
     $('#home').inert = progress > 0.22;
     if (!reduce.matches) requestPaint();
 }
@@ -1225,44 +1257,31 @@ function rebuild() {
     requestPaint();
 }
 // The public controls use the same scene state as the optional console and phone picker.
-const subjects = ['ferry', 'bird', 'marine', 'shore', 'cameo'];
-const aliases = { boat: 'ferry', animal: 'shore' };
-const options = {
-    ferry: fleet.map(([name]) => name.toLowerCase()),
-    bird: birds.map((item) => item.id),
-    marine: ['orcas', 'seals', 'humpback'],
-    shore: Shore.wildlife.map((item) => item.id),
-    cameo: [false, true],
-    time: SeattleSky.modes,
-    section: [...stops],
-    music: PassageSound.tracks,
-    waves: [false, true],
-    volume: Array.from({ length: 101 }, (_, i) => i),
-};
-Object.values(options).forEach(Object.freeze);
-Object.freeze(options);
 const controls = $('#controls'),
     toggle = $('#controlsToggle');
-const inputs = [...controls.querySelectorAll('[data-option]')];
+const inputs = [...controls.querySelectorAll<HTMLInputElement | HTMLSelectElement>('[data-option]')];
 const initial = new URLSearchParams(location.search);
 let logDirty = false;
 function selectedSubjects() {
-    return Object.fromEntries(subjects.map((key, i) => [key, options[key][trip[i]]]));
+    const [ferry, bird, marine, shore, cameo] = trip;
+    return {
+        ferry: options.ferry[ferry],
+        bird: options.bird[bird],
+        marine: options.marine[marine],
+        shore: options.shore[shore],
+        cameo: options.cameo[cameo],
+    };
 }
 function sceneState() {
     return { ...selectedSubjects(), time: sky.mode, section: lastStop || 'home', ...soundtrack.state() };
 }
-function normalize(key, value) {
-    const next = typeof value === 'string' ? value.toLowerCase().trim() : value;
-    if (key === 'ferry' && typeof next === 'string') return next.replace(/^m\/v\s*/, '');
-    return next;
+function selectSubjects(patch: ScenePatch, current: number[]) {
+    return subjects.map((key, i) => {
+        const choices: readonly unknown[] = options[key];
+        return Object.hasOwn(patch, key) ? choices.indexOf(patch[key]) : current[i];
+    });
 }
-function selectSubjects(patch, current) {
-    return subjects.map((key, i) =>
-        Object.hasOwn(patch, key) ? options[key].indexOf(patch[key]) : current[i]
-    );
-}
-function jump(section) {
+function jump(section: string) {
     if (guide.open) guide.close();
     const hash = '#' + section;
     if (location.hash !== hash) history.replaceState(null, '', hash);
@@ -1271,24 +1290,8 @@ function jump(section) {
     active(section);
     requestPaint();
 }
-function setScene(changes) {
-    if (!changes || typeof changes !== 'object' || Array.isArray(changes))
-        throw new TypeError('Expected a scene options object');
-    const patch = {};
-    // Validate the whole change before touching the current crossing or starting sound.
-    for (const [name, value] of Object.entries(changes)) {
-        const key = Object.hasOwn(aliases, name) ? aliases[name] : name;
-        if (key === 'shore' && normalize(key, value) === 'friends') {
-            patch.cameo = true;
-            continue;
-        }
-        if (!Object.hasOwn(options, key))
-            throw new TypeError('Unknown option ' + key + '. See passage.options()');
-        const next = normalize(key, value);
-        if (!options[key].includes(next))
-            throw new RangeError('Invalid ' + key + '. See passage.options().' + key);
-        patch[key] = next;
-    }
+function setScene(changes: unknown) {
+    const patch = sceneOptions.validate(changes);
     const nextTrip = selectSubjects(patch, trip);
     if (nextTrip.some((value, i) => value !== trip[i])) chooseTrip(nextTrip);
     if (patch.time && patch.time !== sky.mode) {
@@ -1304,7 +1307,7 @@ function sceneLink() {
     const state = sceneState();
     const url = new URL(location.href);
     url.search = '';
-    for (const key of [...subjects, 'time']) url.searchParams.set(key, state[key]);
+    for (const key of [...subjects, 'time'] as const) url.searchParams.set(key, String(state[key]));
     url.hash = state.section;
     return url.href;
 }
@@ -1327,10 +1330,10 @@ function syncControls() {
     if (controls.hidden) return;
     const current = sceneState();
     for (const input of inputs) {
-        const key = input.dataset.option;
+        const key = optionKey(input.dataset.option ?? '');
         const value = String(current[key]);
         if (input.value === value) continue;
-        if (key === 'volume') input.value = value;
+        if (input instanceof HTMLInputElement) input.value = value;
         else
             for (const item of input.options)
                 if (item.value === value) {
@@ -1342,7 +1345,7 @@ function syncControls() {
     $('#sceneLink').hidden = true;
     $('#deckNotice').textContent = '';
 }
-function showControls(show, mini = false) {
+function showControls(show: boolean, mini = false) {
     controls.hidden = !show;
     toggle.hidden = !mini;
     if (show) {
@@ -1354,7 +1357,7 @@ function showControls(show, mini = false) {
 function initControls() {
     const labels = {
         ferry: fleet.map(([name]) => name),
-        bird: birds.map((bird) => bird.label ?? bird.name),
+        bird: birds.map((bird) => ('label' in bird ? bird.label : bird.name)),
         marine: ['Orcas', 'Harbor seals', 'Humpback'],
         shore: Shore.wildlife.map((entry) => entry.name),
         cameo: ['Off', 'Shane, Breann & Diva'],
@@ -1364,7 +1367,7 @@ function initControls() {
         waves: ['Off', 'On'],
     };
     for (const input of inputs) {
-        const key = input.dataset.option;
+        const key = optionKey(input.dataset.option ?? '');
         if (key === 'volume') {
             input.oninput = () => setScene({ volume: Number(input.value) });
             continue;
@@ -1386,26 +1389,16 @@ function initControls() {
         if (e.key === 'Escape' && !controls.hidden) showControls(false, true);
         if (e.ctrlKey && e.shiftKey && e.code === 'Period') {
             e.preventDefault();
-            showControls(controls.hidden);
+            showControls(Boolean(controls.hidden));
         }
     });
     document.addEventListener('click', (e) => {
-        if (!controls.hidden && e.target.closest('header')) syncControls();
+        if (!controls.hidden && e.target instanceof Element && e.target.closest('header')) syncControls();
     });
     $('#volume').addEventListener('input', syncControls);
 }
 function loadScene() {
-    const patch = {};
-    // Apply any pinned subjects before logging or remembering the crossing.
-    for (const name of [...Object.keys(aliases), ...subjects, 'time']) {
-        if (!initial.has(name)) continue;
-        const key = aliases[name] || name;
-        let value = normalize(key, initial.get(name));
-        if (key === 'shore' && value === 'friends') patch.cameo = true;
-        if (key === 'cameo' && ['true', 'false', '1', '0'].includes(value))
-            value = value === 'true' || value === '1';
-        if (options[key].includes(value)) patch[key] = value;
-    }
+    const patch = sceneOptions.fromLink(initial);
     const shared = subjects.some((key) => Object.hasOwn(patch, key));
     planTrip(shared ? 'shared' : 'random', patch);
     if (patch.time) sky.select(patch.time, false, true);
@@ -1426,10 +1419,29 @@ passage.randomize() shuffles the crossing. passage.reset() returns home with liv
     open: () => showControls(true),
     close: () => showControls(false),
 };
-for (const key of Object.keys(options)) {
-    commands[key] = (value) => (value === undefined ? sceneState()[key] : setScene({ [key]: value }));
+type State = ReturnType<typeof sceneState>;
+type Accessor<K extends keyof State> = {
+    (): State[K];
+    (value: State[K]): State;
+};
+type Controls = typeof commands & { [K in keyof State]: Accessor<K> } & {
+    [K in keyof typeof aliases]: Accessor<(typeof aliases)[K]>;
+};
+declare global {
+    interface Window {
+        passage: Readonly<Controls>;
+    }
 }
-for (const [alias, key] of Object.entries(aliases)) commands[alias] = commands[key];
+
+for (const name of Object.keys(options)) {
+    const key = optionKey(name);
+    const access = (value?: unknown) =>
+        value === undefined ? sceneState()[key] : setScene({ [key]: value });
+    Object.assign(commands, { [name]: access });
+}
+for (const [alias, key] of Object.entries(aliases)) {
+    Object.assign(commands, { [alias]: Reflect.get(commands, key) });
+}
 Object.defineProperty(window, 'passage', { value: Object.freeze(commands), configurable: true });
 paper();
 initControls();
@@ -1442,20 +1454,20 @@ function startJourney() {
 }
 // WebKit can run this module before the stylesheet fixes the canvas size.
 // Until then setting the buffer width also changes the measured layout width.
-const stylesheet = $('link[rel="stylesheet"]');
+const stylesheet = document.querySelector<HTMLLinkElement>('link[rel="stylesheet"]');
 if (stylesheet && !stylesheet.sheet) stylesheet.addEventListener('load', startJourney, { once: true });
 else startJourney();
 window.addEventListener('pageshow', (event) => {
     if (event.persisted) loadScene();
 });
 $('#home').addEventListener('focusin', (event) => {
-    if (event.target.matches(':focus-visible')) window.scrollTo(0, 0);
+    if (event.target instanceof Element && event.target.matches(':focus-visible')) window.scrollTo(0, 0);
 });
 // Resize after the viewport settles, keeping the existing artwork where possible.
-let settling;
+let settling: number;
 window.addEventListener('resize', () => {
     clearTimeout(settling);
-    settling = setTimeout(() => resizeScene?.(), 100);
+    settling = window.setTimeout(() => resizeScene?.(), 100);
 });
 window.addEventListener('scroll', requestPaint, { passive: true });
 document.addEventListener('visibilitychange', requestPaint);

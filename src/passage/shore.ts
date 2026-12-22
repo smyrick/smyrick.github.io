@@ -8,7 +8,7 @@ export const Shore = (() => {
     const painters = { fox, heron, bear, puffin, otter, owl, raccoon, jay, deer, marmot };
     const wildlife = profiles.map((animal) => ({ ...animal, paint: painters[animal.id] }));
     type Animal = (typeof wildlife)[number];
-    type Portrait = Pick<Animal, 'paint' | 'width' | 'height'>;
+    type Portrait = { paint: (tools: Brushes) => void; width: number; height: number };
     type Brushes = ReturnType<typeof brushes>;
     type Context = CanvasRenderingContext2D;
 
@@ -332,7 +332,8 @@ export const Shore = (() => {
         };
         painting.src = ledgeUrl;
     }
-    function drawCameo(ctx: Context, x: number, y: number, scale: number, time: number, lighting: number) {
+    // The log shows the original portrait. Only the ledge receives scene lighting.
+    function drawCameo(ctx: Context, x: number, y: number, scale: number, time: number, lighting?: number) {
         if (!moonlit) return false;
         const { width, height, seat } = cameo;
         ctx.save();
@@ -354,12 +355,12 @@ export const Shore = (() => {
                 'M37 157L65 155L82 159L74 162L45 161ZM76 153L101 151L119 155L109 158L88 157ZM112 157L137 154L154 158L143 162L120 161ZM143 152L163 150L179 153L168 156L150 156Z'
             );
             if (lighting < 1) ctx.drawImage(sunlit, 0, 0, width, height);
-        }
-        if (lighting > 0) {
-            const opacity = ctx.globalAlpha;
-            ctx.globalAlpha = opacity * lighting;
-            ctx.drawImage(moonlit, 0, 0, width, height);
-            ctx.globalAlpha = opacity;
+            if (lighting > 0) {
+                const opacity = ctx.globalAlpha;
+                ctx.globalAlpha = opacity * lighting;
+                ctx.drawImage(moonlit, 0, 0, width, height);
+                ctx.globalAlpha = opacity;
+            }
         }
         // Diva's brass tag catches the light, with the figures still against the rock.
         const glint = Math.max(0, Math.sin(time * 1.7)) ** 4;

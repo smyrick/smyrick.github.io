@@ -298,5 +298,5 @@ export const PassageSound = (() => {
             activate(track, surf);
         return { tint, set, state };
     }
-    return { connect, tracks: ['off', ...Object.keys(scores)] };
+    return { connect, tracks: ['off', ...(Object.keys(scores) as (keyof typeof scores)[])] as const };
 })();

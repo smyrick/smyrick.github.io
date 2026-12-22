@@ -17,7 +17,7 @@ Astro and Vite bundle the scripts, stylesheet, fonts and artwork into `dist/_ast
 | `/blog/<slug>` | `src/pages/blog/[...slug].astro` | One static page per visible entry                |
 | `/404.html`    | `src/pages/404.astro`            | GitHub Pages error page                          |
 
-[Passage](src/layouts/Passage.astro) wraps the home page and individual articles. `reader.ts` loads videos on demand and initializes light and sound controls on direct article visits. Only the homepage loads `script.js` for the canvas and inline reader. The modules import their dependencies explicitly. `sky.ts` uses the pinned [SunCalc](https://github.com/mourner/suncalc) package for Seattle sunrise, sunset and moon events. Its [license](public/passage/LICENSE-SunCalc.txt) ships with the site.
+[Passage](src/layouts/Passage.astro) wraps the home page and individual articles. `reader.ts` loads videos on demand and initializes light and sound controls on direct article visits. Only the homepage loads `script.ts` for the canvas and inline reader. The modules import their dependencies explicitly. `sky.ts` uses the pinned [SunCalc](https://github.com/mourner/suncalc) package for Seattle sunrise, sunset and moon events. Its [license](public/passage/LICENSE-SunCalc.txt) ships with the site.
 
 `PassageEntries` links to standalone article pages. The homepage also embeds `PassagePost` templates so readers can open a post without losing the current scene or music.
 
