@@ -42,16 +42,7 @@
     }
   },
   "src/passage/sky.ts": {
-    "complexity": {
-      "count": 1
-    },
     "max-lines-per-function": {
-      "count": 1
-    },
-    "no-empty": {
-      "count": 2
-    },
-    "no-nested-ternary": {
       "count": 1
     }
   },
