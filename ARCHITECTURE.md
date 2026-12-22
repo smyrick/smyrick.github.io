@@ -105,7 +105,7 @@ Music defaults to off. The sound menu remembers the visitor's track choice, and 
 
 ## Crossing analytics
 
-[PostHog](README.md#crossing-analytics) runs only on the production origin. The [browser snippet](src/components/PostHog.astro) respects Do Not Track and Global Privacy Control, uses cookieless mode, and disables person profiles, session replay and automatic click tracking. PostHog timestamps events. Content blockers can cause undercounts.
+[PostHog](README.md#crossing-analytics) runs only on the production origin. The [Astro component](src/components/PostHog.astro) holds the upstream browser snippet. The [TypeScript loader](src/scripts/start-posthog.ts) checks the origin, Do Not Track and Global Privacy Control before installing the queue. The [analytics module](src/scripts/analytics.ts) runs the loader once before the first crossing, so a slow SDK download can still receive queued events. Cookieless mode is enabled. Person profiles, session replay and automatic click tracking are disabled. PostHog timestamps events. Content blockers can cause undercounts.
 
 Both layouts track page views, outbound clicks by host (`outbound_link_clicked`) and successful email copies (`email_copied`). The homepage also records inline reader opens (`blog_post_opened`), successful scene link copies (`scene_link_copied`) and [crossing events](src/passage/crossing-analytics.ts). Copy events omit the copied text.
 

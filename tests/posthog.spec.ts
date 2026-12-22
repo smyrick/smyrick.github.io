@@ -73,6 +73,27 @@ test('PostHog uses cookieless events and drops URL parameters and referrers', as
     });
 });
 
+test('a failure during SDK initialization leaves Passage usable', async ({
+    page,
+    baseURL,
+}) => {
+    const origin = await localSite(page, baseURL);
+    await page.addInitScript(() => {
+        Object.defineProperty(window, 'posthog', {
+            value: {
+                __SV: 1,
+                init() {
+                    throw new Error('SDK blocked');
+                },
+            },
+        });
+    });
+    await page.goto(origin);
+    await page.locator('#log').click();
+    await expect(page.locator('#guide')).toBeVisible();
+    expect(await page.pageErrors()).toEqual([]);
+});
+
 async function deniedCopies(page: Page) {
     return page.evaluate(() => {
         const email = document.querySelector<HTMLElement>('[data-copy-email]')!;
