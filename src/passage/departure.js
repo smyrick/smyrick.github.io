@@ -1,5 +1,5 @@
-import { departingFerry } from './crossing-view.js';
-import { ease } from './easing.js';
+import { departingFerry } from './crossing-view.ts';
+import { ease } from './easing.ts';
 
 export function renderHome(art, frame, observe) {
     const { view, time } = frame;

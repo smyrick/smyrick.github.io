@@ -1,4 +1,4 @@
-import { ease } from './easing.js';
+import { ease } from './easing.ts';
 import { Shore } from './shore.js';
 
 export function renderWriting(art, frame, observe) {

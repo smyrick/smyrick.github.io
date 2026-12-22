@@ -1,7 +1,8 @@
-import { capture } from './analytics.js';
+import { capture } from './analytics.ts';
 
 document.addEventListener('click', (event) => {
-    const link = event.target.closest?.('a[href]');
+    if (!(event.target instanceof Element)) return;
+    const link = event.target.closest<HTMLAnchorElement>('a[href]');
     if (
         !link ||
         link.origin === location.origin ||

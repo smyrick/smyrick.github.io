@@ -1,6 +1,6 @@
 import assert from 'node:assert/strict';
 import test from 'node:test';
-import { posthogConfig } from '../src/lib/posthog.js';
+import { posthogConfig } from '../src/lib/posthog.ts';
 
 test('only public PostHog tokens and the configured Cloud host reach the template', () => {
     const host = 'https://us.i.posthog.com';

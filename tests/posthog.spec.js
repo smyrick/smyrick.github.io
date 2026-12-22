@@ -1,6 +1,6 @@
 import { expect, test } from '@playwright/test';
 import { eventsAt } from './helpers/crossing.js';
-import { localSite, tracker } from './helpers/posthog.js';
+import { localSite, tracker } from './helpers/posthog.ts';
 
 test('local visits and missing configuration leave the SDK unloaded', async ({
     page,

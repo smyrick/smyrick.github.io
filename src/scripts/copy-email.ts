@@ -1,4 +1,4 @@
-import { capture } from './analytics.js';
+import { capture } from './analytics.ts';
 
 // Passage places feedback outside the scrolling scene. The footer displays it inline.
 for (const button of document.querySelectorAll<HTMLButtonElement>(

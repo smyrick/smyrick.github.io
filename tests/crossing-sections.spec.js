@@ -1,6 +1,6 @@
 import { expect, test } from '@playwright/test';
 import { eventsAt, shared } from './helpers/crossing.js';
-import { localSite } from './helpers/posthog.js';
+import { localSite } from './helpers/posthog.ts';
 
 // A direct visit has no earlier renders to hide an extra or missing slot.
 const visible = {

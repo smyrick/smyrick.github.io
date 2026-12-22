@@ -1,6 +1,6 @@
 import assert from 'node:assert/strict';
 import test from 'node:test';
-import { crossingDraw, drawTrip } from '../src/passage/crossing-draw.js';
+import { crossingDraw, drawTrip } from '../src/passage/crossing-draw.ts';
 
 test('saved crossings skip the last subjects and cameo across the retired pier slot', () => {
     // Two choices force the opposite pick. A guaranteed cameo can only be skipped by a previous cameo.

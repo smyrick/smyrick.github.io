@@ -1,6 +1,6 @@
 import { expect, test } from '@playwright/test';
 import { eventsAt, shared } from './helpers/crossing.js';
-import { localSite, tracker } from './helpers/posthog.js';
+import { localSite, tracker } from './helpers/posthog.ts';
 
 function renderings(events) {
     return events

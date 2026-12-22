@@ -74,7 +74,7 @@ passage.randomize();
 passage.reset();
 ```
 
-[The crossing](src/passage/crossing-view.js) approaches Seattle as you scroll. The skyline grows behind the ferry at Home, the lighthouse island and shore wildlife at Writing, the marine life at Talks and [the pier](src/passage/pier.js) at Sites. Each layer takes its position and scale from the same scroll progress. The view holds while you read a long list and retraces the route on the way back. Reduced motion goes directly to each section's view.
+[The crossing](src/passage/crossing-view.ts) approaches Seattle as you scroll. The skyline grows behind the ferry at Home, the lighthouse island and shore wildlife at Writing, the marine life at Talks and [the pier](src/passage/pier.js) at Sites. Each layer takes its position and scale from the same scroll progress. The view holds while you read a long list and retraces the route on the way back. Reduced motion goes directly to each section's view.
 
 The canvas paints the sky, coast and water first. The section renderers run from back to front so overlapping subjects keep their depth during a scroll. Each receives its cached artwork, the current frame and the current crossing's optional observer.
 
@@ -107,7 +107,7 @@ Music defaults to off. The sound menu remembers the visitor's track choice, and 
 
 [PostHog](README.md#crossing-analytics) runs only on the production origin. The [browser snippet](src/components/PostHog.astro) respects Do Not Track and Global Privacy Control, uses cookieless mode, and disables person profiles, session replay and automatic click tracking. PostHog timestamps events. Content blockers can cause undercounts.
 
-Both layouts track page views, outbound clicks by host (`outbound_link_clicked`) and successful email copies (`email_copied`). The homepage also records inline reader opens (`blog_post_opened`), successful scene link copies (`scene_link_copied`) and [crossing events](src/passage/crossing-analytics.js). Copy events omit the copied text.
+Both layouts track page views, outbound clicks by host (`outbound_link_clicked`) and successful email copies (`email_copied`). The homepage also records inline reader opens (`blog_post_opened`), successful scene link copies (`scene_link_copied`) and [crossing events](src/passage/crossing-analytics.ts). Copy events omit the copied text.
 
 The SDK adds an in-memory `pageview_id` to the automatic `$pageview` and every event in that document. Each draw gets a fresh `crossing_id`. Join by these IDs even if the browser queues the draw before the pageview. A direct blog visit has no crossing. One homepage visit can have several draws.
 
@@ -127,7 +127,7 @@ Ordinary visits use `source = random`. A link that pins any valid subject uses `
 
 `probability` is the unrounded chance of an exact match including the cameo flag, from 0 to 1. Its reciprocal rounds to `one_in`. Even the most common match is about 1 in 235.
 
-The [log and events](src/passage/crossing-odds.js) use the same weighted percentile. `rarity_percentile` is the percentage of random crossings whose four picks form a strictly more likely combination. Equally likely combinations share a rank. A cameo keeps that rank and takes the `cameo` label. Otherwise the unrounded rank sets the label to `exceptional` at 98 or above, `rare` at 90 or above, and `ordinary` below 90.
+The [log and events](src/passage/crossing-odds.ts) use the same weighted percentile. `rarity_percentile` is the percentage of random crossings whose four picks form a strictly more likely combination. Equally likely combinations share a rank. A cameo keeps that rank and takes the `cameo` label. Otherwise the unrounded rank sets the label to `exceptional` at 98 or above, `rare` at 90 or above, and `ordinary` below 90.
 
 To check the distribution, filter `crossing` to `source = random` with `rarity_percentile` set and group by `rarity`. Older events used fixed odds thresholds. The current weights give about 89.1% ordinary, 7.9% rare, 2.0% exceptional and 1.0% cameo over many trips.
 

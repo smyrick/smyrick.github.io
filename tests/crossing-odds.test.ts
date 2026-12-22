@@ -1,10 +1,10 @@
 import assert from 'node:assert/strict';
 import test from 'node:test';
-import { crossingDraw } from '../src/passage/crossing-draw.js';
+import { crossingDraw } from '../src/passage/crossing-draw.ts';
 import {
     createCrossingOdds,
     crossingRarity,
-} from '../src/passage/crossing-odds.js';
+} from '../src/passage/crossing-odds.ts';
 
 const draws = [
     [17, 15, 14, 12, 9, 10, 8, 6, 5, 4],
@@ -79,8 +79,8 @@ test('rare and exceptional crossings have distinct descriptions', () => {
     );
 });
 
-function combinations(groups) {
-    return groups.reduce(
+function combinations(groups: typeof draws) {
+    return groups.reduce<number[][]>(
         (trips, group) =>
             trips.flatMap((trip) => group.rates.map((_, i) => [...trip, i])),
         [[]]

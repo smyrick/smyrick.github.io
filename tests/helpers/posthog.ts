@@ -1,9 +1,16 @@
+import type { Page } from '@playwright/test';
+
 const origin = 'https://shanemyrick.com';
 const host = 'https://us.i.posthog.com';
 export const tracker = host + '/static/array.js';
 
 // Mirror the local build at its production origin and replace any real token.
-export async function localSite(page, baseURL, configured = true) {
+export async function localSite(
+    page: Page,
+    baseURL: string | undefined,
+    configured = true
+) {
+    if (!baseURL) throw new Error('Playwright preview URL is missing');
     await page.route(origin + '/**', async (route) => {
         const url = new URL(route.request().url());
         const response = await page.request.get(baseURL + url.pathname);

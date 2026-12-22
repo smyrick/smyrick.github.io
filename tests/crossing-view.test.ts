@@ -1,6 +1,6 @@
 import assert from 'node:assert/strict';
 import test from 'node:test';
-import { crossingView, departingFerry } from '../src/passage/crossing-view.js';
+import { crossingView, departingFerry } from '../src/passage/crossing-view.ts';
 
 const desktop = {
     width: 1600,
@@ -36,6 +36,7 @@ test('the ferry frames Home and clears the shore wildlife before Writing', () =>
     const writing = crossingView(1, desktop);
     const ship = { vesselScale: 1.29, wakeLength: 450 };
     const ferry = departingFerry(home, ship, 0);
+    assert.ok(ferry);
     assert.ok(ferry.y > home.horizon && ferry.y < home.height);
     assert.ok(ferry.x - 160 * ferry.size > 0);
     assert.ok(ferry.x + 160 * ferry.size < home.width);

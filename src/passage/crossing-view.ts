@@ -1,14 +1,30 @@
-import { ease } from './easing.js';
+import { ease } from './easing.ts';
 
-const mix = (start, end, t) => start + (end - start) * t;
+interface Viewport {
+    width: number;
+    height: number;
+    small: boolean;
+    unit: number;
+    depth: number;
+}
+
+interface Frame extends Viewport {
+    pan: (...values: number[]) => number;
+    sea: number;
+    horizon: number;
+    scale: number;
+    progress: number;
+}
+
+const mix = (start: number, end: number, t: number) => start + (end - start) * t;
 
 // Each stop frames a nearer part of the same crossing. Derive the entire
 // view from scroll position so reversing or jumping to a section retraces it.
-export function crossingView(progress, viewport) {
+export function crossingView(progress: number, viewport: Viewport) {
     const { width, height, small, unit, depth } = viewport;
     const leg = Math.min(2, Math.floor(progress));
     const t = ease(progress - leg);
-    const pan = (...values) => mix(values[leg], values[leg + 1], t);
+    const pan = (...values: number[]) => mix(values[leg], values[leg + 1], t);
     const scale = small ? Math.min(1.1, height / 1280) : Math.min(1.27, height / 890);
     const sea = small
         ? pan(depth, height * 0.175, height * 0.195, height * 0.21)
@@ -28,7 +44,7 @@ export function crossingView(progress, viewport) {
     };
 }
 
-function skyline({ small, width, height, pan }) {
+function skyline({ small, width, height, pan }: Frame) {
     // The Space Needle marks the approach. Keep its tip below the mobile text.
     const close = small ? Math.min(0.82, height / 3030) : Math.min(0.96, height / 1120);
     return {
@@ -40,11 +56,11 @@ function skyline({ small, width, height, pan }) {
 
 // Let the next subject emerge through the haze as we settle at each stop.
 // It gains full contrast early in the following leg, as it comes closer.
-function visibility(leg) {
+function visibility(leg: number) {
     return 0.56 * ease((leg + 0.45) / 0.45) + 0.44 * ease(leg / 0.4);
 }
 
-function lighthouse({ width, height, small, pan, sea, horizon, scale, progress }) {
+function lighthouse({ width, height, small, pan, sea, horizon, scale, progress }: Frame) {
     const close = small ? Math.min(height * 0.00113, 2.5) : Math.min(height * 0.00233, 2.6);
     const passing = close * 1.38;
     return {
@@ -55,7 +71,7 @@ function lighthouse({ width, height, small, pan, sea, horizon, scale, progress }
     };
 }
 
-function marineLife({ width, small, pan, scale, sea, horizon, progress }) {
+function marineLife({ width, small, pan, scale, sea, horizon, progress }: Frame) {
     const close = scale * (small ? 1.14 : 1.05);
     const depth = pan(0, small ? 0.14 : 0.11, 1, 1.45);
     // Start in the strip of water beyond the ledge and pass below the frame.
@@ -69,7 +85,7 @@ function marineLife({ width, small, pan, scale, sea, horizon, progress }) {
     };
 }
 
-function pierView({ width, height, small, progress, sea, horizon, pan }) {
+function pierView({ width, height, small, progress, sea, horizon, pan }: Frame) {
     const scale = small ? Math.min(1.52, height / 1180) : Math.min(1.31, height / 790);
     // Keep the distant pier clear of the pod and leave room for tail feathers up close.
     const perch = Math.min(width * (small ? 0.808 : 0.902), width - 106 * scale - 10);
@@ -83,7 +99,11 @@ function pierView({ width, height, small, progress, sea, horizon, pan }) {
     };
 }
 
-export function departingFerry(view, { vesselScale, wakeLength }, time) {
+export function departingFerry(
+    view: Frame,
+    { vesselScale, wakeLength }: { vesselScale: number; wakeLength: number },
+    time: number
+) {
     const { progress, width, small, depth, sea, horizon } = view;
     if (progress >= 0.9) return null;
     // Give smaller ferries a closer framing while retaining the class size differences.

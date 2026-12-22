@@ -1,6 +1,6 @@
 import { expect, test } from '@playwright/test';
 import { eventsAt, shared } from './helpers/crossing.js';
-import { localSite } from './helpers/posthog.js';
+import { localSite } from './helpers/posthog.ts';
 
 test('the pageview links to each draw, while a reload preserves only the combination', async ({
     page,
