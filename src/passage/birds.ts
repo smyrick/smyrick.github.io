@@ -1,45 +1,49 @@
-import { Shore } from './shore.js';
+import { Shore } from './shore.ts';
+
+type Brushes = Parameters<typeof Shore.perchedHeron>[0];
 
 // Keep the flight order stable for saved crossings. The log and pier share
 // these close-ups, with the feet at (0, 0) on top of the piling.
-export const birds = [
-    {
-        id: 'gulls',
-        name: 'Glaucous-winged gulls',
-        label: 'Gulls',
-        weight: 54,
-        width: 114,
-        height: 66,
-        scale: 1.92,
-        paint: gull,
-    },
-    {
-        id: 'eagle',
-        name: 'Bald eagle',
-        weight: 16,
-        width: 112,
-        height: 98,
-        scale: 1.86,
-        paint: eagle,
-    },
-    {
-        id: 'geese',
-        name: 'Canada geese',
-        weight: 30,
-        width: 118,
-        height: 94,
-        scale: 1.72,
-        paint: goose,
-    },
-    {
-        ...Shore.wildlife.find((animal) => animal.id === 'heron'),
-        label: 'Heron',
-        scale: 2.12,
-        paint: Shore.perchedHeron,
-    },
-].map((bird) => ({ ...bird, place: 'Sky & pier' }));
+export const birds = (
+    [
+        {
+            id: 'gulls',
+            name: 'Glaucous-winged gulls',
+            label: 'Gulls',
+            weight: 54,
+            width: 114,
+            height: 66,
+            scale: 1.92,
+            paint: gull,
+        },
+        {
+            id: 'eagle',
+            name: 'Bald eagle',
+            weight: 16,
+            width: 112,
+            height: 98,
+            scale: 1.86,
+            paint: eagle,
+        },
+        {
+            id: 'geese',
+            name: 'Canada geese',
+            weight: 30,
+            width: 118,
+            height: 94,
+            scale: 1.72,
+            paint: goose,
+        },
+        {
+            ...Shore.wildlife.find((animal) => animal.id === 'heron')!,
+            label: 'Heron',
+            scale: 2.12,
+            paint: Shore.perchedHeron,
+        },
+    ] as const
+).map((bird) => ({ ...bird, place: 'Sky & pier' }));
 
-function gull({ fill, dot, turn, eye, sway, pale }) {
+function gull({ fill, dot, turn, eye, sway, pale }: Brushes) {
     // Pink legs and a pale grey mantle that continues to the wingtips.
     fill('#a95249', 'M-13 -23L-7 -10L-8 -2L-11 0L2 0L-5 -3L-4 -12L-6 -24Z');
     fill('#f29c78', 'M3 -22L6 -11L5 -3L2 0H17L8 -3L9 -11L10 -23Z');
@@ -63,7 +67,7 @@ function gull({ fill, dot, turn, eye, sway, pale }) {
     });
 }
 
-function eagle(paint) {
+function eagle(paint: Brushes) {
     const { fill, ink, shadow, turn, sway } = paint;
     // The white tail peeks out below the long, folded flight feathers.
     fill('#b6c1c3', 'M-26 -37L-53 -10Q-48 -3 -36 -2L-11 -24Z');
@@ -103,7 +107,7 @@ function eagle(paint) {
     turn(12, -71, 0.06 * sway, () => eagleHead(paint));
 }
 
-function eagleHead({ fill, dot, ink, pale }) {
+function eagleHead({ fill, dot, ink, pale }: Brushes) {
     fill(
         '#fff5dc',
         'M-10 -66C1 -75 -1 -92 16 -94Q29 -96 34 -85L32 -77Q23 -74 27 -58L23 -61L22 -57L16 -63L15 -59L8 -65L6 -62L3 -67L-3 -64L-2 -69Z'
@@ -127,7 +131,7 @@ function eagleHead({ fill, dot, ink, pale }) {
     fill('#965128', 'M31 -83Q35 -83 35 -81L31 -82Z');
 }
 
-function goose({ fill, turn, dot, ink, pale, sway }) {
+function goose({ fill, turn, dot, ink, pale, sway }: Brushes) {
     fill(ink, 'M-13 -23L-7 -10L-9 -3L-13 0H2L-6 -4L-4 -11L-5 -25ZM3 -25L6 -10L4 -4L2 -1L18 0L9 -5L11 -19Z');
     fill('#b88a60', 'M-45 -39Q-20 -47 7 -51L26 -55Q41 -43 29 -28Q20 -16 1 -17Q-21 -18 -45 -39Z');
     fill('#e5c299', 'M-34 -33Q16 -6 30 -43L28 -51L36 -44Q40 -17 1 -17L-12 -20Z');

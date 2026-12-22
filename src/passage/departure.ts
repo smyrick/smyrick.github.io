@@ -1,7 +1,18 @@
+import type { ArtTools, Stamp } from './art-tools.ts';
+import type { Frame, Observer } from './frame.ts';
 import { departingFerry } from './crossing-view.ts';
 import { ease } from './easing.ts';
 
-export function renderHome(art, frame, observe) {
+interface Departure extends Pick<ArtTools, 'ctx' | 'at'> {
+    wake: Stamp;
+    ferry: Stamp;
+    trees: Stamp;
+    flight(bird: Frame['bird'], time: number): void;
+    vesselScale: number;
+    wakeLength: number;
+}
+
+export function renderHome(art: Departure, frame: Frame, observe: Observer) {
     const { view, time } = frame;
     if (view.progress >= 1) return;
     const boat = departingFerry(view, art, time);
@@ -13,7 +24,11 @@ export function renderHome(art, frame, observe) {
     renderFlyingBird(art, frame, observe);
 }
 
-function renderFerry({ ctx, at, wake, ferry }, boat, time) {
+function renderFerry(
+    { ctx, at, wake, ferry }: Departure,
+    boat: NonNullable<ReturnType<typeof departingFerry>>,
+    time: number
+) {
     at(boat.x, boat.y, boat.size, () => {
         ctx.rotate(0.009 * Math.sin(1.5 * time));
         ctx.globalAlpha = 0.86;
@@ -23,14 +38,17 @@ function renderFerry({ ctx, at, wake, ferry }, boat, time) {
     });
 }
 
-function renderTrees({ at, trees }, { width, height, fullHeight, progress, small }) {
+function renderTrees(
+    { at, trees }: Departure,
+    { width, height, fullHeight, progress, small }: Frame['view']
+) {
     const scale = Math.min(height / 1050, 1.3);
     const opening = width * 0.72 * ease(progress * 1.86) + (small ? 125 : 0);
     trees(-opening, fullHeight, small ? 0.77 : 1, scale);
     at(width + opening, fullHeight, -0.91, () => trees(0, 0), scale * 0.97);
 }
 
-function renderFlyingBird({ ctx, at, flight }, { view, time, bird }, observe) {
+function renderFlyingBird({ ctx, at, flight }: Departure, { view, time, bird }: Frame, observe: Observer) {
     const { progress, small, unit, width, height, bioBottom, horizon } = view;
     const opacity = 1 - ease(progress * 1.22);
     if (!opacity) return;

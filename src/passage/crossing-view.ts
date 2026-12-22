@@ -20,7 +20,7 @@ const mix = (start: number, end: number, t: number) => start + (end - start) * t
 
 // Each stop frames a nearer part of the same crossing. Derive the entire
 // view from scroll position so reversing or jumping to a section retraces it.
-export function crossingView(progress: number, viewport: Viewport) {
+export function crossingView<T extends Viewport>(progress: number, viewport: T) {
     const { width, height, small, unit, depth } = viewport;
     const leg = Math.min(2, Math.floor(progress));
     const t = ease(progress - leg);

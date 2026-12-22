@@ -1,10 +1,10 @@
-export function cutOutLedge(painting) {
+export function cutOutLedge(painting: HTMLImageElement) {
     // The log keeps the full painting. In the scene, follow the palm, boots
     // and paws so the existing basalt, grass and highlights show through.
     const sunlit = document.createElement('canvas');
     sunlit.width = painting.naturalWidth;
     sunlit.height = painting.naturalHeight;
-    const day = sunlit.getContext('2d');
+    const day = sunlit.getContext('2d')!;
     day.scale(sunlit.width / 1536, sunlit.height / 1024);
     day.clip(
         new Path2D(

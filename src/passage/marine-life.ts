@@ -1,5 +1,22 @@
+import type { ArtTools } from './art-tools.ts';
+import type { Frame, Observer } from './frame.ts';
+
+interface MarineTools extends ArtTools {
+    scatter(count: number, draw: (i: number) => void): void;
+    deep: string;
+    light: string;
+    fir: string;
+}
+
+type MarineArt = ReturnType<typeof createMarineLife>;
+interface Position {
+    x: number;
+    y: number;
+    scale: number;
+    far: number;
+}
 // The scene and portraits use the same cached artwork. Only the scene reports a sighting.
-export function createMarineLife(art) {
+export function createMarineLife(art: MarineTools) {
     const orca = createOrca(art);
     const seal = createSeal(art);
     const flukes = createFlukes(art);
@@ -9,7 +26,7 @@ export function createMarineLife(art) {
         orca,
         seal,
         flukes,
-        portrait(subject) {
+        portrait(subject: Frame['marine']) {
             if (subject === 'orcas') {
                 orca(211, 90, 0.42);
                 orca(121, 158, 0.61);
@@ -21,7 +38,7 @@ export function createMarineLife(art) {
     };
 }
 
-function createOrca({ plate, scatter, opacity, rand, wave, deep, light, fill, line, circle }) {
+function createOrca({ plate, scatter, opacity, rand, wave, deep, light, fill, line, circle }: MarineTools) {
     return plate(-235, -200, 470, 253, 1.35, () => {
         scatter(110, () => {
             opacity(rand(0.17, 0.67));
@@ -44,7 +61,7 @@ function createOrca({ plate, scatter, opacity, rand, wave, deep, light, fill, li
     });
 }
 
-function createSeal({ plate, fill, circle, light, line, rand, wave, fir }) {
+function createSeal({ plate, fill, circle, light, line, rand, wave, fir }: MarineTools) {
     return plate(-144, -152, 302, 186, 1.6, () => {
         fill(
             '#1a2236',
@@ -67,7 +84,7 @@ function createSeal({ plate, fill, circle, light, line, rand, wave, fir }) {
     });
 }
 
-function createFlukes({ plate, at, fill, line, rand, wave, light, fir, circle }) {
+function createFlukes({ plate, at, fill, line, rand, wave, light, fir, circle }: MarineTools) {
     return plate(-245, -202, 490, 260, 1.5, () => {
         for (const sign of [-1, 1])
             at(
@@ -98,7 +115,7 @@ function createFlukes({ plate, at, fill, line, rand, wave, light, fir, circle })
     });
 }
 
-export function renderTalks(art, { view, time, marine }, observe) {
+export function renderTalks(art: MarineArt, { view, time, marine }: Frame, observe: Observer) {
     const { opacity, scale, far } = view.marine;
     if (!opacity || view.progress >= 3) return;
     const x = view.marine.x + 15 * scale * Math.sin(time * 0.32);
@@ -110,7 +127,7 @@ export function renderTalks(art, { view, time, marine }, observe) {
     observe?.rendered('marine');
 }
 
-const swimmers = {
+const swimmers: Record<Frame['marine'], (art: MarineArt, position: Position, time: number) => void> = {
     orcas({ orca }, { x, y, scale, far }, time) {
         orca(x + scale * 224, far + scale * Math.sin(time), 0.44 * scale);
         orca(x, y, scale);

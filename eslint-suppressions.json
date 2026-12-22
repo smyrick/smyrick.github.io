@@ -1,5 +1,5 @@
 {
-  "src/passage/ferries.js": {
+  "src/passage/ferries.ts": {
     "complexity": {
       "count": 1
     },
@@ -30,7 +30,7 @@
       "count": 1
     }
   },
-  "src/passage/shore.js": {
+  "src/passage/shore.ts": {
     "complexity": {
       "count": 1
     },

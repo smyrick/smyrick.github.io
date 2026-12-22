@@ -1,3 +1,8 @@
+import type { ArtTools } from './art-tools.ts';
+
+interface Trees extends Pick<ArtTools, 'at' | 'fill' | 'rand'> {
+    pine(x: number, y: number, height: number, color: string): void;
+}
 // Uneven, overlapping boughs keep the crowns legible from across the water.
 // Each tree is anchored at the foot of its trunk, 100 units below its tip.
 const crown =
@@ -25,7 +30,10 @@ const tallFir =
     'L-11 -61 -9 -64 -14 -63 -7 -68 -3 -74 -10 -70 -8 -73 -11 -72 ' +
     'L-5 -77 -2 -82 -7 -79 -6 -81 -8 -81 -2 -87 -5 -85 -1 -92 -4 -90Z';
 
-export function drawIslandFirs({ at, fill, pine, rand }, { distantFir, fir, deep }) {
+export function drawIslandFirs(
+    { at, fill, pine, rand }: Trees,
+    { distantFir, fir, deep }: Record<'distantFir' | 'fir' | 'deep', string>
+) {
     // A low, fine-textured stand behind three groups of larger firs.
     for (let i = 0; i < 70; i++) {
         const x = rand(-411, -103);
@@ -34,7 +42,7 @@ export function drawIslandFirs({ at, fill, pine, rand }, { distantFir, fir, deep
     }
     pine(-295, -32, 93, distantFir);
     pine(-165, -39, 97, distantFir);
-    const tree = (x, height, spread) => {
+    const tree = (x: number, height: number, spread: number) => {
         const shape = height > 120 ? tallFir : crown;
         at(x, -32, (height * spread) / 100, () => fill(fir, shape), height / 100);
     };

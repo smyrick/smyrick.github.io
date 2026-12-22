@@ -1,7 +1,14 @@
+import type { ArtTools, Stamp } from './art-tools.ts';
+import type { Frame, Observer } from './frame.ts';
 import { ease } from './easing.ts';
-import { Shore } from './shore.js';
+import { Shore } from './shore.ts';
 
-export function renderWriting(art, frame, observe) {
+interface Lighthouse extends Pick<ArtTools, 'ctx' | 'at' | 'fill' | 'circle'> {
+    beacon: Stamp;
+    halo(x: number, y: number, radius: number, color: string): void;
+}
+
+export function renderWriting(art: Lighthouse, frame: Frame, observe: Observer) {
     const { island, progress } = frame.view;
     if (progress >= 2) return;
     art.at(island.x, island.y, island.scale, () => {
@@ -11,7 +18,7 @@ export function renderWriting(art, frame, observe) {
     });
 }
 
-function renderShore(ctx, frame, observe) {
+function renderShore(ctx: CanvasRenderingContext2D, frame: Frame, observe: Observer) {
     const { view, shore, cameo, motionTime, lighting } = frame;
     ctx.globalAlpha = view.island.wildlife;
     Shore.habitat(ctx, shore, motionTime, lighting, cameo);
@@ -22,7 +29,7 @@ function renderShore(ctx, frame, observe) {
     }
 }
 
-function renderBeam({ ctx, at, fill, halo, circle }, { view, time, dusk }) {
+function renderBeam({ ctx, at, fill, halo, circle }: Lighthouse, { view, time, dusk }: Frame) {
     at(0, -234, 1, () => {
         ctx.rotate(0.09 * Math.sin(time * 0.46));
         const beam = ctx.createLinearGradient(0, 0, 440, 0);

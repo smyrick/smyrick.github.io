@@ -1,4 +1,11 @@
-import { Shore } from './shore.js';
+import type { ArtTools } from './art-tools.ts';
+import type { Frame, Observer } from './frame.ts';
+import { Shore } from './shore.ts';
+
+interface PierTools extends ArtTools {
+    rect(color: string, x: number, y: number, width: number, height: number): void;
+    clip(path: Path2D): void;
+}
 
 // Distance from the perch, exposed height, perspective scale and water depth.
 const piles = [
@@ -11,7 +18,7 @@ const piles = [
     [122, 109, 1.19, 0.879],
 ];
 
-export function createPier(art) {
+export function createPier(art: PierTools) {
     const { at, plate, rand, ctx } = art;
     const posts = piles.map(([offset, height, size, depth]) => {
         const h = height / size;
@@ -23,7 +30,11 @@ export function createPier(art) {
     return { posts, ctx, at };
 }
 
-export function renderSites(pier, { view, time, bird }, observe) {
+export function renderSites(
+    pier: ReturnType<typeof createPier>,
+    { view, time, bird }: Frame,
+    observe: Observer
+) {
     const { x: perch, scale, horizon, depth, opacity } = view.pier;
     if (!opacity) return;
     const { ctx, posts, at } = pier;
@@ -43,7 +54,7 @@ export function renderSites(pier, { view, time, bird }, observe) {
     ctx.restore();
 }
 
-function paintPile(art, h) {
+function paintPile(art: PierTools, h: number) {
     const { at, fill, clip } = art;
     reflections(art);
     at(0, -h, 1, () => {
@@ -67,7 +78,7 @@ function paintPile(art, h) {
     }
 }
 
-function reflections({ wave, rand, opacity }) {
+function reflections({ wave, rand, opacity }: PierTools) {
     for (let i = 0; i < 41; i++) {
         const y = rand(3, 186);
         const x = rand(-24, 24) + Math.sin(y * 0.07) * y * 0.035;
@@ -77,7 +88,7 @@ function reflections({ wave, rand, opacity }) {
     opacity(1);
 }
 
-function timber({ fill, line, rect, rand, opacity }, h) {
+function timber({ fill, line, rect, rand, opacity }: PierTools, h: number) {
     fill('#6a4050', 'M-33 0L-6 0L-8 19L-14 26L-9 40L-19 88L-21 154L-35 184Z');
     fill('#b35a49', 'M-38 -10L-24 -12L-25 18L-22 22L-31 142L-40 201Z');
     fill('#f7b06c', 'M-35 3L-28 -1L-30 39L-33 74Z');
@@ -99,7 +110,7 @@ function timber({ fill, line, rect, rand, opacity }, h) {
     }
 }
 
-function barnacles({ rand, circle }, h) {
+function barnacles({ rand, circle }: PierTools, h: number) {
     for (let i = 0; i < 100; i++) {
         const x = rand(-34, 34);
         const y = h - rand() ** 2 * 68;

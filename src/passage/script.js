@@ -1,21 +1,22 @@
+import { fleet } from './fleet.ts';
 import { capture } from '../scripts/analytics.ts';
-import { drawFlight } from './bird-flight.js';
-import { birds } from './birds.js';
+import { drawFlight } from './bird-flight.ts';
+import { birds } from './birds.ts';
 import { copyScene } from './copy-scene.ts';
 import { observeCrossing } from './crossing-analytics.ts';
-import { fillCatalog, markSightings } from './crossing-catalog.js';
+import { fillCatalog, markSightings } from './crossing-catalog.ts';
 import { crossingDraw, drawTrip } from './crossing-draw.ts';
 import { createCrossingOdds } from './crossing-odds.ts';
 import { crossingView } from './crossing-view.ts';
-import { renderHome } from './departure.js';
+import { renderHome } from './departure.ts';
 import { clamp, ease } from './easing.ts';
-import { FerryArt } from './ferries.js';
-import { drawIslandFirs } from './island-firs.js';
-import { renderWriting } from './lighthouse.js';
-import { createMarineLife, renderTalks } from './marine-life.js';
-import { createPier, renderSites } from './pier.js';
-import { drawLandmarks } from './seattle-landmarks.js';
-import { Shore } from './shore.js';
+import { FerryArt } from './ferries.ts';
+import { drawIslandFirs } from './island-firs.ts';
+import { renderWriting } from './lighthouse.ts';
+import { createMarineLife, renderTalks } from './marine-life.ts';
+import { createPier, renderSites } from './pier.ts';
+import { drawLandmarks } from './seattle-landmarks.ts';
+import { Shore } from './shore.ts';
 import { SeattleSky } from './sky.js';
 import { PassageSound } from './sound.js';
 
@@ -41,20 +42,6 @@ let lastStop = '',
 const sky = SeattleSky.connect(requestPaint, reduce);
 const soundtrack = PassageSound.connect();
 
-// The weights are for this illustration, independent of actual WSF assignments.
-// Name, class, draw weight, and WSDOT VesselWatch abbreviation.
-const fleet = [
-    ['Tacoma', 'Jumbo Mark II', 17, 'TAC'],
-    ['Wenatchee', 'Jumbo Mark II', 15, 'WEN'],
-    ['Puyallup', 'Jumbo Mark II', 14, 'PUY'],
-    ['Chimacum', 'Olympic', 12, 'CHI'],
-    ['Suquamish', 'Olympic', 9, 'SUQ'],
-    ['Tokitae', 'Olympic', 10, 'TOK'],
-    ['Samish', 'Olympic', 8, 'SAM'],
-    ['Salish', 'Kwa-di Tabil', 6, 'SAL'],
-    ['Kennewick', 'Kwa-di Tabil', 5, 'KEN'],
-    ['Chetzemoka', 'Kwa-di Tabil', 4, 'CHZ'],
-];
 const swimmers = [
     ['Orca pair', 32],
     ['Harbor seals', 54],

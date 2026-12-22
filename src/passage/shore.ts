@@ -1,148 +1,31 @@
-import { cutOutLedge } from './ledge.js';
+import { profiles } from './wildlife.ts';
+import { cutOutLedge } from './ledge.ts';
 import ledgeUrl from './ledge.webp?url';
 
 // The ledge and shoreline share the same hand-drawn profiles and landscape palette.
 export const Shore = (() => {
-    // Local coordinates are relative to the foot of the lighthouse. Keep the
-    // wildlife on the same moving plane as the island, with a habitat per species.
-    const wildlife = [
-        {
-            id: 'fox',
-            weight: 13,
-            name: 'Red fox',
-            place: 'In the coastal grass',
-            x: -106,
-            y: -43,
-            scale: 0.54,
-            width: 120,
-            height: 62,
-            paint: fox,
-        },
-        {
-            id: 'heron',
-            weight: 19,
-            name: 'Great blue heron',
-            place: 'Wading in the shallows',
-            x: -102,
-            y: 9,
-            scale: 0.78,
-            width: 86,
-            height: 87,
-            paint: heron,
-        },
-        {
-            id: 'bear',
-            weight: 6,
-            name: 'American black bear',
-            place: 'At the forest edge',
-            x: -101,
-            y: -38,
-            scale: 0.77,
-            width: 119,
-            height: 66,
-            paint: bear,
-        },
-        {
-            id: 'puffin',
-            weight: 5,
-            name: 'Tufted puffin',
-            place: 'On the outer rocks',
-            x: -43,
-            y: -11,
-            scale: 0.47,
-            width: 74,
-            height: 68,
-            paint: puffin,
-        },
-        {
-            id: 'otter',
-            weight: 14,
-            name: 'North American river otter',
-            place: 'Swimming in the cove',
-            x: -110,
-            y: 26,
-            scale: 0.6,
-            width: 129,
-            height: 39,
-            paint: otter,
-        },
-        {
-            id: 'owl',
-            weight: 3,
-            name: 'Snowy owl',
-            place: 'On a high snag',
-            x: -116,
-            y: -156,
-            scale: 0.48,
-            width: 66,
-            height: 76,
-            paint: owl,
-        },
-        {
-            id: 'raccoon',
-            weight: 11,
-            name: 'Raccoon',
-            place: 'By the tide pools',
-            x: -65,
-            y: -12,
-            scale: 0.49,
-            width: 124,
-            height: 57,
-            paint: raccoon,
-        },
-        {
-            id: 'jay',
-            weight: 10,
-            name: 'Steller’s jay',
-            place: 'Among the firs',
-            x: -113,
-            y: -114,
-            scale: 0.44,
-            width: 107,
-            height: 74,
-            paint: jay,
-        },
-        {
-            id: 'deer',
-            weight: 15,
-            name: 'Black-tailed deer',
-            place: 'In the clearing',
-            x: -107,
-            y: -41,
-            scale: 0.72,
-            width: 104,
-            height: 98,
-            paint: deer,
-        },
-        {
-            id: 'marmot',
-            weight: 4,
-            name: 'Olympic marmot',
-            place: 'On a rocky outcrop',
-            x: -48,
-            y: -25,
-            scale: 0.47,
-            width: 86,
-            height: 66,
-            paint: marmot,
-        },
-    ];
+    const painters = { fox, heron, bear, puffin, otter, owl, raccoon, jay, deer, marmot };
+    const wildlife = profiles.map((animal) => ({ ...animal, paint: painters[animal.id] }));
+    type Animal = (typeof wildlife)[number];
+    type Portrait = Pick<Animal, 'paint' | 'width' | 'height'>;
+    type Brushes = ReturnType<typeof brushes>;
+    type Context = CanvasRenderingContext2D;
 
     // Reuse the same outlines for the animated landscape and the field guide.
-    const paths = new Map();
-    function brushes(ctx, time) {
-        function fill(color, data) {
+    const paths = new Map<string, Path2D>();
+    function brushes(ctx: Context, time: number) {
+        function fill(color: string, data: string) {
             if (!paths.has(data)) paths.set(data, new Path2D(data));
             ctx.fillStyle = color;
-            ctx.fill(paths.get(data));
+            ctx.fill(paths.get(data)!);
         }
-        function dot(color, x, y, r) {
+        function dot(color: string, x: number, y: number, r: number) {
             ctx.fillStyle = color;
             ctx.beginPath();
             ctx.arc(x, y, r, 0, 2 * Math.PI);
             ctx.fill();
         }
-        function turn(x, y, angle, draw) {
+        function turn(x: number, y: number, angle: number, draw: () => void) {
             ctx.save();
             ctx.translate(x, y);
             ctx.rotate(angle);
@@ -154,13 +37,13 @@ export const Shore = (() => {
             pale = '#ffedc5',
             shadow = '#322538';
         const sway = Math.sin(time * 1.65);
-        function eye(x, y) {
+        function eye(x: number, y: number) {
             dot(ink, x, y, 1.55);
             dot(pale, x + 0.38, y - 0.4, 0.51);
         }
         return { fill, dot, turn, eye, sway, ink, pale, shadow };
     }
-    function fox({ fill, dot, eye, turn, sway, ink, pale, shadow }) {
+    function fox({ fill, dot, eye, turn, sway, ink, pale, shadow }: Brushes) {
         // White-tipped brush, black stockings and a sharply tapered muzzle.
         turn(-18, -23, 0.1 * sway, () => {
             fill('#b04129', 'M-15 -27Q-25 -33 -30 -20Q-36 -10 -56 -16Q-46 0 -28 -7Q-20 -11 -15 -27');
@@ -185,7 +68,7 @@ export const Shore = (() => {
             dot(ink, 49, -39, 1.9);
         });
     }
-    function bear({ fill, dot, eye, turn, sway, ink, shadow }) {
+    function bear({ fill, dot, eye, turn, sway, ink, shadow }: Brushes) {
         fill(ink, 'M-40 -29L-36 -2H-21L-26 -7L-15 -28M15 -28L26 -5L37 -4L29 -10L27 -31Z');
         fill(
             '#293047',
@@ -211,7 +94,7 @@ export const Shore = (() => {
             dot(ink, 54, -34, 2.7);
         });
     }
-    function deer({ fill, dot, eye, turn, sway, ink, pale, shadow }) {
+    function deer({ fill, dot, eye, turn, sway, ink, pale, shadow }: Brushes) {
         fill(shadow, 'M-33 -42L-38 -22L-36 -4H-32L-32 -21L-18 -37ZM7 -40L9 -3L14 -2L13 -39Z');
         fill(
             '#ac5d37',
@@ -235,7 +118,7 @@ export const Shore = (() => {
             dot(ink, 46, -68, 2);
         });
     }
-    function heron({ fill, eye, turn, sway, ink, pale }) {
+    function heron({ fill, eye, turn, sway, ink, pale }: Brushes) {
         fill('#eeaa55', 'M-10 -30L-11 -16L-13 0H-10L-9 -17L-6 -31ZM2 -27L6 -14L5 0H7L9 -15L6 -31Z');
         fill('#53738a', 'M-31 -27Q-17 -46 4 -45L14 -52Q21 -38 9 -27Q-3 -20 -20 -28Z');
         fill('#253452', 'M-34 -25Q-24 -33 -10 -36L5 -38Q-2 -30 -23 -27L-19 -30Z');
@@ -249,7 +132,7 @@ export const Shore = (() => {
             eye(15, -75);
         });
     }
-    function puffin({ fill, dot, eye, turn, sway, ink, pale }) {
+    function puffin({ fill, dot, eye, turn, sway, ink, pale }: Brushes) {
         fill('#f68026', 'M-9 -11L-9 -1H4L-4 -5L0 -13ZM3 -12L4 -2L15 -1L9 -5L10 -13Z');
         fill(ink, 'M-31 -13L-21 -23Q-25 -49 -3 -52L10 -44Q21 -25 6 -9Q-9 -6 -15 -14Z');
         fill(pale, 'M8 -43Q23 -28 8 -12Q0 -6 -8 -13L-3 -35Z');
@@ -264,7 +147,7 @@ export const Shore = (() => {
             eye(7, -48);
         });
     }
-    function owl({ fill, dot, turn, sway, ink, pale }) {
+    function owl({ fill, dot, turn, sway, ink, pale }: Brushes) {
         fill('#a99286', 'M-9 -15L-10 0L-2 -1L0 -16ZM5 -14L4 0L13 -1L11 -14Z');
         fill('#c4c7c7', 'M-23 -1L-19 -32Q-19 -62 6 -49Q28 -42 17 -13Q12 -4 1 -4L-11 -10Z');
         fill(pale, 'M-16 -44Q7 -58 19 -40Q27 -9 5 -6L-3 -8L-4 -30Z');
@@ -282,7 +165,7 @@ export const Shore = (() => {
             fill(ink, 'M-2 -49L5 -49L1 -42Z');
         });
     }
-    function jay({ fill, dot, turn, sway, ink }) {
+    function jay({ fill, dot, turn, sway, ink }: Brushes) {
         fill(ink, 'M-5 -29L-11 -6L-5 -6L-7 -10L0 -26ZM6 -28L7 -4L15 -2L10 -7L10 -26Z');
         turn(-9, -26, 0.12 * sway, () => fill('#215094', 'M-8 -37L-50 -7L-45 1L-4 -24Z'));
         fill('#2362a7', 'M-29 -18Q-21 -36 6 -50L25 -39Q18 -10 -9 -23Z');
@@ -295,7 +178,7 @@ export const Shore = (() => {
             dot(ink, 23, -51, 1.25);
         });
     }
-    function otter({ fill, dot, eye, turn, sway, ink, pale }) {
+    function otter({ fill, dot, eye, turn, sway, ink, pale }: Brushes) {
         fill('#683838', 'M-58 -4Q-41 -5 -26 -14Q-11 -22 13 -13L27 -22L42 -12L45 -3L34 -1H-36Z');
         fill('#ae6440', 'M-44 -6Q-21 -24 8 -15Q-11 -15 -19 -8Z');
         turn(25, -10, 0.08 * sway, () => {
@@ -309,7 +192,7 @@ export const Shore = (() => {
         });
         fill('#a9e4d7', 'M-62 -4L-22 -5L-33 -2L11 -3L-11 0H-43ZM23 -1L55 -4L65 -2L37 0Z');
     }
-    function raccoon({ fill, dot, turn, sway, ink, pale }) {
+    function raccoon({ fill, dot, turn, sway, ink, pale }: Brushes) {
         turn(-25, -25, 0.09 * sway, () => {
             fill('#a4826b', 'M-21 -35Q-31 -41 -40 -22Q-42 -15 -57 -17Q-64 -4 -45 -4Q-35 -4 -18 -26Z');
             fill(
@@ -331,7 +214,7 @@ export const Shore = (() => {
             dot(ink, 35, -21, 3.3);
         });
     }
-    function marmot({ fill, dot, eye, turn, sway, ink, pale }) {
+    function marmot({ fill, dot, eye, turn, sway, ink, pale }: Brushes) {
         fill('#583744', 'M-20 -23Q-27 -8 -40 -7Q-34 2 -13 -3L23 -1L14 -10Z');
         fill('#9d6643', 'M-25 -5Q-30 -22 -16 -34L-8 -49L15 -40Q28 -12 9 -4Z');
         fill('#d09558', 'M-21 -31L-7 -47L4 -39Q-10 -30 -12 -20Q-29 -16 -24 -8Z');
@@ -346,7 +229,15 @@ export const Shore = (() => {
             dot(ink, 29, -47, 2.5);
         });
     }
-    function drawAnimal(ctx, animal, x, y, scale, time, lighting = 0) {
+    function drawAnimal(
+        ctx: Context,
+        animal: Portrait,
+        x: number,
+        y: number,
+        scale: number,
+        time: number,
+        lighting = 0
+    ) {
         ctx.save();
         ctx.translate(x, y);
         ctx.scale(scale, scale);
@@ -355,7 +246,7 @@ export const Shore = (() => {
         animal.paint(brushes(ctx, time));
         ctx.restore();
     }
-    function habitat(ctx, animal, time, lighting, withPeople) {
+    function habitat(ctx: Context, animal: Animal, time: number, lighting: number, withPeople: boolean) {
         const { id, scale } = animal;
         const water = id === 'heron' || id === 'otter';
         const perch = id === 'owl' || id === 'jay';
@@ -395,7 +286,7 @@ export const Shore = (() => {
         }
         ctx.restore();
     }
-    function portrait(ctx, animal) {
+    function portrait(ctx: Context, animal: Portrait) {
         const { width, height } = ctx.canvas;
         const scale = 0.89 * Math.min(width / animal.width, height / animal.height);
         drawAnimal(ctx, animal, width / 2, (height + animal.height * scale) / 2, scale, 0);
@@ -409,15 +300,15 @@ export const Shore = (() => {
         load: loadCameo,
         draw: drawCameo,
     };
-    let painting, sunlit, moonlit;
-    function loadCameo(repaint) {
+    let painting: HTMLImageElement, sunlit: HTMLCanvasElement, moonlit: HTMLCanvasElement;
+    function loadCameo(repaint: () => void) {
         if (painting) return;
         painting = new Image();
         painting.onload = () => {
             sunlit = cutOutLedge(painting);
             // Copy the canvas dimensions. The pixels are painted separately below.
-            moonlit = sunlit.cloneNode();
-            const ctx = moonlit.getContext('2d');
+            moonlit = sunlit.cloneNode() as HTMLCanvasElement;
+            const ctx = moonlit.getContext('2d')!;
             ctx.drawImage(sunlit, 0, 0);
             // Cool the boots into the island's shadow, keeping the faces readable.
             const { width, height } = cameo;
@@ -440,7 +331,7 @@ export const Shore = (() => {
         };
         painting.src = ledgeUrl;
     }
-    function drawCameo(ctx, x, y, scale, time, lighting) {
+    function drawCameo(ctx: Context, x: number, y: number, scale: number, time: number, lighting: number) {
         if (!moonlit) return false;
         const { width, height, seat } = cameo;
         ctx.save();
@@ -479,13 +370,13 @@ export const Shore = (() => {
         ctx.restore();
         return true;
     }
-    function perchedHeron(paint) {
+    function perchedHeron(paint: Brushes) {
         heron(paint);
         paint.fill('#f9bc69', 'M-13 -2L-10 -2L-7 -1L-3 1L-11 0L-17 1Z M5 -2H7L16 0L8 0L5 1L1 0Z');
         paint.fill('#314460', 'M-29 -26L-36 -26L-30 -29L-33 -29L-20 -33L-7 -34L-28 -25L-24 -28Z');
         paint.fill('#8eaab7', 'M-4 -39Q-14 -33 -24 -33Q-13 -36 -8 -41L-12 -37Z M-18 -38Q-11 -45 2 -42Z');
     }
-    function perch(ctx, bird, time) {
+    function perch(ctx: Context, bird: Pick<Portrait, 'paint'>, time: number) {
         bird.paint(brushes(ctx, time));
     }
     return { wildlife, cameo, habitat, portrait, perchedHeron, perch };

@@ -1,13 +1,26 @@
+import type { ArtTools } from './art-tools.ts';
+
+interface Sketch extends Pick<ArtTools, 'fill' | 'line' | 'at' | 'circle'> {
+    rect(color: string, x: number, y: number, width: number, height: number): void;
+}
+export interface Palette {
+    day: boolean;
+    fir: string;
+    peach: string;
+    glow: string;
+    deep: string;
+    harbor: string;
+}
 // Looking east across Elliott Bay. Compress the gaps between neighborhoods
 // to keep Seattle Center and Pioneer Square in the same view on a phone.
-export function drawLandmarks(art, palette) {
+export function drawLandmarks(art: Sketch, palette: Palette) {
     art.at(-99, -40, 1, () => scienceCenter(art, palette));
     art.at(0, -312, 0.81, () => spaceNeedle(art, palette));
     art.at(249, 0, 1, () => columbiaCenter(art, palette));
     art.at(333, 0, 1, () => smithTower(art, palette));
 }
 
-function spaceNeedle({ at, fill, rect, line, circle }, { day, fir, peach, glow }) {
+function spaceNeedle({ at, fill, rect, line, circle }: Sketch, { day, fir, peach, glow }: Palette) {
     fill(
         fir,
         'M-2 0L0 -47 2 0Z M-5 -4H5V6H-5Z M-20 7L-9 1H9L20 7V10H-20Z M-43 19L-22 10H22L43 19Z M-42 21H42L36 26H-36Z M-34 27H34L27 43H-27Z M-27 45H27L15 54H-15Z'
@@ -36,7 +49,7 @@ function spaceNeedle({ at, fill, rect, line, circle }, { day, fir, peach, glow }
     circle('#ca4532', 0, -48, 2.3);
 }
 
-function scienceCenter({ at, fill, line, rect }, { day, fir, harbor, peach }) {
+function scienceCenter({ at, fill, line, rect }: Sketch, { day, fir, harbor, peach }: Palette) {
     // Five open lattice towers above the low pavilions and Laser Dome.
     const porcelain = day ? '#fff7da' : '#ffdda1';
     const shadow = day ? '#53909a' : '#ad646a';
@@ -62,7 +75,7 @@ function scienceCenter({ at, fill, line, rect }, { day, fir, harbor, peach }) {
     for (let x = -49; x < 56; x += 9) line(peach, `M${x} 3v-11l4 -5 4 5v11`, 2);
 }
 
-function columbiaCenter({ rect, line, at }, { day, fir, deep, glow, peach, harbor }) {
+function columbiaCenter({ rect, line, at }: Sketch, { day, fir, deep, glow, peach, harbor }: Palette) {
     // Three interlocking volumes. Narrow horizontal bands follow the dark,
     // concave glass on the west face, with a sliver of reflected sky at left.
     const glass = day ? '#1a4c59' : '#292341';
@@ -86,7 +99,7 @@ function columbiaCenter({ rect, line, at }, { day, fir, deep, glow, peach, harbo
     }
 }
 
-function smithTower({ fill, rect, line, circle }, { day, peach, fir, deep, glow }) {
+function smithTower({ fill, rect, line, circle }: Sketch, { day, peach, fir, deep, glow }: Palette) {
     // Terra-cotta base, narrower shaft, observation balcony and tiled pyramid.
     const tile = day ? '#ffe7bf' : '#efaa83';
     const shade = day ? '#82a9a4' : '#835776';

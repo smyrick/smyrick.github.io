@@ -1,22 +1,9 @@
+import { classes, type fleet } from './fleet.ts';
+
 // Original side elevations based on the three WSF VesselWatch class profiles.
 // Coordinates run from 0 to 540 along the waterline. Both ends have a wheelhouse.
 export const FerryArt = (() => {
-    const classes = {
-        'Jumbo Mark II': {
-            scale: 1.29,
-            clue: 'Two long rows of car-deck openings run almost the full length of the low, broad hull.',
-        },
-        Olympic: {
-            scale: 1.04,
-            clue: 'The passenger decks rise in steps. Look for the orange rescue boat near the waterline.',
-        },
-        'Kwa-di Tabil': {
-            scale: 0.82,
-            clue: 'Tall wheelhouses rise above a low, open center deck on these smaller ferries.',
-        },
-    };
-
-    function draw(ctx, [name, kind, , code], day) {
+    function draw(ctx: CanvasRenderingContext2D, [name, kind, , code]: (typeof fleet)[number], day: boolean) {
         const white = day ? '#fffaf0' : '#e8d9ca';
         const shade = day ? '#b1cecc' : '#8e93a7';
         const green = day ? '#00634e' : '#0b514b';
@@ -25,26 +12,26 @@ export const FerryArt = (() => {
         const light = day ? '#ffe4a6' : '#ffcb70';
         // A stable pattern of lit windows for each sister ship, independent of the scene draws.
         const pattern = parseInt(code, 36);
-        const box = (color, x, y, w, h) => {
+        const box = (color: string, x: number, y: number, w: number, h: number) => {
             ctx.fillStyle = color;
             ctx.fillRect(x, y, w, h);
         };
-        const shape = (color, path) => {
+        const shape = (color: string, path: string) => {
             ctx.fillStyle = color;
             ctx.fill(new Path2D(path));
         };
-        const stroke = (color, path, width = 1.4) => {
+        const stroke = (color: string, path: string, width = 1.4) => {
             ctx.strokeStyle = color;
             ctx.lineWidth = width;
             ctx.stroke(new Path2D(path));
         };
-        const dot = (color, x, y, radius) => {
+        const dot = (color: string, x: number, y: number, radius: number) => {
             ctx.beginPath();
             ctx.arc(x, y, radius, 0, 2 * Math.PI);
             ctx.fillStyle = color;
             ctx.fill();
         };
-        function ends(paint) {
+        function ends(paint: () => void) {
             paint();
             ctx.save();
             ctx.translate(540, 0);
@@ -52,7 +39,7 @@ export const FerryArt = (() => {
             paint();
             ctx.restore();
         }
-        function windows(x, y, width, height, count, cabin = false) {
+        function windows(x: number, y: number, width: number, height: number, count: number, cabin = false) {
             const step = width / count;
             for (let i = 0; i < count; i++) {
                 const glow = (pattern + i * 7 + Math.floor(i / 3) + x) % 17;
@@ -61,11 +48,11 @@ export const FerryArt = (() => {
                 if (cabin) box(shade, x + i * step, y, step - 1.8, 1.2);
             }
         }
-        function rail(x, y, width) {
+        function rail(x: number, y: number, width: number) {
             box(ink, x, y, width, 1);
             for (let n = 0; n <= width; n += 8) box(ink, x + n, y, 1, 5);
         }
-        function mast(x, y, stateFlag = false) {
+        function mast(x: number, y: number, stateFlag = false) {
             ctx.save();
             ctx.translate(x, y);
             stroke(ink, 'M0 0V-40M-12 -19H7M-6 -27H4M-8 -19V-12H0M-5 -26V-19');
@@ -80,7 +67,7 @@ export const FerryArt = (() => {
             }
             ctx.restore();
         }
-        function bridge(x, y, width) {
+        function bridge(x: number, y: number, width: number) {
             ctx.save();
             ctx.translate(x, y);
             ctx.scale(width / 48, 1);
@@ -93,7 +80,7 @@ export const FerryArt = (() => {
             dot(light, 0, -18, 1.6);
             ctx.restore();
         }
-        function stack(y, width, height, emblem) {
+        function stack(y: number, width: number, height: number, emblem: boolean) {
             ctx.save();
             ctx.translate(270, y);
             ctx.scale(width / 60, height / 26);

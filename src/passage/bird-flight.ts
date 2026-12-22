@@ -1,3 +1,8 @@
+import type { ArtTools } from './art-tools.ts';
+
+interface Flight extends Pick<ArtTools, 'ctx' | 'at' | 'fill' | 'circle'> {
+    ink: string;
+}
 // Positions relative to the lead bird, followed by each bird's scale.
 const flocks = {
     geese: [
@@ -17,7 +22,7 @@ const flocks = {
     ],
 };
 
-export function drawFlight(art, bird, time) {
+export function drawFlight(art: Flight, bird: keyof typeof flocks | 'eagle' | 'heron', time: number) {
     if (bird === 'heron') return heron(art, time);
     if (bird === 'eagle') return eagle(art, time);
     const { at, fill, ink } = art;
@@ -36,7 +41,7 @@ export function drawFlight(art, bird, time) {
     }
 }
 
-function eagle({ ctx, at, fill, ink, circle }, time) {
+function eagle({ ctx, at, fill, ink, circle }: Flight, time: number) {
     ctx.rotate(-0.08 + 0.12 * Math.sin(time * 0.41));
     const wing = 1 + 0.3 * Math.sin(time * 1.6);
     at(
@@ -65,7 +70,7 @@ function eagle({ ctx, at, fill, ink, circle }, time) {
     circle(ink, 24, -6, 1.25);
 }
 
-function heron({ at, fill, ink, circle }, time) {
+function heron({ at, fill, ink, circle }: Flight, time: number) {
     // In flight the neck folds back against the breast and the legs trail straight behind.
     const beat = 0.3 + 0.74 * Math.sin(2.4 * time + 1.2);
     at(
