@@ -1,0 +1,123 @@
+import { context, element as $ } from './elements.ts';
+import { fillCatalog, markSightings } from './crossing-catalog.ts';
+import { Shore } from './shore.ts';
+
+import { manifest, type Crossing } from './crossing.ts';
+const { subjects, collections, fleet, draws } = manifest;
+const guide = $<HTMLDialogElement>('#guide');
+const percent = new Intl.NumberFormat('en-US', { style: 'percent', maximumSignificantDigits: 2 });
+function updateCameoEntry(cameo: boolean) {
+    const entry = document.querySelector('#cameoEntry');
+    if (!cameo) {
+        entry?.remove();
+    } else if (!entry) {
+        const row = $<HTMLTemplateElement>('#specialSighting').content.cloneNode(true) as DocumentFragment;
+        $('#cameoName', row).textContent = Shore.cameo.name;
+        $('.manifest', guide).append(row);
+    }
+}
+function describeTrip({ trip, odds, cameo }: Crossing) {
+    const { full, title } = odds;
+    const [, kind, , code] = fleet[trip[0]];
+    $('#ferryLabel').textContent = code + ' · ' + kind + ' class';
+    updateCameoEntry(cameo);
+    collections.forEach((group, i) => {
+        $('#' + subjects[i] + 'Name').textContent = group[trip[i]].name;
+    });
+    $('#fullPercent').textContent = percent.format(full);
+    $('#crossingOdds').textContent = '1 in ' + Math.round(1 / full).toLocaleString('en-US');
+    $('#rarity').textContent = title;
+    $('#rarityComparison').textContent = odds.description;
+}
+function paintCameo(time: number) {
+    const portrait = $<HTMLCanvasElement>('#cameoArt');
+    const entry = context(portrait);
+    entry.clearRect(0, 0, portrait.width, portrait.height);
+    const { width, height, seat, draw } = Shore.cameo;
+    const scale = Math.min(portrait.width / width, portrait.height / height);
+    draw(entry, [portrait.width / 2, (portrait.height - height * scale) / 2 + seat * scale, scale], { time });
+}
+
+interface Illustrations {
+    paintPortrait: Parameters<typeof fillCatalog>[2];
+    paintVessel: (bird: Crossing['bird']) => void;
+}
+
+function bindDialogs(open: () => void, prepareCatalog: (catalog: Element) => void) {
+    const details = $<HTMLDetailsElement>('#oddsGuide');
+    $('#log').onclick = () => {
+        open();
+        details.open = false;
+        guide.showModal();
+        $('.log-body', guide).scrollTop = 0;
+    };
+    $('#dismiss').onclick = () => guide.close();
+    guide.addEventListener('close', () =>
+        document.querySelector<HTMLDialogElement>('.collection[open]')?.close()
+    );
+    for (const dialog of document.querySelectorAll<HTMLDialogElement>('#guide, .collection')) {
+        dialog.addEventListener('click', (event) => {
+            if (event.target !== dialog) return;
+            const { left, right, top, bottom } = dialog.getBoundingClientRect();
+            const { clientX: x, clientY: y } = event;
+            if (x < left || x > right || y < top || y > bottom) dialog.close();
+        });
+    }
+    for (const button of guide.querySelectorAll<HTMLButtonElement>('.log-links button')) {
+        const dialog = $<HTMLDialogElement>('#' + button.getAttribute('aria-controls'));
+        const catalog = $('.catalog', dialog);
+        button.onclick = () => {
+            prepareCatalog(catalog);
+            dialog.showModal();
+            catalog.scrollTop = 0;
+        };
+    }
+    details.ontoggle = () => {
+        if (!details.open) return;
+        prepareCatalog($('.catalog', details));
+        details.scrollIntoView({ block: 'start' });
+    };
+}
+
+export class CrossingLog {
+    private current: () => Crossing;
+    private artwork: () => Illustrations;
+    dirty = false;
+    constructor(current: () => Crossing, artwork: () => Illustrations) {
+        this.current = current;
+        this.artwork = artwork;
+        bindDialogs(
+            () => this.paint(),
+            (catalog) => this.prepareCatalog(catalog)
+        );
+    }
+    get open() {
+        return guide.open;
+    }
+    close() {
+        if (guide.open) guide.close();
+    }
+
+    private prepareCatalog(catalog: Element) {
+        if (!catalog.children.length) fillCatalog(catalog, manifest, this.artwork().paintPortrait);
+        markSightings(this.current().trip);
+    }
+
+    private paint() {
+        const crossing = this.current();
+        const { trip } = crossing;
+        const { paintVessel, paintPortrait } = this.artwork();
+        this.dirty = false;
+        describeTrip(crossing);
+        markSightings(trip);
+        paintVessel(crossing.bird);
+        draws.forEach((_, i) => paintPortrait($('#' + subjects[i] + 'Art'), subjects[i], trip[i]));
+        if (crossing.cameo) paintCameo(0);
+    }
+
+    repaint(time: number) {
+        if (!guide.open) return;
+        if (this.dirty) this.paint();
+        if (this.current().cameo) paintCameo(time);
+    }
+}

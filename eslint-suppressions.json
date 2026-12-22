@@ -4,13 +4,10 @@
       "count": 5
     },
     "max-lines-per-function": {
-      "count": 6
+      "count": 5
     },
     "max-params": {
       "count": 13
-    },
-    "no-empty": {
-      "count": 1
     }
   },
   "src/passage/sky.ts": {
