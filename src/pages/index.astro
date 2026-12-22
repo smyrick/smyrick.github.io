@@ -2,9 +2,9 @@
 import Passage from '../layouts/Passage.astro';
 import PassageEntries from '../components/PassageEntries.astro';
 import PassagePost from '../components/PassagePost.astro';
-import SocialIcon from '../components/SocialIcon.astro';
+import SocialLinks from '../components/SocialLinks.astro';
 import { getVisiblePosts, postSlug } from '../lib/posts.ts';
-import { site } from '../site.js';
+import { site } from '../site.ts';
 
 const posts = await getVisiblePosts();
 ---
@@ -20,21 +20,7 @@ const posts = await getVisiblePosts();
                         {site.role} This is the quiet home base for contact, writing, and whatever is worth
                         keeping outside the feed.
                     </p>
-                    <div class="social">
-                        {
-                            site.social.map((item) =>
-                                'copy' in item ? (
-                                    <button data-copy-email={item.copy} aria-label={'Copy ' + item.copy}>
-                                        <SocialIcon name={item.icon} /> {item.label}
-                                    </button>
-                                ) : (
-                                    <a href={item.href}>
-                                        <SocialIcon name={item.icon} /> {item.label}
-                                    </a>
-                                )
-                            )
-                        }
-                    </div>
+                    <SocialLinks variant="home" />
                     <button id="log" aria-haspopup="dialog" aria-controls="guide">
                         <svg viewBox="0 0 44 36" class="ticket-stamp" aria-hidden="true">
                             <circle cx="29" cy="12" r="11" fill="#ed8a51"></circle>
@@ -228,6 +214,5 @@ const posts = await getVisiblePosts();
         >Scenes</button
     >
     <div role="status" id="message"></div>
-    <script src="../scripts/copy-email.js"></script>
     <script src="../passage/script.js"></script>
 </Passage>

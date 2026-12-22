@@ -1,0 +1,36 @@
+---
+import { site } from '../site.ts';
+import SocialIcon from './SocialIcon.astro';
+
+interface Props {
+    variant: 'home' | 'footer';
+}
+
+const home = Astro.props.variant === 'home';
+const linkClass = home
+    ? undefined
+    : 'transition hover:text-[var(--color-accent-strong)]';
+---
+
+<div class={home ? 'social' : 'flex gap-4'}>
+    {
+        site.social.map((item) =>
+            'copy' in item ? (
+                <button
+                    type="button"
+                    class={linkClass}
+                    data-copy-email={item.copy}
+                    aria-label={`Copy ${item.copy}`}
+                    aria-controls="message"
+                >
+                    {home && <SocialIcon name={item.icon} />} {item.label}
+                </button>
+            ) : (
+                <a class={linkClass} href={item.href}>
+                    {home && <SocialIcon name={item.icon} />} {item.label}
+                </a>
+            )
+        )
+    }
+</div>
+<script src="../scripts/copy-email.ts"></script>

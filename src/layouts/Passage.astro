@@ -3,10 +3,10 @@ import { Image } from 'astro:assets';
 import type { CollectionEntry } from 'astro:content';
 import PostHog from '../components/PostHog.astro';
 import Seo from '../components/Seo.astro';
-import { profileImage } from '../lib/images.js';
+import profileImage from '../assets/shane-profile.jpeg';
 import { postDescription } from '../lib/post-summary.ts';
 import '../passage/style.css';
-import { site } from '../site.js';
+import { site } from '../site.ts';
 
 interface Props {
     post?: CollectionEntry<'blog'>;
@@ -27,12 +27,12 @@ const root = home ? '' : '/';
         <meta name="theme-color" content="#1d1b40" />
         <Seo
             title={post?.data.title}
-            path={post?.data.path}
+            path={post?.data.path ?? '/'}
             image={post?.data.featuredImage}
             description={post ? postDescription(post) : site.description}
             article={!!post}
         />
-        <script src="../scripts/legacy-cache.js"></script>
+        <script src="../scripts/legacy-cache.ts"></script>
         <PostHog />
         <script src="../scripts/track-outbound.js"></script>
     </head>

@@ -1,4 +1,6 @@
 ---
+import { site } from '../site.ts';
+
 const nav = [
   { label: 'Home', href: '/' },
   { label: 'Blog', href: '/blog' },
@@ -8,7 +10,7 @@ const nav = [
 
 <header class="mx-auto flex w-full max-w-5xl items-center justify-between px-5 py-5 sm:px-8">
   <a class="text-sm font-semibold tracking-wide text-[var(--color-ink)]" href="/">
-    Shane Myrick
+    {site.name}
   </a>
   <nav aria-label="Primary navigation" class="flex items-center gap-5 text-sm text-[var(--color-muted)]">
     {

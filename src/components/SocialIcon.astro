@@ -1,4 +1,9 @@
 ---
+interface Props {
+    name: 'github' | 'linkedin' | 'mail';
+    class?: string;
+}
+
 const { name, class: className = 'h-4 w-4 shrink-0' } = Astro.props;
 ---
 

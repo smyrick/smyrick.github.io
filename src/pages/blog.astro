@@ -3,11 +3,12 @@ import BaseLayout from '../layouts/BaseLayout.astro';
 import { getVisiblePosts } from '../lib/posts.ts';
 import { postMeta, postTypeLabel } from '../lib/post-meta.ts';
 import { formatDate, postDescription } from '../lib/post-summary.ts';
+import { site } from '../site.ts';
 
 const posts = await getVisiblePosts();
 ---
 
-<BaseLayout title="Blog" description="Blog archive from Shane Myrick." path="/blog">
+<BaseLayout title="Blog" description={`Blog archive from ${site.name}.`} path="/blog">
   <section class="mx-auto w-full max-w-3xl px-5 py-14 sm:px-8">
     <p class="mb-4 text-sm font-semibold uppercase tracking-[0.18em] text-[var(--color-accent-strong)]">
       Blog
