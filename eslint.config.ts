@@ -8,7 +8,6 @@ const codeLines = { skipBlankLines: true, skipComments: true };
 
 // Let existing large files shrink without allowing growth or exempting new files.
 const existingSizes = {
-    'src/passage/ferries.ts': 220,
     'src/passage/script.ts': 1651,
     'src/passage/shore.ts': 477,
 };

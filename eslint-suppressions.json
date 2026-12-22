@@ -1,18 +1,4 @@
 {
-  "src/passage/ferries.ts": {
-    "complexity": {
-      "count": 1
-    },
-    "max-lines-per-function": {
-      "count": 1
-    },
-    "max-params": {
-      "count": 4
-    },
-    "no-nested-ternary": {
-      "count": 1
-    }
-  },
   "src/passage/script.ts": {
     "complexity": {
       "count": 7
