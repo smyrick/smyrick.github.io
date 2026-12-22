@@ -102,6 +102,14 @@ function theme(cycle: SkyCycle) {
     };
 }
 
+function watchClock(refresh: () => void) {
+    refresh();
+    setInterval(refresh, 15000);
+    document.addEventListener('visibilitychange', () => {
+        if (!document.hidden) refresh();
+    });
+}
+
 function connect(redraw: () => void, reduce: MediaQueryList) {
     const saved = readSetting('sky');
     let mode = saved && Object.hasOwn(preset, saved) ? saved : 'live';
@@ -126,11 +134,7 @@ function connect(redraw: () => void, reduce: MediaQueryList) {
     }
     colors();
     reflect(mode);
-    refresh();
-    setInterval(refresh, 15000);
-    document.addEventListener('visibilitychange', () => {
-        if (!document.hidden) refresh();
-    });
+    watchClock(refresh);
     return {
         get mode() {
             return mode;

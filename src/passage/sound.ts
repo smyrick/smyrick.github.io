@@ -103,13 +103,17 @@ class Playback {
         mediaSession(false);
     }
 
+    private applySources(music: Track, water: boolean) {
+        if (this.graph?.ctx.state === 'closed') this.release();
+        if (music !== 'off' || water) this.ensureGraph();
+        this.graph?.music(music);
+        this.graph?.surf(water);
+    }
+
     private activate(music: Track, water: boolean) {
         clearTimeout(this.closeTimer);
         try {
-            if (this.graph?.ctx.state === 'closed') this.release();
-            if (music !== 'off' || water) this.ensureGraph();
-            this.graph?.music(music);
-            this.graph?.surf(water);
+            this.applySources(music, water);
             this.track = music;
             this.surf = water;
             this.controls.reflect(music, water);

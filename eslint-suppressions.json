@@ -9,15 +9,5 @@
     "max-params": {
       "count": 13
     }
-  },
-  "src/passage/sky.ts": {
-    "max-lines-per-function": {
-      "count": 1
-    }
-  },
-  "src/passage/sound.ts": {
-    "complexity": {
-      "count": 1
-    }
   }
 }
