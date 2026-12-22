@@ -78,7 +78,11 @@ passage.reset();
 
 [The crossing](src/passage/crossing-view.ts) approaches Seattle as you scroll. The skyline grows behind the ferry at Home, the lighthouse island and shore wildlife at Writing, the marine life at Talks and [the pier](src/passage/pier.ts) at Sites. Each layer takes its position and scale from the same scroll progress. The view holds while you read a long list and retraces the route on the way back. Reduced motion goes directly to each section's view.
 
-The canvas paints the sky, coast and water first. The section renderers run from back to front so overlapping subjects keep their depth during a scroll. Each receives its [cached artwork](src/passage/art-tools.ts), the current [frame and optional observer](src/passage/frame.ts).
+[The entry point](src/passage/script.ts) connects the [picker](src/passage/scene-panel.ts) and [console](src/passage/scene-console.ts) to the same commands. [Navigation](src/passage/navigation.ts) switches between the crossing and the inline reader. While an article is open, the sky clock can still tint the sound without repainting the hidden canvas.
+
+[Scene setup](src/passage/scene.ts) builds the layers once per ferry, canvas width and mobile breakpoint. A height change only updates [the canvas and camera](src/passage/scene-canvas.ts). Layer order matters because the [drawing tools](src/passage/drawing.ts) share a seeded random sequence. Day and night replay the same sequence so windows stay in place as the light changes. [Log portraits](src/passage/portraits.ts) borrow the drawing tools and restore the active canvas and wake seed afterward.
+
+For each frame, [the background](src/passage/background.ts) paints the sky, coast and water using the same sun and moon positions for the sky and its reflection. The section renderers run from back to front so overlapping subjects keep their depth during a scroll. Each receives its [cached artwork](src/passage/art-tools.ts), the current [frame and optional observer](src/passage/frame.ts).
 
 | Section renderer | Subjects it reports |
 | --- | --- |
@@ -93,9 +97,9 @@ The [Seattle skyline](src/passage/seattle-landmarks.ts) compresses the distance 
 
 One of the birds [flying over Home](src/passage/bird-flight.ts) perches on the pier at Sites. The pier and Crossing log share [close-ups](src/passage/birds.ts) of a glaucous-winged gull, bald eagle, Canada goose or great blue heron. A heron can also appear independently in the shallows at Writing.
 
-Ordinary visits draw a ferry, birds, marine life and shore wildlife independently. Each draw uses relative weights and skips the previous choice. A separate draw gives Shane, Breann and Diva a 1% chance on the lighthouse ledge unless they appeared last time. `boat` and `animal` are aliases for `ferry` and `shore`. The old `?shore=friends` link still enables the cameo. Older links keep their `bird` choice and ignore `pier`. Use `passage.link()` to share exact visual choices.
+[Ordinary visits](src/passage/crossing.ts) draw a ferry, birds, marine life and shore wildlife independently. Each draw uses relative weights and skips the previous choice. A separate draw gives Shane, Breann and Diva a 1% chance on the lighthouse ledge unless they appeared last time. `boat` and `animal` are aliases for `ferry` and `shore`. The old `?shore=friends` link still enables the cameo. Older links keep their `bird` choice and ignore `pier`. Use `passage.link()` to share exact visual choices.
 
-The ticket on Home opens the Crossing log. It compares the ferry and three animal picks with other crossings and shows a separate one-in-N estimate for an exact match. Expanding the odds shows the full match percentage and each animal's chance by location. The breakdown and [wildlife gallery](src/passage/crossing-catalog.ts) share the same groups, portraits and selection markers. Each gallery opens in its own dialog. Browsing and returning to the log leaves the draw unchanged.
+The ticket on Home opens the [Crossing log](src/passage/crossing-log.ts). It compares the ferry and three animal picks with other crossings and shows a separate one-in-N estimate for an exact match. Expanding the odds shows the full match percentage and each animal's chance by location. The breakdown and [wildlife gallery](src/passage/crossing-catalog.ts) share the same groups, portraits and selection markers. Each gallery opens in its own dialog. Browsing and returning to the log leaves the draw unchanged.
 
 The odds use long-run frequencies, including on shared or manually selected scenes. For a weight `w` and pool total `T`, normalize `w × (T − w)` across the pool to account for skipped repeats. The first visit uses these frequencies. Multiply the three wildlife frequencies by the ferry frequency and the presence (1/101) or absence (100/101) of the cameo. Light and sound are independent of these odds.
 
