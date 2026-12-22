@@ -3,10 +3,8 @@ import type { ArtTools, Stamp } from './art-tools.ts';
 import type { Frame, Observer } from './frame.ts';
 import { sceneOptions, type ScenePatch } from './scene-options.ts';
 import { fleet } from './fleet.ts';
-import { capture } from '../scripts/analytics.ts';
 import { drawFlight } from './bird-flight.ts';
 import { birds } from './birds.ts';
-import { copyScene } from './copy-scene.ts';
 import { observeCrossing } from './crossing-analytics.ts';
 import { fillCatalog, markSightings } from './crossing-catalog.ts';
 import { crossingDraw, drawTrip } from './crossing-draw.ts';
@@ -32,18 +30,14 @@ type View = Frame['view'];
 type Point = [number, number];
 type SkyPalette = (day: string, evening: string, midnight: string) => string;
 
+import { Navigation, viewport } from './navigation.ts';
+import { connectPanel } from './scene-panel.ts';
+import { installConsole } from './scene-console.ts';
+
 const canvas = $<HTMLCanvasElement>('canvas');
-const homeTitle = document.title;
-const journey = $('#journey'),
-    reader = $('article');
-const { subjects, aliases, options, optionKey } = sceneOptions;
-const stops = options.section;
-const sections = stops.map((stop) => $('#' + stop));
-const links = [...document.querySelectorAll('nav a[href^="#"]')];
-const mobile = matchMedia('(max-width:820px),(max-aspect-ratio:1/1)');
-const reduce = matchMedia('(prefers-reduced-motion:reduce)');
-let lastStop = '',
-    sceneHeight: number,
+const { journey, reduce, mobile } = viewport;
+const { subjects, aliases, options } = sceneOptions;
+let sceneHeight: number,
     draw: ReturnType<typeof buildScene> | null,
     raf: number,
     clock = 0,
@@ -53,7 +47,6 @@ let lastStop = '',
     resizeScene: () => void;
 const sky = SeattleSky.connect(requestPaint, reduce);
 const soundtrack = PassageSound.connect();
-
 const swimmers: [string, number][] = [
     ['Orca pair', 32],
     ['Harbor seals', 54],
@@ -177,65 +170,6 @@ details.ontoggle = () => {
     prepareCatalog($('.catalog', details));
     details.scrollIntoView({ block: 'start' });
 };
-
-function active(stop: string) {
-    if (stop === lastStop) return;
-    lastStop = stop;
-    if (!$('#controls').hidden) syncControls();
-    links.forEach((a, i) =>
-        stops[i] === stop ? a.setAttribute('aria-current', 'location') : a.removeAttribute('aria-current')
-    );
-}
-function route() {
-    const post = location.hash.startsWith('#blog/')
-        ? document.getElementById('post-' + location.hash.slice(6))
-        : null;
-    const back = post?.dataset.type === 'talk' ? 'talks' : 'writing';
-    document.body.classList.toggle('is-reading', !!post);
-    document.body.classList.remove('at-sea');
-    document.title = post ? post.dataset.title + ' • ' + homeTitle : homeTitle;
-    journey.hidden = !!post;
-    reader.hidden = !post;
-    reader.replaceChildren();
-    if (post instanceof HTMLTemplateElement) {
-        reader.append(post.content.cloneNode(true));
-        active(back);
-        window.scrollTo(0, 0);
-    } else {
-        const stop = stops.find((s) => location.hash === '#' + s) || 'home';
-        if (!draw) rebuild();
-        $('#' + stop).scrollIntoView();
-        active(stop);
-        requestPaint();
-        if (guide.open) guide.close();
-    }
-}
-document.addEventListener('click', (event) => {
-    if (!(event.target instanceof Element)) return;
-    const a = event.target.closest<HTMLAnchorElement>('a[href^="#"], a[data-slug]');
-    if (
-        !a ||
-        event.defaultPrevented ||
-        event.button > 0 ||
-        event.ctrlKey ||
-        event.metaKey ||
-        event.altKey ||
-        event.shiftKey
-    )
-        return;
-    if (a.dataset.slug !== undefined) {
-        event.preventDefault();
-        const id = a.closest('section')!.id;
-        capture('blog_post_opened', { post_slug: a.dataset.slug, from_section: id });
-        history.replaceState(null, '', '#' + id);
-        location.hash = 'blog/' + a.dataset.slug;
-    } else if (reader.hidden && stops.includes(a.hash.slice(1))) {
-        event.preventDefault();
-        if (location.hash !== a.hash) history.pushState(null, '', a.hash);
-        $(a.hash).scrollIntoView({ behavior: reduce.matches ? 'instant' : 'smooth' });
-    }
-});
-reduce.addEventListener('change', requestPaint);
 
 function paper() {
     const tile = document.createElement('canvas');
@@ -1222,27 +1156,12 @@ function frame(now: number) {
     if (crossing.cameo) Shore.cameo.load(requestPaint);
     if (!reduce.matches) clock += Math.min(60, now - previous) * 0.001;
     previous = now;
-    const offset = window.scrollY;
-    // Keep the scene still while reading a long list, then approach over one screen.
-    const tops = sections.map((section) => section.offsetTop);
-    let progress = 0;
-    for (let i = 1; i < sections.length; i++) {
-        const end = tops[i];
-        const start = i === 1 ? tops[0] : Math.max(tops[i - 1], end - sceneHeight);
-        progress += clamp((offset - start) / Math.max(1, end - start));
-        if (mobile.matches) sections[i].style.setProperty('--view-top', offset - end + 'px');
-    }
-    active(stops[Math.round(progress)]);
-    const shade = ease((progress - 0.25) * 2.35);
-    document.body.classList.toggle('at-sea', progress > 0.37);
-    const position = reduce.matches ? Math.round(progress) : progress;
+
+    const { progress: position, shade } = navigation.position(sceneHeight);
     draw({ progress: position, time: clock, shade, ...skyView }, crossing);
-    crossing.observe?.atStop(lastStop, position);
+    crossing.observe?.atStop(navigation.stop, position);
     if (guide.open && logDirty) paintLog();
     if (guide.open && crossing.cameo) paintCameo(reduce.matches ? 0 : clock);
-    $('.bio').style.opacity = String(1 - ease((progress - 0.014) * 4.8));
-    $('.scroll').style.opacity = String(1 - ease(progress * 4));
-    $('#home').inert = progress > 0.22;
     if (!reduce.matches) requestPaint();
 }
 function requestPaint() {
@@ -1256,10 +1175,6 @@ function rebuild() {
     draw = buildScene();
     requestPaint();
 }
-// The public controls use the same scene state as the optional console and phone picker.
-const controls = $('#controls'),
-    toggle = $('#controlsToggle');
-const inputs = [...controls.querySelectorAll<HTMLInputElement | HTMLSelectElement>('[data-option]')];
 const initial = new URLSearchParams(location.search);
 let logDirty = false;
 function selectedSubjects() {
@@ -1273,22 +1188,18 @@ function selectedSubjects() {
     };
 }
 function sceneState() {
-    return { ...selectedSubjects(), time: sky.mode, section: lastStop || 'home', ...soundtrack.state() };
+    return {
+        ...selectedSubjects(),
+        time: sky.mode,
+        section: navigation.stop || 'home',
+        ...soundtrack.state(),
+    };
 }
 function selectSubjects(patch: ScenePatch, current: number[]) {
     return subjects.map((key, i) => {
         const choices: readonly unknown[] = options[key];
         return Object.hasOwn(patch, key) ? choices.indexOf(patch[key]) : current[i];
     });
-}
-function jump(section: string) {
-    if (guide.open) guide.close();
-    const hash = '#' + section;
-    if (location.hash !== hash) history.replaceState(null, '', hash);
-    if (journey.hidden) route();
-    $('#' + section).scrollIntoView({ behavior: 'instant' });
-    active(section);
-    requestPaint();
 }
 function setScene(changes: unknown) {
     const patch = sceneOptions.validate(changes);
@@ -1299,7 +1210,7 @@ function setScene(changes: unknown) {
         logDirty = true;
     }
     if ('music' in patch || 'waves' in patch || 'volume' in patch) soundtrack.set(patch);
-    if (patch.section) jump(patch.section);
+    if (patch.section) navigation.jump(patch.section);
     syncControls();
     return sceneState();
 }
@@ -1326,130 +1237,29 @@ function randomize(reset = false) {
     syncControls();
     return sceneState();
 }
-function syncControls() {
-    if (controls.hidden) return;
-    const current = sceneState();
-    for (const input of inputs) {
-        const key = optionKey(input.dataset.option ?? '');
-        const value = String(current[key]);
-        if (input.value === value) continue;
-        if (input instanceof HTMLInputElement) input.value = value;
-        else
-            for (const item of input.options)
-                if (item.value === value) {
-                    item.selected = true;
-                    break;
-                }
-    }
-    $('#level').textContent = current.volume + '%';
-    $('#sceneLink').hidden = true;
-    $('#deckNotice').textContent = '';
-}
-function showControls(show: boolean, mini = false) {
-    controls.hidden = !show;
-    toggle.hidden = !mini;
-    if (show) {
-        if (guide.open) guide.close();
-        if (!$('#settings').hidden) $('#tune').click();
-        syncControls();
-    }
-}
-function initControls() {
-    const labels = {
-        ferry: fleet.map(([name]) => name),
-        bird: birds.map((bird) => ('label' in bird ? bird.label : bird.name)),
-        marine: ['Orcas', 'Harbor seals', 'Humpback'],
-        shore: Shore.wildlife.map((entry) => entry.name),
-        cameo: ['Off', 'Shane, Breann & Diva'],
-        time: ['Seattle time', ...options.time.slice(1).map((t) => t[0].toUpperCase() + t.slice(1))],
-        section: ['Home · Ferry', 'Writing · Shore', 'Talks · Sea', 'Sites · Seattle'],
-        music: ['Off', 'Low Tide', 'Pines'],
-        waves: ['Off', 'On'],
-    };
-    for (const input of inputs) {
-        const key = optionKey(input.dataset.option ?? '');
-        if (key === 'volume') {
-            input.oninput = () => setScene({ volume: Number(input.value) });
-            continue;
-        }
-        options[key].forEach((value, i) => {
-            const item = document.createElement('option');
-            item.textContent = labels[key][i];
-            item.value = String(value);
-            input.append(item);
-        });
-        input.onchange = () =>
-            setScene({ [key]: typeof options[key][0] === 'boolean' ? input.value === 'true' : input.value });
-    }
-    toggle.onclick = () => showControls(true);
-    $('#collapse').onclick = () => showControls(false, true);
-    $('#deckReset').onclick = () => randomize(true);
-    $('#deckCopy').onclick = () => copyScene(sceneLink());
-    document.addEventListener('keydown', (e) => {
-        if (e.key === 'Escape' && !controls.hidden) showControls(false, true);
-        if (e.ctrlKey && e.shiftKey && e.code === 'Period') {
-            e.preventDefault();
-            showControls(Boolean(controls.hidden));
-        }
-    });
-    document.addEventListener('click', (e) => {
-        if (!controls.hidden && e.target instanceof Element && e.target.closest('header')) syncControls();
-    });
-    $('#volume').addEventListener('input', syncControls);
-}
 function loadScene() {
     const patch = sceneOptions.fromLink(initial);
     const shared = subjects.some((key) => Object.hasOwn(patch, key));
     planTrip(shared ? 'shared' : 'random', patch);
     if (patch.time) sky.select(patch.time, false, true);
 }
-const commands = {
-    help: () => `passage.options() lists choices. passage.state() shows the current crossing.
-passage.set({boat: 'tacoma', animal: 'heron', cameo: true, section: 'writing', time: 'sunset'}) visits the lighthouse.
-passage.ferry('tacoma') changes one option. passage.ferry() reads it.
-Home shows the ferry and birds, Writing the shore, Talks marine life and Sites the same bird up close.
-passage.open() / passage.close() toggle the picker. passage.link() returns a visual scene URL.
-passage.randomize() shuffles the crossing. passage.reset() returns home with live time and sound off.`,
-    options: () => options,
-    state: sceneState,
-    set: setScene,
-    link: sceneLink,
-    randomize: () => randomize(),
-    reset: () => randomize(true),
-    open: () => showControls(true),
-    close: () => showControls(false),
-};
-type State = ReturnType<typeof sceneState>;
-type Accessor<K extends keyof State> = {
-    (): State[K];
-    (value: State[K]): State;
-};
-type Controls = typeof commands & { [K in keyof State]: Accessor<K> } & {
-    [K in keyof typeof aliases]: Accessor<(typeof aliases)[K]>;
-};
-declare global {
-    interface Window {
-        passage: Readonly<Controls>;
-    }
-}
 
-for (const name of Object.keys(options)) {
-    const key = optionKey(name);
-    const access = (value?: unknown) =>
-        value === undefined ? sceneState()[key] : setScene({ [key]: value });
-    Object.assign(commands, { [name]: access });
-}
-for (const [alias, key] of Object.entries(aliases)) {
-    Object.assign(commands, { [alias]: Reflect.get(commands, key) });
-}
-Object.defineProperty(window, 'passage', { value: Object.freeze(commands), configurable: true });
+const actions = { sceneState, setScene, sceneLink, randomize };
+const { showControls, syncControls } = connectPanel(actions);
+const navigation = new Navigation({
+    requestPaint,
+    syncControls,
+    ensureScene: () => {
+        if (!draw) rebuild();
+    },
+});
+installConsole(actions, showControls);
 paper();
-initControls();
 loadScene();
 function startJourney() {
-    route();
+    navigation.route();
     if (initial.get('controls') === '1') showControls(true);
-    window.addEventListener('hashchange', route);
+    window.addEventListener('hashchange', () => navigation.route());
     document.fonts.ready.then(() => resizeScene?.());
 }
 // WebKit can run this module before the stylesheet fixes the canvas size.
