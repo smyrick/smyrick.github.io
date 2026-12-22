@@ -4,23 +4,21 @@ import { skyline } from './skyline.ts';
 import { coastline, foreground } from './coastline.ts';
 import { lighthouseIsland } from './island.ts';
 import { mountain, textures } from './scenery.ts';
-import { palettes, colors } from './palette.ts';
+import { colors } from './palette.ts';
+import { createVessel } from './vessel.ts';
+import { createPortraits } from './portraits.ts';
 import type { Frame } from './frame.ts';
 import { sceneOptions } from './scene-options.ts';
-import { fleet } from './fleet.ts';
 import { drawFlight } from './bird-flight.ts';
-import { birds } from './birds.ts';
 import { Crossing } from './crossing.ts';
 import { CrossingLog } from './crossing-log.ts';
 import type { fillCatalog } from './crossing-catalog.ts';
 import { crossingView } from './crossing-view.ts';
 import { renderHome } from './departure.ts';
 import { clamp, ease } from './easing.ts';
-import { FerryArt } from './ferries.ts';
 import { renderWriting } from './lighthouse.ts';
 import { createMarineLife, renderTalks } from './marine-life.ts';
 import { createPier, renderSites } from './pier.ts';
-import type { Palette } from './seattle-landmarks.ts';
 import { Shore } from './shore.ts';
 import { SeattleSky } from './sky.ts';
 import { PassageSound } from './sound.ts';
@@ -36,7 +34,7 @@ import { installConsole } from './scene-console.ts';
 
 const canvas = $<HTMLCanvasElement>('canvas');
 const { journey, reduce, mobile } = viewport;
-const { subjects, aliases, options } = sceneOptions;
+const { subjects, aliases } = sceneOptions;
 let sceneHeight: number,
     draw: ReturnType<typeof buildScene> | null,
     raf: number,
@@ -81,7 +79,6 @@ function buildScene() {
     const small = mobile.matches;
     const ship = crossing.trip[0];
     paintedShip = ship;
-    const vesselScale = (index: number) => FerryArt.classes[fleet[index][1]].scale;
     const W = small ? 1000 : 1600,
         viewportWidth = canvas.clientWidth;
     const units = W / viewportWidth;
@@ -95,136 +92,35 @@ function buildScene() {
 
     const art = new Drawing(c, px);
 
-    const { at, rand, fill, wave, scatter, rect, circle, halo, litPlate, gradient } = art;
+    const { at, rand, fill, rect, circle, halo, gradient } = art;
     const { light, fir, deep, glow } = colors;
-    const { day: dayPaint, night: nightPaint } = palettes;
     // Keep this order stable. Cached layers consume the same seeded random stream.
     const city = skyline(art);
     const rainier = mountain(art);
-    // Keep the wake separate so we can turn it without mirroring the vessel name.
-    const wakeLength = 450;
-    const wake = litPlate([-wakeLength, -4, wakeLength, 28], 3, drawWake);
-    const ferry = litPlate([-160, -96, 320, 144], 3, (palette) => drawHull(ship, palette));
-    function drawWake({ glow }: Palette) {
-        scatter(72, () => {
-            art.ctx.globalAlpha = rand(0.22, 0.88);
-            wave(rand() > 0.36 ? light : glow, [rand(-368, -75), rand(1, 17), rand(12, 113), rand(1, 3)]);
-        });
-        art.ctx.globalAlpha = 1;
-    }
-    function drawHull(index: number, { day, fir }: Palette) {
-        scatter(172, () => {
-            art.ctx.globalAlpha = rand(0.1, 0.72);
-            wave(rand() > 0.25 ? fir : light, [rand(-105, 105), rand(2, 36), rand(5, 56), rand(1, 4)]);
-        });
-        art.ctx.globalAlpha = 1;
-        FerryArt.draw(art.ctx, fleet[index], day);
-        wave(light, [83, 1, 121, 4]);
-        wave(light, [-92, 1, 84, 3]);
-    }
-    function drawFerry(index: number, palette: Palette) {
-        drawWake(palette);
-        drawHull(index, palette);
-    }
-    // Sister ships share a hull. The gallery gives each a different sky and viewpoint.
-    const portraitSkies: Record<string, [string, number, string]> = {
-        TAC: ['#82c9df', 0.17, 'rainier'],
-        WEN: ['#f39d80', 0.81, 'city'],
-        PUY: ['#b4aadb', 0.32, 'beacon'],
-        CHI: ['#71bfb4', 0.13, 'rainier'],
-        SUQ: ['#e1a3ae', 0.8, 'city'],
-        TOK: ['#80bed4', 0.68, 'beacon'],
-        SAM: ['#ababc9', 0.22, 'rainier'],
-        SAL: ['#f4b281', 0.26, 'city'],
-        KEN: ['#8acbd1', 0.76, 'beacon'],
-        CHZ: ['#a7b2e0', 0.18, 'rainier'],
-    };
-    function ferryPortrait(index: number, wide: boolean) {
-        const width = wide ? 600 : 300;
-        const horizon = wide ? 135 : 130;
-        const [tint, sun, view] = portraitSkies[fleet[index][3]];
-        art.ctx.save();
-        if (wide) art.ctx.scale(1.5, 1.5);
-        rect(gradient(0, horizon, tint, '#ffe8bb'), [0, 0, width, horizon]);
-        const x = width * sun;
-        const y = 49 + (index % 3) * 15;
-        halo([x, y], 94, '#ffecb491');
-        circle(light, [x, y], 34);
-        if (wide && view === 'rainier') rainier(width - x, 30, 0.36);
-        coast(0, horizon, [width / W, wide ? 0.32 : 0.23]);
-        if (wide && view === 'city') city(width - x - 54, horizon, 0.25);
-        rect(gradient(horizon, 208, '#97d4c4', '#246277'), [0, horizon, width, 208 - horizon]);
-        if (wide && view === 'beacon') {
-            const side = sun > 0.5 ? 1 : -1;
-            at([side === 1 ? 45 : 555, 142, side * 0.37], () => beacon(0, 0), 0.37);
-        }
-        const scale = wide ? 0.66 + vesselScale(index) : 1.02;
-        at([width / 2, wide ? 169 : 156, -scale], () => drawFerry(index, dayPaint), scale);
-        art.ctx.restore();
-    }
-    // A portrait reuses the scene's drawing routines without rolling a new trip
-    // or advancing the landscape's seeded stream of window lights and ripples.
-    paintPortrait = (canvas, subject, index) => {
-        const sceneContext = art.ctx;
-        const sceneSeed = art.seed;
-        art.ctx = context(canvas);
-        art.ctx.clearRect(0, 0, canvas.width, canvas.height);
-        if (subject === 'ferry') {
-            art.seed = 187 + index;
-            ferryPortrait(index, canvas.width > 300);
-        } else if (subject === 'marine') {
-            marineLife.portrait(options.marine[index]);
-        } else Shore.portrait(art.ctx, subject === 'bird' ? birds[index] : Shore.wildlife[index]);
-        art.ctx = sceneContext;
-        art.seed = sceneSeed;
-    };
-    // Reuse the vessel artwork at a more readable scale inside the crossing log.
-    const logWaves = Array.from({ length: 48 }, () => [
-        rand(0, 840),
-        rand(229, 284),
-        rand(9, 56),
-        rand(0.5, 2.5),
-    ]);
-    paintVessel = (bird) => {
-        const sceneContext = art.ctx,
-            day = art.lighting < 0.5;
-        art.ctx = context($('#vesselArt'));
-        rect(
-            day ? gradient(0, 185, '#8bcbd8', '#ffe2b2') : gradient(0, 185, '#24204c', '#af5471', '#ffa873'),
-            [0, 0, 840, 284]
-        );
-        if (!day) {
-            for (const [x, y, , size] of logWaves) circle(light, [x, (y - 229) * 2.2], size * 0.65);
-        }
-        halo([237, 87], 115, '#fff1a488');
-        circle(light, [237, 87], day ? 51 : 33);
-        rainier(637, 23, 0.56);
-        coast(0, 178, [840 / W, 0.52]);
-        rect(
-            day ? gradient(178, 284, '#7bb8b5', '#175867') : gradient(178, 284, '#c0757a', '#27284b'),
-            [0, 178, 840, 106]
-        );
-        logWaves.forEach(([x, y, w, h], i) => wave(i % 3 ? light : fir, [x, 284 - (284 - y) * 1.9, w, h]));
-        beacon(112, 202, 0.56);
-        at([350, 47, 0.62], () => flight(bird, 0.5));
-        at([859, 202, -0.26], () => trees(0, 0), 0.26);
-        const scale = 1.57 * vesselScale(ship);
-        const sceneSeed = art.seed;
-        art.seed = 187 + ship;
-        at([482, 238, -scale], () => drawFerry(ship, day ? dayPaint : nightPaint), scale);
-        art.seed = sceneSeed;
-        art.ctx = sceneContext;
-    };
 
+    const vessel = createVessel(art, ship);
+    const { wakeLength, wake, ferry, vesselScale } = vessel;
     const beacon = lighthouseIsland(art);
     const trees = foreground(art);
     const coast = coastline(art, W);
     const { waves, shine, cloud } = textures(art, W);
-    const marineLife = createMarineLife({ ...art, scatter, deep, light, fir });
+    const marineLife = createMarineLife({ ...art, deep, light, fir });
     function flight(bird: Frame['bird'], time: number) {
         const ink = art.lighting < 0.5 ? '#164451' : '#1a1936';
         drawFlight({ ctx: art.ctx, at, fill, circle, ink }, bird.id, time);
     }
+
+    ({ paintPortrait, paintVessel } = createPortraits(art, {
+        width: W,
+        city,
+        rainier,
+        beacon,
+        trees,
+        coast,
+        flight,
+        marineLife,
+        vessel,
+    }));
     const stars = Array.from({ length: 430 }, () => [rand(-W * 0.35, W), rand(0, 0.7), rand(0.45, 1.75)]);
     const ripples = Array.from({ length: 80 }, () => [rand(-1, 1), rand(), rand(2, 30)]);
     const pier = createPier(art);

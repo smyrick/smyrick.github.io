@@ -7,7 +7,7 @@ type Bounds = Parameters<ArtTools['rect']>[1];
 export class Drawing implements ArtTools {
     ctx: CanvasRenderingContext2D;
     private px: number;
-    seed = 187;
+    private seed = 187;
     lighting = 0;
     constructor(ctx: CanvasRenderingContext2D, px: number) {
         this.ctx = ctx;
@@ -72,6 +72,18 @@ export class Drawing implements ArtTools {
         g.addColorStop(1, color.slice(0, 7) + '00');
         this.rect(g, [x - r, y - r, 2 * r, 2 * r]);
     };
+
+    // Log entries may be opened in any order. Their waves must be reproducible
+    // without advancing the scene's random stream.
+    withSeed(seed: number, paint: () => void) {
+        const previous = this.seed;
+        this.seed = seed;
+        try {
+            paint();
+        } finally {
+            this.seed = previous;
+        }
+    }
 
     // Stamps and brushes must follow the current target, including nested portrait work.
     onCanvas(canvas: HTMLCanvasElement, paint: () => void) {
