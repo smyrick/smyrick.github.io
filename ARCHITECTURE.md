@@ -2,9 +2,9 @@
 
 Astro renders the site to static HTML at build time. Tailwind runs through Vite. [global.css](src/styles/global.css) limits class detection to `src/` so edits to documentation and research cannot change the generated stylesheet. The deployed site needs no application server or client framework.
 
-## JavaScript modules
+## Modules
 
-The project uses native ES modules (`"type": "module"` in `package.json`). Keep shared logic in `src/lib/`, shared browser scripts in `src/scripts/`, and the crossing in `src/passage/`.
+Site code, configuration scripts and tests use TypeScript ES modules. Astro checks the templates and TypeScript sources together. Node runs the unit and built-site tests directly, and Playwright runs the browser suites. Keep shared logic in `src/lib/`, shared browser scripts in `src/scripts/`, and the crossing in `src/passage/`.
 
 Astro and Vite bundle the scripts, stylesheet, fonts and artwork into `dist/_astro/`. Each filename includes a content hash. When an asset changes, the build updates its URL and the files that reference it. Browsers can reuse unchanged files. GitHub Pages controls how long browsers may reuse the HTML that points to each build.
 
@@ -17,33 +17,33 @@ Astro and Vite bundle the scripts, stylesheet, fonts and artwork into `dist/_ast
 | `/blog/<slug>` | `src/pages/blog/[...slug].astro` | One static page per visible entry                |
 | `/404.html`    | `src/pages/404.astro`            | GitHub Pages error page                          |
 
-[Passage](src/layouts/Passage.astro) wraps the home page and individual articles. `reader.js` loads videos on demand and initializes light and sound controls on direct article visits. Only the homepage loads `script.js` for the canvas and inline reader. The modules import their dependencies explicitly. `sky.js` loads the vendored SunCalc library.
+[Passage](src/layouts/Passage.astro) wraps the home page and individual articles. `reader.ts` loads videos on demand and initializes light and sound controls on direct article visits. Only the homepage loads `script.ts` for the canvas and inline reader. The modules import their dependencies explicitly. The [Seattle clock](src/passage/sky.ts) gets its daily event cache from [sky-events.ts](src/passage/sky-events.ts), which uses the pinned [SunCalc](https://github.com/mourner/suncalc) package for Seattle sunrise, sunset and moon events. Its [license](public/passage/LICENSE-SunCalc.txt) ships with the site.
 
 `PassageEntries` links to standalone article pages. The homepage also embeds `PassagePost` templates so readers can open a post without losing the current scene or music.
 
-[BaseLayout](src/layouts/BaseLayout.astro) wraps the archive and 404 page with a header and footer. Both layouts use `Seo` for metadata and `src/scripts/legacy-cache.js` to remove old Gatsby service workers. The homepage and footer share `src/scripts/copy-email.js`.
+[BaseLayout](src/layouts/BaseLayout.astro) wraps the archive and 404 page with a header and footer. Both layouts use `Seo` for metadata and `src/scripts/legacy-cache.ts` to remove old Gatsby service workers. The homepage and footer share [SocialLinks](src/components/SocialLinks.astro). Each layout positions its own status region. The [copy handler](src/scripts/copy-email.ts) uses the button’s `aria-controls` target to show confirmation or the email address if clipboard access fails.
 
-- [src/site.js](src/site.js) owns identity, contact details, social links, projects, and default copy. `site.projects` populates `/#sites`. The `/sites/` redirect and old closet bookmarks and downloads live in `public/sites/`.
-- [astro.config.js](astro.config.js) sets the public origin used by canonical links, social images, and the sitemap. It also configures Tailwind and fails builds on conflicting generated URLs.
-- [src/lib/images.js](src/lib/images.js) provides the profile image and optimized social previews. Astro processes images from `src/assets/`. Files in `public/` are copied directly to `dist/`.
+- [src/site.ts](src/site.ts) owns identity, contact details, social links, projects, and default copy. `site.projects` populates `/#sites`. The `/sites/` redirect and old closet bookmarks and downloads live in `public/sites/`.
+- [astro.config.ts](astro.config.ts) sets the public origin used by canonical links, social images, and the sitemap. It also configures Tailwind and fails builds on conflicting generated URLs.
+- [Seo](src/components/Seo.astro) combines each page’s public path with `Astro.site` and crops its featured image or the profile photo to 1200 × 630 for social cards. Astro processes images from `src/assets/`. Files in `public/` are copied directly to `dist/`.
 
 ## Content pipeline
 
 ```mermaid
 flowchart TD
-    Markdown["src/content/blog/**/*.md"] --> Schema["src/content.config.js"]
+    Markdown["src/content/blog/**/*.md"] --> Schema["src/content.config.ts"]
     Schema --> Collection["Astro blog collection"]
-    Collection --> Posts["src/lib/posts.js · getVisiblePosts()"]
-    Rules["src/lib/publication.js"] --> Posts
+    Collection --> Posts["src/lib/posts.ts · getVisiblePosts()"]
+    Rules["src/lib/publication.ts"] --> Posts
     Posts --> Home["Passage entries and inline articles"]
     Posts --> Archive["Archive links"]
     Posts --> Routes["getStaticPaths()"]
     Routes --> Page["Rendered Markdown and optional video"]
 ```
 
-The collection schema validates every entry, including drafts. The homepage, archive, and generated pages use the same query to keep links and routes in sync. All derive URLs from the frontmatter `path`. The filename supplies the collection ID.
+The [schema](src/lib/blog-schema.ts) validates every entry, including drafts. A blank date fails validation. The list builder rejects duplicate paths before filtering and reports both entry IDs. The homepage, archive, and generated pages use the same query to keep links and routes in sync. All derive URLs from the frontmatter `path`. The filename supplies the collection ID.
 
-[src/lib/publication.js](src/lib/publication.js) takes the current time and development flag as inputs. Its UTC date rule is independent of Astro and the host time zone.
+[src/lib/publication.ts](src/lib/publication.ts) takes the current time and development flag as inputs. The build shares one UTC clock across routes so a midnight rollover cannot change the list halfway through. Development reads the clock on each request.
 
 | Entry                                  | Development                | Production build |
 | -------------------------------------- | -------------------------- | ---------------- |
@@ -57,7 +57,7 @@ The public archive changes only after deployment. See [Contributing](CONTRIBUTIN
 
 Open `/?controls=1` or press Ctrl+Shift+Period on the home page. The picker is hidden by default. These console calls exercise the same controls.
 
-```js
+```ts
 passage.options();
 passage.state();
 passage.set({
@@ -74,40 +74,46 @@ passage.randomize();
 passage.reset();
 ```
 
-[The crossing](src/passage/crossing-view.js) approaches Seattle as you scroll. The skyline grows behind the ferry at Home, the lighthouse island and shore wildlife at Writing, the marine life at Talks and [the pier](src/passage/pier.js) at Sites. Each layer takes its position and scale from the same scroll progress. The view holds while you read a long list and retraces the route on the way back. Reduced motion goes directly to each section's view.
+[Scene options](src/passage/scene-options.ts) are shared by the picker, console and URL parser. `passage.set()` validates the entire command before changing the crossing or starting sound. Shared links pin valid visual options and ignore unknown choices and audio settings. [Browser tests](tests/scene-options.spec.ts) exercise both paths.
 
-The canvas paints the sky, coast and water first. The section renderers run from back to front so overlapping subjects keep their depth during a scroll. Each receives its cached artwork, the current frame and the current crossing's optional observer.
+[The crossing](src/passage/crossing-view.ts) approaches Seattle as you scroll. The skyline grows behind the ferry at Home, the lighthouse island and shore wildlife at Writing, the marine life at Talks and [the pier](src/passage/pier.ts) at Sites. Each layer takes its position and scale from the same scroll progress. The view holds while you read a long list and retraces the route on the way back. Reduced motion goes directly to each section's view.
+
+[The entry point](src/passage/script.ts) connects the [picker](src/passage/scene-panel.ts) and [console](src/passage/scene-console.ts) to the same commands. [Navigation](src/passage/navigation.ts) switches between the crossing and the inline reader. While an article is open, the sky clock can still tint the sound without repainting the hidden canvas.
+
+[Scene setup](src/passage/scene.ts) builds the layers once per ferry, canvas width and mobile breakpoint. A height change only updates [the canvas and camera](src/passage/scene-canvas.ts). Layer order matters because the [drawing tools](src/passage/drawing.ts) share a seeded random sequence. Day and night replay the same sequence so windows stay in place as the light changes. [Log portraits](src/passage/portraits.ts) borrow the drawing tools and restore the active canvas and wake seed afterward.
+
+For each frame, [the background](src/passage/background.ts) paints the sky, coast and water using the same sun and moon positions for the sky and its reflection. The section renderers run from back to front so overlapping subjects keep their depth during a scroll. Each receives its [cached artwork](src/passage/art-tools.ts), the current [frame and optional observer](src/passage/frame.ts).
 
 | Section renderer | Subjects it reports |
 | --- | --- |
-| [`renderSites`](src/passage/pier.js) | The bird on the pier |
-| [`renderTalks`](src/passage/marine-life.js) | Orcas, seals or a humpback |
-| [`renderWriting`](src/passage/lighthouse.js) | The shore animal and any loaded lighthouse cameo |
-| [`renderHome`](src/passage/departure.js) | The departing ferry and flying bird |
+| [`renderSites`](src/passage/pier.ts) | The bird on the pier |
+| [`renderTalks`](src/passage/marine-life.ts) | Orcas, seals or a humpback |
+| [`renderWriting`](src/passage/lighthouse.ts) | The shore animal and any loaded lighthouse cameo |
+| [`renderHome`](src/passage/departure.ts) | The departing ferry and flying bird |
 
 Each stop gives a faint glimpse of the next animal in the distance. The renderer calls `observe?.rendered(slot)` when it paints that subject. The observer counts the first appearance per slot, even when two sections draw the same bird. The frame loop reports the reached stop separately. Portraits and galleries reuse the artwork without an observer.
 
-The [Seattle skyline](src/passage/seattle-landmarks.js) compresses the distance from Seattle Center to Pioneer Square so the landmarks fit beside the bird. The day and night layers share the same outlines. Visual references include a [view from the Bainbridge ferry](https://github.com/AtomicMaya/atomicmaya.github.io/blob/main/src/assets/images/post/2024/2024-08-15_pnw-adventures/seattle-skyline.jpg) and building measurements for the [Pacific Science Center arches](https://github.com/alexwohlbruck/landmarks/blob/main/generators/sea-pacific-science-center.ts), [Columbia Center](https://github.com/alexwohlbruck/landmarks/blob/main/generators/sea-columbia-center.ts) and [Smith Tower](https://github.com/alexwohlbruck/landmarks/blob/main/generators/sea-smith-tower.ts).
+The [Seattle skyline](src/passage/seattle-landmarks.ts) compresses the distance from Seattle Center to Pioneer Square so the landmarks fit beside the bird. The day and night layers share the same outlines. Visual references include a [view from the Bainbridge ferry](https://github.com/AtomicMaya/atomicmaya.github.io/blob/main/src/assets/images/post/2024/2024-08-15_pnw-adventures/seattle-skyline.jpg) and building measurements for the [Pacific Science Center arches](https://github.com/alexwohlbruck/landmarks/blob/main/generators/sea-pacific-science-center.ts), [Columbia Center](https://github.com/alexwohlbruck/landmarks/blob/main/generators/sea-columbia-center.ts) and [Smith Tower](https://github.com/alexwohlbruck/landmarks/blob/main/generators/sea-smith-tower.ts).
 
-One of the birds [flying over Home](src/passage/bird-flight.js) perches on the pier at Sites. The pier and Crossing log share [close-ups](src/passage/birds.js) of a glaucous-winged gull, bald eagle, Canada goose or great blue heron. A heron can also appear independently in the shallows at Writing.
+One of the birds [flying over Home](src/passage/bird-flight.ts) perches on the pier at Sites. The pier and Crossing log share [close-ups](src/passage/birds.ts) of a glaucous-winged gull, bald eagle, Canada goose or great blue heron. A heron can also appear independently in the shallows at Writing.
 
-Ordinary visits draw a ferry, birds, marine life and shore wildlife independently. Each draw uses relative weights and skips the previous choice. A separate draw gives Shane, Breann and Diva a 1% chance on the lighthouse ledge unless they appeared last time. `boat` and `animal` are aliases for `ferry` and `shore`. The old `?shore=friends` link still enables the cameo. Older links keep their `bird` choice and ignore `pier`. Use `passage.link()` to share exact visual choices.
+[Ordinary visits](src/passage/crossing.ts) draw a ferry, birds, marine life and shore wildlife independently. Each draw uses relative weights and skips the previous choice. A separate draw gives Shane, Breann and Diva a 1% chance on the lighthouse ledge unless they appeared last time. `boat` and `animal` are aliases for `ferry` and `shore`. The old `?shore=friends` link still enables the cameo. Older links keep their `bird` choice and ignore `pier`. Use `passage.link()` to share exact visual choices.
 
-The ticket on Home opens the Crossing log. It compares the ferry and three animal picks with other crossings and shows a separate one-in-N estimate for an exact match. Expanding the odds shows the full match percentage and each animal's chance by location. The breakdown and [wildlife gallery](src/passage/crossing-catalog.js) share the same groups, portraits and selection markers. Each gallery opens in its own dialog. Browsing and returning to the log leaves the draw unchanged.
+The ticket on Home opens the [Crossing log](src/passage/crossing-log.ts). It compares the ferry and three animal picks with other crossings and shows a separate one-in-N estimate for an exact match. Expanding the odds shows the full match percentage and each animal's chance by location. The breakdown and [wildlife gallery](src/passage/crossing-catalog.ts) share the same groups, portraits and selection markers. Each gallery opens in its own dialog. Browsing and returning to the log leaves the draw unchanged.
 
 The odds use long-run frequencies, including on shared or manually selected scenes. For a weight `w` and pool total `T`, normalize `w × (T − w)` across the pool to account for skipped repeats. The first visit uses these frequencies. Multiply the three wildlife frequencies by the ferry frequency and the presence (1/101) or absence (100/101) of the cameo. Light and sound are independent of these odds.
 
 Round only for display. The fleet and each wildlife habitat use largest-remainder rounding to total 100% per draw. The log shows the combined percentage to two significant digits. Only a crossing with the trio on the ledge adds a fifth row. The row sparkles on opening and uses static stars with reduced motion.
 
-`src/passage/ferries.js` draws the same vessel in the scene, Crossing log and ferry gallery. The ten names and three-letter codes follow [WSDOT’s VesselWatch app](https://github.com/WSDOT/wsdot-ios-app/blob/042fe63b2488130d3d51c054cc4145f3706468e5/wsdot/VesselWatchViewController.swift). The [archived VesselWatch manifest](https://github.com/anstosa/ferry.fyi/blob/d28cd84399c7442a7123e82dedbc647e4da50953/client/lib/generated/vessel-assets.json) links each vessel to its WSDOT profile. The [side elevations](https://github.com/anstosa/ferry.fyi/tree/d28cd84399c7442a7123e82dedbc647e4da50953/client/static/images/vessels) share an outline within each class. Our illustrations use those class silhouettes with enlarged names and compressed size differences for readability. Cabin lights, gallery backdrops and selection weights are artistic choices independent of service assignments.
+`src/passage/ferries.ts` draws the same vessel in the scene, Crossing log and ferry gallery. The [ten names and three-letter codes](src/passage/fleet.ts) follow [WSDOT’s VesselWatch app](https://github.com/WSDOT/wsdot-ios-app/blob/042fe63b2488130d3d51c054cc4145f3706468e5/wsdot/VesselWatchViewController.swift). The [archived VesselWatch manifest](https://github.com/anstosa/ferry.fyi/blob/d28cd84399c7442a7123e82dedbc647e4da50953/client/lib/generated/vessel-assets.json) links each vessel to its WSDOT profile. The [side elevations](https://github.com/anstosa/ferry.fyi/tree/d28cd84399c7442a7123e82dedbc647e4da50953/client/static/images/vessels) share an outline within each class. Our illustrations use those class silhouettes with enlarged names and compressed size differences for readability. Cabin lights, gallery backdrops and selection weights are artistic choices independent of service assignments.
 
 Music defaults to off. The sound menu remembers the visitor's track choice, and volume starts at 18%. Verify all four views with reduced motion enabled as well.
 
 ## Crossing analytics
 
-[PostHog](README.md#crossing-analytics) runs only on the production origin. The [browser snippet](src/components/PostHog.astro) respects Do Not Track and Global Privacy Control, uses cookieless mode, and disables person profiles, session replay and automatic click tracking. PostHog timestamps events. Content blockers can cause undercounts.
+[PostHog](README.md#crossing-analytics) runs only on the production origin. The [Astro component](src/components/PostHog.astro) holds the upstream browser snippet. The [TypeScript loader](src/scripts/start-posthog.ts) checks the origin, Do Not Track and Global Privacy Control before installing the queue. The [analytics module](src/scripts/analytics.ts) runs the loader once before the first crossing, so a slow SDK download can still receive queued events. Cookieless mode is enabled. Person profiles, session replay and automatic click tracking are disabled. PostHog timestamps events. Content blockers can cause undercounts.
 
-Both layouts track page views, outbound clicks by host (`outbound_link_clicked`) and successful email copies (`email_copied`). The homepage also records inline reader opens (`blog_post_opened`), successful scene link copies (`scene_link_copied`) and [crossing events](src/passage/crossing-analytics.js). Copy events omit the copied text.
+Both layouts track page views, outbound clicks by host (`outbound_link_clicked`) and successful email copies (`email_copied`). The homepage also records inline reader opens (`blog_post_opened`), successful scene link copies (`scene_link_copied`) and [crossing events](src/passage/crossing-analytics.ts). Copy events omit the copied text.
 
 The SDK adds an in-memory `pageview_id` to the automatic `$pageview` and every event in that document. Each draw gets a fresh `crossing_id`. Join by these IDs even if the browser queues the draw before the pageview. A direct blog visit has no crossing. One homepage visit can have several draws.
 
@@ -127,7 +133,7 @@ Ordinary visits use `source = random`. A link that pins any valid subject uses `
 
 `probability` is the unrounded chance of an exact match including the cameo flag, from 0 to 1. Its reciprocal rounds to `one_in`. Even the most common match is about 1 in 235.
 
-The [log and events](src/passage/crossing-odds.js) use the same weighted percentile. `rarity_percentile` is the percentage of random crossings whose four picks form a strictly more likely combination. Equally likely combinations share a rank. A cameo keeps that rank and takes the `cameo` label. Otherwise the unrounded rank sets the label to `exceptional` at 98 or above, `rare` at 90 or above, and `ordinary` below 90.
+The [log and events](src/passage/crossing-odds.ts) use the same weighted percentile. `rarity_percentile` is the percentage of random crossings whose four picks form a strictly more likely combination. Equally likely combinations share a rank. A cameo keeps that rank and takes the `cameo` label. Otherwise the unrounded rank sets the label to `exceptional` at 98 or above, `rare` at 90 or above, and `ordinary` below 90.
 
 To check the distribution, filter `crossing` to `source = random` with `rarity_percentile` set and group by `rarity`. Older events used fixed odds thresholds. The current weights give about 89.1% ordinary, 7.9% rare, 2.0% exceptional and 1.0% cameo over many trips.
 

@@ -1,27 +1,30 @@
 ---
+import type { ComponentProps } from 'astro/types';
 import Footer from '../components/Footer.astro';
 import Header from '../components/Header.astro';
 import PostHog from '../components/PostHog.astro';
 import Seo from '../components/Seo.astro';
 import '../styles/global.css';
+
+type Props = ComponentProps<typeof Seo>;
 ---
 
 <!doctype html>
 <html lang="en">
-  <head>
-    <meta charset="utf-8" />
-    <meta name="viewport" content="width=device-width, initial-scale=1" />
-    <meta name="theme-color" content="#fffaf3" />
-    <Seo {...Astro.props} />
-    <script src="../scripts/legacy-cache.js"></script>
-    <PostHog />
-    <script src="../scripts/track-outbound.js"></script>
-  </head>
-  <body>
-    <Header />
-    <main>
-      <slot />
-    </main>
-    <Footer />
-  </body>
+    <head>
+        <meta charset="utf-8" />
+        <meta name="viewport" content="width=device-width, initial-scale=1" />
+        <meta name="theme-color" content="#fffaf3" />
+        <Seo {...Astro.props} />
+        <script src="../scripts/legacy-cache.ts"></script>
+        <PostHog />
+        <script src="../scripts/track-outbound.ts"></script>
+    </head>
+    <body>
+        <Header />
+        <main>
+            <slot />
+        </main>
+        <Footer />
+    </body>
 </html>

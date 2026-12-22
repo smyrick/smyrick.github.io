@@ -1,7 +1,8 @@
 ---
+import type { InferGetStaticPropsType } from 'astro';
 import Passage from '../../layouts/Passage.astro';
 import PassagePost from '../../components/PassagePost.astro';
-import { getVisiblePosts, postSlug } from '../../lib/posts.js';
+import { getVisiblePosts, postSlug } from '../../lib/posts.ts';
 
 export async function getStaticPaths() {
     const posts = await getVisiblePosts();
@@ -12,6 +13,7 @@ export async function getStaticPaths() {
     }));
 }
 
+type Props = InferGetStaticPropsType<typeof getStaticPaths>;
 const { post } = Astro.props;
 ---
 

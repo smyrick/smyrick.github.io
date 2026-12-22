@@ -7,7 +7,7 @@
     "trailingComma": "es5",
     "overrides": [
         {
-            "files": "src/passage/*.js",
+            "files": ["src/passage/*.ts", "**/*.astro"],
             "options": { "printWidth": 110 }
         }
     ]

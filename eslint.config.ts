@@ -1,0 +1,70 @@
+import js from '@eslint/js';
+import { defineConfig, globalIgnores } from 'eslint/config';
+import astro from 'eslint-plugin-astro';
+import ts from 'typescript-eslint';
+import publicApi from './scripts/public-api.ts';
+
+const codeLines = { skipBlankLines: true, skipComments: true };
+
+export default defineConfig(
+    globalIgnores([
+        'dist/',
+        '.astro/',
+        '.cache/',
+        'coverage/',
+        'test-results/',
+        'playwright-report/',
+    ]),
+    js.configs.recommended,
+    {
+        // Astro applies its browser rules to inline scripts separately from frontmatter.
+        files: ['**/*.{ts,astro}'],
+        ignores: ['**/*.astro/**'],
+        extends: [ts.configs.recommended],
+        rules: {
+            '@typescript-eslint/consistent-type-imports': 'error',
+            'no-restricted-globals': ['error', 'module', 'exports'],
+            'no-duplicate-imports': [
+                'error',
+                { allowSeparateTypeImports: true },
+            ],
+            'prefer-const': 'error',
+            eqeqeq: 'error',
+        },
+    },
+    astro.configs.recommended,
+    {
+        linterOptions: { noInlineConfig: true },
+        plugins: { site: { rules: { 'public-api': publicApi } } },
+        rules: {
+            'site/public-api': 'error',
+            'max-lines': ['error', { max: 150, ...codeLines }],
+            'max-lines-per-function': ['error', { max: 40, ...codeLines }],
+            'max-params': ['error', 3],
+            complexity: ['error', 8],
+            'max-depth': ['error', 3],
+            'no-nested-ternary': 'error',
+        },
+    },
+    {
+        files: ['**/*.astro'],
+        rules: { 'max-lines': ['error', { max: 300, ...codeLines }] },
+    },
+    {
+        files: ['tests/**/*.ts'],
+        rules: {
+            'no-restricted-syntax': [
+                'error',
+                {
+                    selector:
+                        'CallExpression > MemberExpression.callee[property.name=/^(skip|todo|only|fixme)$/]',
+                    message: 'Run every test.',
+                },
+                {
+                    selector: 'Property[key.name=/^(skip|todo|only|fixme)$/]',
+                    message: 'Do not disable tests via options.',
+                },
+            ],
+        },
+    }
+);

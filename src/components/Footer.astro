@@ -1,34 +1,14 @@
 ---
-import { site } from '../site.js';
+import { site } from '../site.ts';
+import SocialLinks from './SocialLinks.astro';
 ---
 
 <footer class="mx-auto w-full max-w-5xl px-5 py-10 text-sm text-[var(--color-muted)] sm:px-8">
-  <div class="flex flex-col gap-3 border-t border-[var(--color-line)] pt-6 sm:flex-row sm:items-center sm:justify-between">
-    <p>&copy; {new Date().getFullYear()} {site.name}</p>
-    <div class="flex gap-4">
-      {
-        site.social.map((item) =>
-          'copy' in item ? (
-            <button
-              type="button"
-              class="transition hover:text-[var(--color-accent-strong)]"
-              data-copy-email={item.copy}
-              aria-label={`Copy ${item.copy}`}
-            >
-              {item.label}
-            </button>
-          ) : (
-            <a
-              class="transition hover:text-[var(--color-accent-strong)]"
-              href={item.href}
-            >
-              {item.label}
-            </a>
-          )
-        )
-      }
+    <div
+        class="flex flex-col gap-3 border-t border-[var(--color-line)] pt-6 sm:flex-row sm:items-center sm:justify-between"
+    >
+        <p>&copy; {new Date().getFullYear()} {site.name}</p>
+        <SocialLinks variant="footer" />
     </div>
-  </div>
-  <div id="message" role="status" class="text-right"></div>
-  <script src="../scripts/copy-email.js"></script>
+    <div id="message" role="status" class="text-right"></div>
 </footer>

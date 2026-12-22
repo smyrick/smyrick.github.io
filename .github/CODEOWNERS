@@ -2,14 +2,13 @@
 /.github/               @smyrick
 /scripts/               @smyrick
 /tests/                 @smyrick
-/*.js                   @smyrick
+/*.ts                   @smyrick
 /*.json                 @smyrick
 /.editorconfig          @smyrick
 /.gitignore             @smyrick
 /.npmrc                 @smyrick
 /.nvmrc                 @smyrick
 /.prettier*             @smyrick
-/src/content.config.js  @smyrick
-/src/passage/suncalc.js @smyrick
+/src/content.config.ts  @smyrick
 /AGENTS.md              @smyrick
 /CONTRIBUTING.md        @smyrick

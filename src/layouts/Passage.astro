@@ -1,11 +1,16 @@
 ---
 import { Image } from 'astro:assets';
+import type { CollectionEntry } from 'astro:content';
 import PostHog from '../components/PostHog.astro';
 import Seo from '../components/Seo.astro';
-import { profileImage } from '../lib/images.js';
-import { postDescription } from '../lib/post-summary.js';
+import profileImage from '../assets/shane-profile.jpeg';
+import { postDescription } from '../lib/post-summary.ts';
 import '../passage/style.css';
-import { site } from '../site.js';
+import { site } from '../site.ts';
+
+interface Props {
+    post?: CollectionEntry<'blog'>;
+}
 
 const { post } = Astro.props;
 const home = !post;
@@ -22,14 +27,14 @@ const root = home ? '' : '/';
         <meta name="theme-color" content="#1d1b40" />
         <Seo
             title={post?.data.title}
-            path={post?.data.path}
+            path={post?.data.path ?? '/'}
             image={post?.data.featuredImage}
             description={post ? postDescription(post) : site.description}
             article={!!post}
         />
-        <script src="../scripts/legacy-cache.js"></script>
+        <script src="../scripts/legacy-cache.ts"></script>
         <PostHog />
-        <script src="../scripts/track-outbound.js"></script>
+        <script src="../scripts/track-outbound.ts"></script>
     </head>
     <body class:list={{ 'is-reading': !home }}>
         <header>
@@ -37,14 +42,11 @@ const root = home ? '' : '/';
                 <Image src={profileImage} alt={site.name} width={160} height={160} loading="eager" />
             </a>
             <nav aria-label="Primary">
-                <a href={root + '#home'} aria-current={section === 'home' ? 'location' : undefined}
-                    >Home</a
-                >
+                <a href={root + '#home'} aria-current={section === 'home' ? 'location' : undefined}>Home</a>
                 <a href={root + '#writing'} aria-current={section === 'writing' ? 'location' : undefined}
                     >Writing</a
                 >
-                <a href={root + '#talks'} aria-current={section === 'talks' ? 'location' : undefined}
-                    >Talks</a
+                <a href={root + '#talks'} aria-current={section === 'talks' ? 'location' : undefined}>Talks</a
                 >
                 <a href={root + '#sites'}>Sites</a>
                 <button type="button" id="light" aria-label="Switch to day" title="Switch to day">
@@ -119,6 +121,6 @@ const root = home ? '' : '/';
             </nav>
         </header>
         <slot />
-        <script src="../passage/reader.js"></script>
+        <script src="../passage/reader.ts"></script>
     </body>
 </html>

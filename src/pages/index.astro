@@ -2,9 +2,9 @@
 import Passage from '../layouts/Passage.astro';
 import PassageEntries from '../components/PassageEntries.astro';
 import PassagePost from '../components/PassagePost.astro';
-import SocialIcon from '../components/SocialIcon.astro';
-import { getVisiblePosts, postSlug } from '../lib/posts.js';
-import { site } from '../site.js';
+import SocialLinks from '../components/SocialLinks.astro';
+import { getVisiblePosts, postSlug } from '../lib/posts.ts';
+import { site } from '../site.ts';
 
 const posts = await getVisiblePosts();
 ---
@@ -17,34 +17,34 @@ const posts = await getVisiblePosts();
                 <div class="bio">
                     <h1>{site.name}</h1>
                     <p class="intro">
-                        {site.role} This is the quiet home base for contact, writing, and whatever is worth
-                        keeping outside the feed.
+                        {site.role} This is the quiet home base for contact, writing, and whatever is worth keeping
+                        outside the feed.
                     </p>
-                    <div class="social">
-                        {
-                            site.social.map((item) =>
-                                'copy' in item ? (
-                                    <button data-copy-email={item.copy} aria-label={'Copy ' + item.copy}>
-                                        <SocialIcon name={item.icon} /> {item.label}
-                                    </button>
-                                ) : (
-                                    <a href={item.href}>
-                                        <SocialIcon name={item.icon} /> {item.label}
-                                    </a>
-                                )
-                            )
-                        }
-                    </div>
+                    <SocialLinks variant="home" />
                     <button id="log" aria-haspopup="dialog" aria-controls="guide">
                         <svg viewBox="0 0 44 36" class="ticket-stamp" aria-hidden="true">
                             <circle cx="29" cy="12" r="11" fill="#ed8a51"></circle>
-                            <path fill="currentColor" d="M2 23h40l-6 6H8zM7 22V14h30v8H7Zm6-9V9h18v4zM21 4h2v6h-2z"></path>
-                            <path stroke="var(--windows)" stroke-width="3" d="M11 17v3m5-3v3m6-3v3m6-3v3m5-3v3"></path>
-                            <path stroke="currentColor" stroke-width="2" fill="none" d="M2 32q5-3 10 0t10 0 10 0 10 0"></path>
+                            <path
+                                fill="currentColor"
+                                d="M2 23h40l-6 6H8zM7 22V14h30v8H7Zm6-9V9h18v4zM21 4h2v6h-2z"></path>
+                            <path
+                                stroke="var(--windows)"
+                                stroke-width="3"
+                                d="M11 17v3m5-3v3m6-3v3m6-3v3m5-3v3"></path>
+                            <path
+                                stroke="currentColor"
+                                stroke-width="2"
+                                fill="none"
+                                d="M2 32q5-3 10 0t10 0 10 0 10 0"></path>
                         </svg>
                         <span>Crossing log<small id="ticketSummary"></small></span>
                         <svg class="log-arrow" viewBox="0 0 12 12" aria-hidden="true">
-                            <path d="m4 2 4 4-4 4" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round"></path>
+                            <path
+                                d="m4 2 4 4-4 4"
+                                fill="none"
+                                stroke="currentColor"
+                                stroke-width="1.7"
+                                stroke-linecap="round"></path>
                         </svg>
                     </button>
                 </div>
@@ -135,23 +135,30 @@ const posts = await getVisiblePosts();
                     <summary>
                         <span class="odds-label">Exact match</span>
                         <span id="crossingOdds"></span>
-                        <svg viewBox="0 0 20 20" fill="none" stroke="currentColor" stroke-width="1.6" role="img" aria-label="Crossing odds and wildlife by location">
+                        <svg
+                            viewBox="0 0 20 20"
+                            fill="none"
+                            stroke="currentColor"
+                            stroke-width="1.6"
+                            role="img"
+                            aria-label="Crossing odds and wildlife by location"
+                        >
                             <circle cx="10" cy="10" r="8"></circle>
                             <path d="M10 9v6m0-10v2"></path>
                         </svg>
                     </summary>
                     <p>
-                        The chance of this exact crossing is <strong id="fullPercent"></strong>.
-                        That includes the ferry, the three animals and whether we appear on the lighthouse ledge.
+                        The chance of this exact crossing is <strong id="fullPercent"></strong>. That includes
+                        the ferry, the three animals and whether we appear on the lighthouse ledge.
                     </p>
                     <p>
-                        Rarity compares the ferry and animals with other random crossings.
-                        The rarest 10% earn a rare label, including the top 2% marked exceptional.
-                        The lighthouse cameo gets its own label.
+                        Rarity compares the ferry and animals with other random crossings. The rarest 10% earn
+                        a rare label, including the top 2% marked exceptional. The lighthouse cameo gets its
+                        own label.
                     </p>
                     <p>
-                        The bird in the sky and on the pier counts once. Each trip skips your last picks,
-                        so the percentages reflect many trips.
+                        The bird in the sky and on the pier counts once. Each trip skips your last picks, so
+                        the percentages reflect many trips.
                     </p>
                     <div class="catalog"></div>
                 </details>
@@ -163,10 +170,15 @@ const posts = await getVisiblePosts();
         </div>
     </dialog>
     {
-        [['fleetGuide', 'All ferries'], ['wildlifeGuide', 'All wildlife']].map(([id, title]) => (
+        [
+            ['fleetGuide', 'All ferries'],
+            ['wildlifeGuide', 'All wildlife'],
+        ].map(([id, title]) => (
             <dialog id={id} class="collection" aria-labelledby={id + 'Title'}>
                 <div class="log-heading">
-                    <h2 id={id + 'Title'} tabindex="-1" autofocus>{title}</h2>
+                    <h2 id={id + 'Title'} tabindex="-1" autofocus>
+                        {title}
+                    </h2>
                     <form method="dialog">
                         <button aria-label="Back to crossing log">Back</button>
                     </form>
@@ -228,6 +240,5 @@ const posts = await getVisiblePosts();
         >Scenes</button
     >
     <div role="status" id="message"></div>
-    <script src="../scripts/copy-email.js"></script>
-    <script src="../passage/script.js"></script>
+    <script src="../passage/script.ts"></script>
 </Passage>
