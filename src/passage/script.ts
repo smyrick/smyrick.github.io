@@ -15,7 +15,8 @@ import { CrossingLog } from './crossing-log.ts';
 import type { fillCatalog } from './crossing-catalog.ts';
 import { crossingView } from './crossing-view.ts';
 import { renderHome } from './departure.ts';
-import { clamp, ease } from './easing.ts';
+import { Background } from './background.ts';
+import { ease } from './easing.ts';
 import { renderWriting } from './lighthouse.ts';
 import { createMarineLife, renderTalks } from './marine-life.ts';
 import { createPier, renderSites } from './pier.ts';
@@ -25,8 +26,6 @@ import { PassageSound } from './sound.ts';
 
 type Sky = ReturnType<typeof sky.tick>;
 type Scene = Sky & { progress: number; time: number; shade: number };
-type View = Frame['view'];
-type SkyPalette = (day: string, evening: string, midnight: string) => string;
 
 import { Navigation, viewport } from './navigation.ts';
 import { connectPanel } from './scene-panel.ts';
@@ -74,7 +73,6 @@ function paper() {
     ctx.putImageData(bits, 0, 0);
     document.documentElement.style.setProperty('--grain', 'url(' + tile.toDataURL() + ')');
 }
-const mix = (a: number, b: number, t: number) => a + (b - a) * t;
 function buildScene() {
     const small = mobile.matches;
     const ship = crossing.trip[0];
@@ -92,8 +90,8 @@ function buildScene() {
 
     const art = new Drawing(c, px);
 
-    const { at, rand, fill, rect, circle, halo, gradient } = art;
-    const { light, fir, deep, glow } = colors;
+    const { at, fill, circle, halo } = art;
+    const { light, fir, deep } = colors;
     // Keep this order stable. Cached layers consume the same seeded random stream.
     const city = skyline(art);
     const rainier = mountain(art);
@@ -121,8 +119,7 @@ function buildScene() {
         marineLife,
         vessel,
     }));
-    const stars = Array.from({ length: 430 }, () => [rand(-W * 0.35, W), rand(0, 0.7), rand(0.45, 1.75)]);
-    const ripples = Array.from({ length: 80 }, () => [rand(-1, 1), rand(), rand(2, 30)]);
+    const background = new Background(art, W, { city, rainier, coast, cloud, shine, waves });
     const pier = createPier(art);
     const lighthouse = { ctx: art.ctx, at, beacon, fill, halo, circle };
     const departure = {
@@ -157,227 +154,6 @@ function buildScene() {
     };
     resizeScene();
 
-    // Midnight and midday share a path. The two halves of the cycle mirror the arcs.
-    const blend = (x: string, z: string, t: number) => {
-        const channel = (i: number) =>
-            Math.round(mix(parseInt(x.slice(i, i + 2), 16), parseInt(z.slice(i, i + 2), 16), t))
-                .toString(16)
-                .padStart(2, '0');
-        return '#' + channel(1) + channel(3) + channel(5) + (x.length === 9 ? channel(7) : '');
-    };
-    function celestialPositions({ progress, horizon: y, scale, pan }: View, dusk: number, morning: boolean) {
-        const a = ease(progress);
-        const east = morning ? -1 : 1;
-        const focus = small ? pan(0.46, 0.47, 0.48, 0.49) : pan(0.461, 0.656, 0.635, 0.613);
-        const sunR = scale * 79,
-            moonR = 0.76 * sunR;
-        const altitude = (distance: number, r: number) => {
-            // Ease away from the high point, then sink behind the wooded ridge.
-            const clearance = y - b - r - 19 * unit;
-            const low = small
-                ? pan(
-                      Math.min(unit * 174, H * 0.13, Math.max(0, clearance - 16 * unit)),
-                      H * 0.135,
-                      H * 0.123,
-                      H * 0.116
-                  )
-                : pan(unit * 153, H * 0.295, H * 0.318, H * 0.347);
-            const peak = Math.max(low + 16 * unit, mix(clearance, small ? H * 0.15 : H * 0.49, a));
-            if (distance <= 0.36) return mix(peak, low, (distance / 0.36) ** 2);
-            return mix(low, -r * 1.4, clamp((distance - 0.36) / 0.145));
-        };
-        const sunX = W * (focus + east * 0.16 * (dusk - 0.36));
-        const moonX = W * (focus - east * 0.16 * (0.64 - dusk));
-        const sunY = y - altitude(dusk, sunR),
-            moonY = y - altitude(1 - dusk, moonR);
-        return { sunX, sunY, sunR, moonX, moonY, moonR };
-    }
-    function renderSkyGradient(y: number, morning: boolean, palette: SkyPalette) {
-        rect(
-            gradient(
-                0,
-                y,
-                palette('#8ecee3', morning ? '#243658' : '#151338', '#080e2d'),
-                palette('#cbe6e4', morning ? '#6a6091' : '#392859', '#1c2050'),
-                palette('#f2f2d9', morning ? '#b46289' : '#723960', '#463465'),
-                palette('#fff3d5', morning ? '#ff9872' : '#e36c70', '#86577d'),
-                palette('#ffe2b6', morning ? '#ffdb8a' : '#ffb869', '#e89883')
-            ),
-            [0, 0, W, H]
-        );
-    }
-    function renderStars({ progress, horizon: y }: View, time: number, { phase, dusk }: Sky) {
-        const a = ease(progress);
-        const starlight = ease((dusk - 0.27) / 0.23);
-        if (starlight > 0)
-            for (const [x0, fraction, r] of stars) {
-                const sy = fraction * H;
-                const x = x0 + (0.18 + 0.12 * Math.sin(Math.PI * phase) + 0.035 * progress) * W;
-                if (x < 0 || x > W || sy > y) continue;
-                art.ctx.globalAlpha =
-                    starlight * (0.67 + 0.26 * Math.sin(x0 + time * 1.25)) * clamp(1.9 - (sy / y) * 1.95);
-                if (Math.abs(x - W * 0.5) < W * 0.23 && sy > b * 0.23 && sy < b) art.ctx.globalAlpha *= a;
-                circle(light, [x, sy], r);
-                if (r > 1.69 && sy < y * 0.69)
-                    at([x, sy, 0.8], () => fill(glow, 'M0 -8L1 -1 6 0 1 1 0 8 -1 1 -6 0 -1 -1Z'));
-            }
-        art.ctx.globalAlpha = 1;
-    }
-    function renderSun(
-        { sunX, sunY, sunR }: ReturnType<typeof celestialPositions>,
-        y: number,
-        twilight: number
-    ) {
-        if (sunY - sunR < y) {
-            circle(
-                gradient(
-                    sunY - sunR,
-                    sunY + sunR,
-                    blend('#ffac51', '#fffddc', twilight),
-                    blend('#f25d35', '#ffb95b', twilight)
-                ),
-                [sunX, sunY],
-                sunR
-            );
-        }
-    }
-    function renderMoon(
-        { moonX, moonY, moonR }: ReturnType<typeof celestialPositions>,
-        moonGlow: number,
-        night: number
-    ) {
-        if (moonGlow > 0) {
-            art.ctx.globalAlpha = moonGlow;
-            halo([moonX, moonY], moonR * 4.3, '#ffccac91');
-            halo([moonX, moonY], moonR * 1.62, '#fffde57e');
-            circle(
-                gradient(moonY - moonR, moonY + moonR, '#fffee6', blend('#ffc687', '#ffe4ae', night)),
-                [moonX, moonY],
-                moonR
-            );
-            at([moonX, moonY, moonR], () => {
-                for (const [x, v, r] of [
-                    [-0.47, -0.19, 0.195],
-                    [-0.32, -0.43, 0.11],
-                    [-0.61, 0.14, 0.12],
-                    [0.35, 0.49, 0.16],
-                    [0.49, 0.26, 0.09],
-                    [0.05, -0.35, 0.08],
-                ])
-                    circle('#be86551c', [x, v], r);
-            });
-            art.ctx.globalAlpha = 1;
-        }
-    }
-    function renderSky(view: View, time: number, skyView: Sky) {
-        const { phase, dusk } = skyView;
-        const morning = phase > 1;
-        const twilight = ease((dusk - 0.18) / 0.2);
-        const night = ease((dusk - 0.4) / 0.44);
-        const palette: SkyPalette = (day, evening, midnight) =>
-            blend(blend(day, evening, twilight), midnight, night);
-        const positions = celestialPositions(view, dusk, morning);
-        const { sunX, sunY, moonX } = positions;
-        const sunGlow = 1 - ease((dusk - 0.38) / 0.16);
-        const moonGlow = ease((dusk - 0.47) / 0.17);
-        renderSkyGradient(view.horizon, morning, palette);
-        if (sunGlow > 0) {
-            art.ctx.globalAlpha = sunGlow;
-            halo([sunX, sunY], unit * 420, blend('#ffd262bb', '#ff933bc7', twilight));
-            art.ctx.globalAlpha = 1;
-        }
-        renderStars(view, time, skyView);
-        renderSun(positions, view.horizon, twilight);
-        renderMoon(positions, moonGlow, night);
-        const shineX = mix(sunX, moonX, ease((dusk - 0.45) / 0.1));
-        const brightness = 0.08 + 0.92 * sunGlow + 0.82 * moonGlow;
-        return { palette, night, shineX, brightness };
-    }
-    function renderCoast(view: View, time: number, night: number) {
-        const { progress, horizon: y, scale, range, zoom, offset } = view;
-        const a = ease(progress),
-            d = ease(progress - 1);
-        const drift = Math.sin(time * 0.087) * 18;
-        for (const [x, alt, k] of [
-            [-0.21, 295, 1.18],
-            [0.064, 246, 0.73],
-            [0.263, 202, 0.45],
-            [0.675, 352, 0.86],
-            [0.628, 288, 0.6],
-            [0.83, 383, 1.07],
-            [-0.24, 166, 0.92],
-            [0.33, 464, 0.79],
-            [0.953, 222, 0.72],
-        ]) {
-            const top = y - scale * zoom * alt;
-            art.ctx.globalAlpha = 0.76 - 0.6 * night;
-            if (top < b + 23 * unit) art.ctx.globalAlpha *= 0.11 + 0.89 * a;
-            cloud(offset + W * x * zoom + drift, top, scale * zoom * k);
-        }
-        art.ctx.globalAlpha = 1;
-        rainier(offset + W * (small ? 0.227 : 0.28) * zoom, y - 255 * range, [range * 0.866, range * 0.907]);
-        coast(offset, y, [1.35 * zoom, range * 0.856]);
-        art.ctx.globalAlpha = night * (0.5 + 0.18 * a + 0.12 * d);
-        rect(gradient(y - 230 * unit, y, '#24245600', '#1b245566', '#0d193b'), [
-            0,
-            y - 230 * unit,
-            W,
-            231 * unit,
-        ]);
-        art.ctx.globalAlpha = view.city.opacity;
-        city(view.city.x, y, view.city.scale);
-        art.ctx.globalAlpha = 1;
-    }
-    function renderWater(
-        view: View,
-        time: number,
-        { palette, shineX, brightness }: ReturnType<typeof renderSky>
-    ) {
-        const { progress, horizon: y, offset, zoom } = view;
-        const a = ease(progress),
-            d = ease(progress - 1);
-        const waterHeight = fullHeight - y;
-        rect(
-            gradient(
-                y,
-                fullHeight,
-                palette('#fce7b0', '#f69972', '#ca9395'),
-                palette('#7dcbbd', '#c55c78', '#635481'),
-                palette('#248693', '#744469', '#363b70'),
-                palette('#12576a', '#362e56', '#1e244f'),
-                palette('#0e354c', '#191936', '#101330')
-            ),
-            [0, y, W, waterHeight]
-        );
-        waves(offset + Math.sin(time * 0.45) * 7, y, [zoom, waterHeight / 360]);
-        const shineStrength = (0.85 - 0.45 * a + 0.32 * d) * brightness;
-        art.ctx.globalAlpha = shineStrength;
-        shine(shineX, y, [1, waterHeight / 360]);
-        for (const [x, t, w] of ripples) {
-            art.ctx.globalAlpha = shineStrength * (0.5 + 0.5 * Math.sin(t * 270 + time * 2)) * (1 - t);
-            rect(light, [shineX + x * (80 + t * 130), y + t * waterHeight, w, 1 + t * 3]);
-        }
-        art.ctx.globalAlpha = 1;
-    }
-    function renderShade(sea: number, shade: number, dusk: number) {
-        const fade = H - sea * 0.41;
-        rect(gradient(fade, H, '#10102700', '#090d21e8'), [0, fade, W, fullHeight - fade]);
-        if (shade > 0) {
-            const veil = small
-                ? art.ctx.createLinearGradient(0, 0, 0, H)
-                : art.ctx.createLinearGradient(0, 0, W, 0);
-            const dim = ease((dusk - 0.26) / 0.1);
-            const left = blend('#fff7e0f9', '#10132af2', dim),
-                mid = blend('#fff5dadf', '#161630db', dim),
-                right = blend('#fff5da00', '#13142600', dim);
-            veil.addColorStop(0, left);
-            veil.addColorStop(small ? 0.51 : 0.45, mid);
-            veil.addColorStop(small ? 0.686 : 0.59, right);
-            art.ctx.globalAlpha = shade;
-            rect(veil, [0, 0, W, H]);
-            art.ctx.globalAlpha = 1;
-        }
-    }
     return function paint(scene: Scene, { bird, marine, shore, cameo, observe }: Crossing) {
         const { progress, time, shade, dusk } = scene;
         const view = crossingView(progress, {
@@ -396,14 +172,12 @@ function buildScene() {
         const frame = { view, time, motionTime, lighting: art.lighting, dusk, bird, marine, shore, cameo };
 
         // Paint back to front. Neighboring stops overlap during the crossing.
-        const daylight = renderSky(view, time, scene);
-        renderCoast(view, time, daylight.night);
-        renderWater(view, time, daylight);
+        background.paint(view, time, scene);
         renderSites(pier, frame, observe);
         renderTalks(marineLife, frame, observe);
         renderWriting(lighthouse, frame, observe);
         renderHome(departure, frame, observe);
-        renderShade(view.sea, shade, dusk);
+        background.shade(view, shade, dusk);
     };
 }
 function frame(now: number) {
