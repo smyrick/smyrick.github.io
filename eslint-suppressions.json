@@ -69,7 +69,7 @@
       "count": 2
     }
   },
-  "tests/site.test.js": {
+  "tests/site.test.ts": {
     "complexity": {
       "count": 2
     }

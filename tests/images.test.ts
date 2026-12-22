@@ -13,7 +13,10 @@ for (const file of images) {
             'Blank image'
         );
         if ([2, 4].includes(channels.length)) {
-            assert.ok(channels.at(-1).max > 0, 'Fully transparent image');
+            assert.ok(
+                channels[channels.length - 1].max > 0,
+                'Fully transparent image'
+            );
         }
     });
 }
@@ -25,9 +28,10 @@ test('The ledge cutout preserves its transparent background and the coordinates 
     const { width, height, hasAlpha } = await painting.metadata();
     assert.equal(width / height, 3 / 2);
     assert.ok(hasAlpha);
-    const { min, max } = (await painting.stats()).channels.at(-1);
-    assert.equal(min, 0);
-    assert.ok(max > 240);
+    const alpha = (await painting.stats()).channels.at(-1);
+    assert.ok(alpha, 'Missing alpha channel');
+    assert.equal(alpha.min, 0);
+    assert.ok(alpha.max > 240);
 });
 
 test('App icons have the expected sizes', async () => {
@@ -37,7 +41,7 @@ test('App icons have the expected sizes', async () => {
     assert.deepEqual([width, height], [180, 180]);
     const ico = readFileSync('dist/favicon.ico');
     assert.equal(ico.readUInt16LE(2), 1);
-    const sizes = [];
+    const sizes: number[] = [];
     for (let i = 0; i < ico.readUInt16LE(4); i++) {
         const entry = 6 + 16 * i;
         assert.equal(ico[entry], ico[entry + 1]);
@@ -59,8 +63,14 @@ test('The closet download contains a complete GLB with geometry', () => {
     assert.equal(model.readUInt32LE(4), 2);
     assert.equal(model.readUInt32LE(8), model.length);
     assert.equal(model.toString('ascii', 16, 20), 'JSON');
-    const json = JSON.parse(
+    const json: unknown = JSON.parse(
         model.toString('utf8', 20, 20 + model.readUInt32LE(12))
     );
-    assert.ok(json.meshes.length && json.scenes.length);
+    assert.ok(json && typeof json === 'object');
+    assert.ok(
+        'meshes' in json && Array.isArray(json.meshes) && json.meshes.length
+    );
+    assert.ok(
+        'scenes' in json && Array.isArray(json.scenes) && json.scenes.length
+    );
 });

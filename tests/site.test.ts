@@ -2,20 +2,22 @@ import assert from 'node:assert/strict';
 import { readdirSync, readFileSync, statSync } from 'node:fs';
 import { sep } from 'node:path';
 import { test } from 'node:test';
-import { parse } from 'parse5';
-import { checkArchive } from './helpers/archive.js';
+import { parse, type DefaultTreeAdapterMap } from 'parse5';
+import { checkArchive, type Pages } from './helpers/archive.ts';
 
 const origin = 'https://shanemyrick.com';
-const read = (file) => readFileSync('dist/' + file, 'utf8');
+const read = (file: string) => readFileSync('dist/' + file, 'utf8');
 const files = new Set(
-    readdirSync('dist', { recursive: true })
+    readdirSync('dist', { recursive: true, encoding: 'utf8' })
         .filter((file) => statSync('dist/' + file).isFile())
         .map((file) => '/' + file.replaceAll(sep, '/'))
 );
-const pages = new Map();
+const pages: Pages = new Map();
 
-function* elements(node) {
-    if (node.tagName)
+function* elements(
+    node: DefaultTreeAdapterMap['node']
+): Generator<[string, Record<string, string>]> {
+    if ('tagName' in node)
         yield [
             node.tagName,
             Object.fromEntries(
@@ -23,8 +25,9 @@ function* elements(node) {
             ),
         ];
     // Passage keeps inline articles in inert templates until a reader opens one.
-    for (const child of (node.content ?? node).childNodes ?? [])
-        yield* elements(child);
+    const parent = 'content' in node ? node.content : node;
+    if ('childNodes' in parent)
+        for (const child of parent.childNodes) yield* elements(child);
 }
 
 for (const file of files) {
@@ -36,7 +39,7 @@ for (const file of files) {
     });
 }
 
-function checkReference(source, ref) {
+function checkReference(source: string, ref: string) {
     const url = new URL(ref, origin + source);
     if (url.origin !== origin) return;
     const path = decodeURIComponent(url.pathname);
@@ -53,12 +56,10 @@ function checkReference(source, ref) {
             `${source} should use a hashed build URL for ${ref}`
         );
     }
-    if (url.hash && pages.has(target)) {
+    const page = pages.get(target);
+    if (url.hash && page) {
         const id = decodeURIComponent(url.hash.slice(1));
-        assert.ok(
-            pages.get(target).ids.has(id),
-            `${source} links to missing anchor ${ref}`
-        );
+        assert.ok(page.ids.has(id), `${source} links to missing anchor ${ref}`);
     }
 }
 
@@ -110,11 +111,11 @@ test('The archive lists published routes once, newest first', () => {
 });
 
 test('The sitemap covers the homepage, archive and published posts at their canonical URLs', () => {
-    const locations = (file) =>
+    const locations = (file: string) =>
         [...read(file).matchAll(/<loc>([^<]+)<\/loc>/g)].map(
             (match) => new URL(match[1])
         );
-    const listed = new Set();
+    const listed = new Set<string>();
     for (const index of locations('sitemap-index.xml')) {
         assert.equal(index.origin, origin);
         for (const url of locations(index.pathname)) {
