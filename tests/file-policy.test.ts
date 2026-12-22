@@ -42,6 +42,7 @@ test('only TypeScript modules are allowed for code and tests', () => {
 
 test('unknown types, hidden files and inconsistent names fail closed', () => {
     for (const path of [
+        'eslint-suppressions.json',
         'public/photo.avif',
         'public/passage/reader.ts',
         'public/passage/reader.js',

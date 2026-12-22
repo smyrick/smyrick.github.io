@@ -83,7 +83,7 @@ Use Node 26 from `.nvmrc` and the npm version pinned in `package.json`. Follow t
 
 - Follow [human-reviewable-code](https://github.com/smyrick/skills/tree/main/skills/human-reviewable-code). Keep one purpose per module with one or two public values. Split by responsibility and keep private helpers local.
 - Follow [the naming rules](CONTRIBUTING.md#reviewable-changes). Ask a human before adding a new file type, including an extensionless file.
-- Keep regression tests focused. Never weaken assertions, suppress diagnostics, skip tests, raise limits or expand the ESLint baseline to pass a check. Surface genuine conflicts for human review.
+- Keep regression tests focused. Never weaken assertions, suppress diagnostics, skip tests, raise limits or add lint exceptions to pass a check. Surface genuine conflicts for human review.
 - Check `git diff --check`, the full diff and `git status --short` before handoff. Report verification failures and anything left untested.
 
 ## Search and Inspection

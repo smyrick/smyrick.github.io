@@ -6,11 +6,6 @@ import publicApi from './scripts/public-api.ts';
 
 const codeLines = { skipBlankLines: true, skipComments: true };
 
-// Let existing large files shrink without allowing growth or exempting new files.
-const existingSizes = {
-    'src/passage/script.ts': 1651,
-};
-
 export default defineConfig(
     globalIgnores([
         'dist/',
@@ -55,10 +50,6 @@ export default defineConfig(
         files: ['**/*.astro'],
         rules: { 'max-lines': ['error', { max: 300, ...codeLines }] },
     },
-    Object.entries(existingSizes).map(([path, max]) => ({
-        files: [path],
-        rules: { 'max-lines': ['error', { max, ...codeLines }] },
-    })),
     {
         files: ['tests/**/*.ts'],
         rules: {

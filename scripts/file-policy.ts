@@ -19,7 +19,6 @@ const specialPaths = new Set([
     'src/pages/blog/[...slug].astro',
     'playwright.config.ts',
     'tsconfig.json',
-    'eslint-suppressions.json',
     'public/passage/LICENSE-DM-Sans.txt',
     'public/passage/LICENSE-Fraunces.txt',
     'public/passage/LICENSE-SunCalc.txt',

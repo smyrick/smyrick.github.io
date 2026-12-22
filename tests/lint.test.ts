@@ -44,6 +44,14 @@ test('module and template size checks run on the real file types', async () => {
     assert.ok(rules.includes('max-lines'));
 });
 
+test('Passage entry points follow the same 150-line limit as other modules', async () => {
+    const code = 'run();\n'.repeat(151);
+    for (const name of ['script', 'ferries', 'sky', 'shore', 'sound']) {
+        const path = 'src/passage/' + name + '.ts';
+        assert.ok((await violations(code, path)).includes('max-lines'), path);
+    }
+});
+
 test('Astro client scripts are linted', async () => {
     const code = '<script>\nconst neverUsed = 1;\n</script>';
     const rules = await violations(code, 'src/components/Sample.astro');

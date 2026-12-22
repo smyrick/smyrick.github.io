@@ -16,11 +16,11 @@ Follow [human-reviewable-code](https://github.com/smyrick/skills/tree/main/skill
 - Keep functions within 40 code lines, three parameters, three levels of nesting and a cyclomatic complexity of eight.
 - Keep script files within 150 code lines and Astro templates within 300. Standalone comments and blank lines are excluded.
 
-Five Passage modules have individual size caps. All tests use the standard module limit. [ESLint's baseline](eslint-suppressions.json) tracks existing violations by file and rule. It allows no increase in counts. When fixing one, prune the corresponding stale entry with `npx eslint . --prune-suppressions` and review the diff.
+The same limits apply to Passage, tooling and tests. Inline ESLint directives are disabled. When a function grows, extract the part with its own responsibility and cover its behavior before moving it. For example, [the sky cycle](src/passage/sky-cycle.ts) handles time transitions independently of the menu and the canvas.
 
 Use PascalCase for components and layouts, lowercase kebab-case for helpers, routes, assets and posts. Use `tests/<purpose>.test.ts` for Node tests and `tests/<purpose>.spec.ts` for Playwright. The Node runner discovers unit tests separately from the site and image suites. Empty suites, skipped tests and TODO tests fail.
 
-**Ask a human before introducing a new file type.** [The file policy](scripts/file-policy.ts) checks tracked and non-ignored untracked paths. Add a narrow rule and test after approval. Never change the baseline, exclusions or expected results just to make a check pass.
+**Ask a human before introducing a new file type.** [The file policy](scripts/file-policy.ts) checks tracked and non-ignored untracked paths. Add a narrow rule and test after approval. Never suppress lint rules, expand exclusions or change expected results just to make a check pass.
 
 ## Enforce review on GitHub
 
