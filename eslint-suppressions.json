@@ -16,17 +16,6 @@
       "count": 1
     }
   },
-  "src/passage/shore.ts": {
-    "complexity": {
-      "count": 1
-    },
-    "max-params": {
-      "count": 5
-    },
-    "no-nested-ternary": {
-      "count": 1
-    }
-  },
   "src/passage/sky.ts": {
     "max-lines-per-function": {
       "count": 1

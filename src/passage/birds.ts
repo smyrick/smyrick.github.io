@@ -1,6 +1,6 @@
 import { Shore } from './shore.ts';
 
-type Brushes = Parameters<typeof Shore.perchedHeron>[0];
+import type { Brushes } from './wildlife-brushes.ts';
 
 // Keep the flight order stable for saved crossings. The log and pier share
 // these close-ups, with the feet at (0, 0) on top of the piling.
@@ -55,14 +55,14 @@ function gull({ fill, dot, turn, eye, sway, pale }: Brushes) {
     fill('#537389', 'M-52 -42L-11 -34L-27 -34L-13 -30L-37 -32L-32 -34L-47 -36L-41 -37Z');
     fill('#aec3c8', 'M-33 -39Q5 -53 15 -36Q4 -40 -8 -35L-3 -38L-19 -35L-15 -38Z');
     fill('#eaf1dd', 'M-50 -42L-42 -40L-45 -38ZM-42 -37L-36 -36L-38 -34ZM-35 -33L-27 -32L-30 -31Z');
-    turn(22, -39, 0.11 * sway, () => {
+    turn([22, -39], 0.11 * sway, () => {
         fill('#fff7df', 'M6 -41Q14 -45 15 -54C17 -66 37 -66 39 -54L38 -47Q28 -46 33 -35L20 -31Z');
         fill('#e0e1d3', 'M14 -53Q14 -43 29 -39L22 -39L26 -36L12 -41L7 -41Z');
         fill('#ef8d35', 'M36 -54L52 -51L54 -47L49 -46L37 -48Z');
         fill('#ffcd53', 'M36 -54L52 -51L54 -48L48 -50L36 -50Z');
-        dot('#c9462c', 48, -47.5, 1.45);
-        dot(pale, 30, -55, 3.2);
-        dot('#d4834b', 30, -55, 2.35);
+        dot('#c9462c', [48, -47.5], 1.45);
+        dot(pale, [30, -55], 3.2);
+        dot('#d4834b', [30, -55], 2.35);
         eye(30, -55);
     });
 }
@@ -104,7 +104,7 @@ function eagle(paint: Brushes) {
     fill('#c38659', 'M-24 -54Q-13 -68 -3 -68L-14 -59L-13 -63ZM-21 -50L-9 -55L-15 -50ZM-5 -52L5 -57L0 -52Z');
     fill('#80504a', 'M-29 -39L-13 -44L-22 -38ZM-16 -37L-3 -43L-9 -37ZM-5 -32L7 -43L3 -36Z');
     fill('#373045', 'M-47 -16L-29 -35L-34 -26ZM-37 -18L-19 -31L-23 -26ZM-28 -19L-10 -29L-15 -24Z');
-    turn(12, -71, 0.06 * sway, () => eagleHead(paint));
+    turn([12, -71], 0.06 * sway, () => eagleHead(paint));
 }
 
 function eagleHead({ fill, dot, ink, pale }: Brushes) {
@@ -118,10 +118,10 @@ function eagleHead({ fill, dot, ink, pale }: Brushes) {
     );
     fill('#fffef0', 'M4 -85Q12 -100 29 -91L33 -86L24 -88L15 -85L17 -88L9 -82L10 -86Z');
     fill('#ead7b5', 'M14 -84L30 -86L32 -78L24 -75L26 -70L19 -76L23 -79Z');
-    dot('#663925', 24, -84, 2.6);
-    dot('#ffc548', 24, -84, 2);
-    dot(ink, 24.4, -84, 1.24);
-    dot('#ffffff', 24.8, -84.6, 0.55);
+    dot('#663925', [24, -84], 2.6);
+    dot('#ffc548', [24, -84], 2);
+    dot(ink, [24.4, -84], 1.24);
+    dot('#ffffff', [24.8, -84.6], 0.55);
     fill(pale, 'M13 -88Q23 -89 32 -84L26 -85Z');
     // The lower mandible ends behind the hook of the upper bill.
     fill('#df822c', 'M27 -84L38 -81L40 -76Q32 -74 25 -80Z');
@@ -142,7 +142,7 @@ function goose({ fill, turn, dot, ink, pale, sway }: Brushes) {
     fill('#c09268', 'M-38 -41Q-16 -51 -2 -52L-12 -48L-9 -46L-23 -44L-17 -42ZM-15 -41L-3 -39L7 -41L-1 -37Z');
     fill('#eac29a', 'M-9 -47L-2 -49L3 -46L-2 -47ZM4 -44L9 -46L14 -41L9 -44ZM-22 -35L4 -31L-12 -31Z');
     // A long, curved black neck and a white strap under the cheek.
-    turn(23, -49, 0.045 * sway, () => {
+    turn([23, -49], 0.045 * sway, () => {
         fill(
             ink,
             'M4 -51C24 -58 16 -72 22 -84Q27 -98 43 -87L45 -82L55 -78L56 -74L38 -75Q27 -73 33 -56L37 -44Q31 -39 22 -43Z'
@@ -150,8 +150,8 @@ function goose({ fill, turn, dot, ink, pale, sway }: Brushes) {
         fill('#2b3949', 'M12 -49Q25 -59 22 -74L26 -82Q23 -60 31 -48L24 -51L26 -46Z');
         fill(pale, 'M24 -79Q31 -86 37 -80L40 -75Q36 -70 31 -71L27 -75Z');
         fill('#8398a4', 'M43 -81L55 -78L45 -79Z');
-        dot('#ca935b', 38, -84, 1.9);
-        dot(ink, 38, -84, 1.4);
-        dot(pale, 38.5, -84.5, 0.56);
+        dot('#ca935b', [38, -84], 1.9);
+        dot(ink, [38, -84], 1.4);
+        dot(pale, [38.5, -84.5], 0.56);
     });
 }

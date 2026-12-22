@@ -135,7 +135,7 @@ function paintCameo(time: number) {
     entry.clearRect(0, 0, portrait.width, portrait.height);
     const { width, height, seat, draw } = Shore.cameo;
     const scale = Math.min(portrait.width / width, portrait.height / height);
-    draw(entry, portrait.width / 2, (portrait.height - height * scale) / 2 + seat * scale, scale, time);
+    draw(entry, [portrait.width / 2, (portrait.height - height * scale) / 2 + seat * scale, scale], { time });
 }
 function showLog() {
     if (!draw || paintedShip !== trip[0]) rebuild();

@@ -21,10 +21,10 @@ export function renderWriting(art: Lighthouse, frame: Frame, observe: Observer) 
 function renderShore(ctx: CanvasRenderingContext2D, frame: Frame, observe: Observer) {
     const { view, shore, cameo, motionTime, lighting } = frame;
     ctx.globalAlpha = view.island.wildlife;
-    Shore.habitat(ctx, shore, motionTime, lighting, cameo);
+    Shore.habitat(ctx, shore, frame);
     observe?.rendered('shore');
     // Seated height matches the lighthouse door. Feet land on the second step.
-    if (cameo && Shore.cameo.draw(ctx, 68, -48, 0.22, motionTime, lighting)) {
+    if (cameo && Shore.cameo.draw(ctx, [68, -48, 0.22], { time: motionTime, lighting })) {
         observe?.rendered('cameo');
     }
 }
