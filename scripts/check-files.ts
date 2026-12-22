@@ -1,5 +1,5 @@
 import { execFileSync } from 'node:child_process';
-import { isAllowedPath } from './file-policy.js';
+import { isAllowedPath } from './file-policy.ts';
 
 const files = execFileSync(
     'git',

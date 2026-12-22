@@ -2,7 +2,8 @@ import js from '@eslint/js';
 import { defineConfig, globalIgnores } from 'eslint/config';
 import astro from 'eslint-plugin-astro';
 import globals from 'globals';
-import publicApi from './scripts/public-api.js';
+import ts from 'typescript-eslint';
+import publicApi from './scripts/public-api.ts';
 
 const codeLines = { skipBlankLines: true, skipComments: true };
 
@@ -27,6 +28,22 @@ export default defineConfig(
         'src/passage/suncalc.js',
     ]),
     js.configs.recommended,
+    {
+        // Astro applies its browser rules to inline scripts separately from frontmatter.
+        files: ['**/*.{ts,astro}'],
+        ignores: ['**/*.astro/**'],
+        extends: [ts.configs.recommended],
+        rules: {
+            '@typescript-eslint/consistent-type-imports': 'error',
+            'no-restricted-globals': ['error', 'module', 'exports'],
+            'no-duplicate-imports': [
+                'error',
+                { allowSeparateTypeImports: true },
+            ],
+            'prefer-const': 'error',
+            eqeqeq: 'error',
+        },
+    },
     {
         files: ['*.js', 'src/lib/*.js', 'scripts/**/*.js', 'tests/**/*.js'],
         languageOptions: { globals: globals.nodeBuiltin },
@@ -62,7 +79,7 @@ export default defineConfig(
         rules: { 'max-lines': ['error', { max, ...codeLines }] },
     })),
     {
-        files: ['tests/**/*.js'],
+        files: ['tests/**/*.{js,ts}'],
         rules: {
             'no-restricted-syntax': [
                 'error',

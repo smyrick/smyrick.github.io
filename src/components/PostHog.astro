@@ -5,6 +5,10 @@ const { token, host } = posthogConfig(
     import.meta.env.PUBLIC_POSTHOG_PROJECT_TOKEN,
     import.meta.env.PUBLIC_POSTHOG_HOST
 );
+// Only the configured production origin may send events.
+if (!Astro.site) {
+    throw new Error('Set site in astro.config.ts before building the site.');
+}
 const origin = Astro.site.origin;
 ---
 

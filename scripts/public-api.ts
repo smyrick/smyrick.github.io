@@ -1,13 +1,19 @@
-function countNames(node, sourceCode) {
+import type { Rule, SourceCode } from 'eslint';
+
+type ExportNode = Extract<
+    Rule.Node,
+    { type: 'ExportNamedDeclaration' | 'ExportDefaultDeclaration' }
+>;
+
+function countNames(node: ExportNode, sourceCode: SourceCode) {
     if (node.declaration?.type === 'VariableDeclaration') {
         return sourceCode.getDeclaredVariables(node.declaration).length;
     }
 
-    if (node.declaration) {
-        return 1;
+    if (node.type === 'ExportNamedDeclaration' && !node.declaration) {
+        return node.specifiers.length;
     }
-
-    return node.specifiers.length;
+    return 1;
 }
 
 export default {
@@ -15,7 +21,11 @@ export default {
     create(context) {
         let count = 0;
 
-        function check(node) {
+        function check(
+            node:
+                | ExportNode
+                | Extract<Rule.Node, { type: 'ExportAllDeclaration' }>
+        ) {
             if (node.type === 'ExportAllDeclaration') {
                 context.report({
                     node,
@@ -40,4 +50,4 @@ export default {
             ExportAllDeclaration: check,
         };
     },
-};
+} satisfies Rule.RuleModule;

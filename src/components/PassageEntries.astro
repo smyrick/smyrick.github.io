@@ -1,6 +1,11 @@
 ---
+import type { CollectionEntry } from 'astro:content';
 import { postMeta } from '../lib/post-meta.js';
 import { postSlug } from '../lib/posts.js';
+
+interface Props {
+    posts: CollectionEntry<'blog'>[];
+}
 
 const { posts } = Astro.props;
 const date = new Intl.DateTimeFormat('en-US', {

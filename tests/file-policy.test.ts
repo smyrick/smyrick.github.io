@@ -1,12 +1,17 @@
 import assert from 'node:assert/strict';
 import test from 'node:test';
-import { isAllowedPath } from '../scripts/file-policy.js';
+import { isAllowedPath } from '../scripts/file-policy.ts';
 
 test('names match the purpose of each directory', () => {
     for (const path of [
         'src/components/PostCard.astro',
         'src/pages/blog/[...slug].astro',
         'src/lib/post-meta.js',
+        'src/lib/post-meta.ts',
+        'src/content.config.ts',
+        'scripts/check-files.ts',
+        'tests/blog.test.ts',
+        'tests/contact.spec.ts',
         'src/passage/reader.js',
         'src/passage/style.css',
         'src/passage/fraunces.woff2',
@@ -26,6 +31,10 @@ test('unknown types, hidden files and inconsistent names fail closed', () => {
         'public/images/.svg',
         'public/README',
         'src/lib/foo.mjs',
+        'src/lib/foo.cjs',
+        'src/lib/foo.cts',
+        'src/lib/BadName.ts',
+        'tests/uncollected.ts',
         'src/lib/Foo.js',
         'src/lib/post--meta.js',
         'src/lib/bad_name.js',

@@ -3,13 +3,14 @@ import { run } from 'node:test';
 import { spec } from 'node:test/reporters';
 
 const suite = process.argv[2];
-const builtSite = ['tests/site.test.js', 'tests/images.test.js'];
+// Site and image tests read dist/ and run in separate CI jobs after the build.
+const builtSite = /^tests\/(site|images)\.test\.(js|ts)$/;
 const files =
     suite === 'unit'
-        ? globSync('tests/*.test.js')
-              .filter((file) => !builtSite.includes(file))
+        ? globSync('tests/*.test.{js,ts}')
+              .filter((file) => !builtSite.test(file))
               .sort()
-        : [`tests/${suite}.test.js`];
+        : globSync(`tests/${suite}.test.{js,ts}`);
 const results = run({ files, isolation: 'none' });
 
 results.on('test:summary', ({ success, counts }) => {

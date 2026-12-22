@@ -1,4 +1,9 @@
 .cache
+.astro
+dist
+playwright-report
+test-results
+src/content
 research
 package.json
 package-lock.json

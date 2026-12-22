@@ -4,7 +4,7 @@ import { ESLint } from 'eslint';
 
 const eslint = new ESLint();
 
-async function violations(code, filePath = 'src/lib/sample.js') {
+async function violations(code: string, filePath = 'src/lib/sample.js') {
     const [result] = await eslint.lintText(code, { filePath });
     return result.messages.map((message) => message.ruleId);
 }
@@ -56,4 +56,24 @@ test('focused tests fail lint even if Node would ignore only', async () => {
         'tests/sample.test.js'
     );
     assert.ok(rules.includes('no-restricted-syntax'));
+});
+
+test('TypeScript uses ES modules and respects the same API and test limits', async () => {
+    const path = 'src/lib/sample.ts';
+    const imports = await violations(
+        "const data = require('./posts'); module.exports = data;",
+        path
+    );
+    assert.ok(imports.includes('@typescript-eslint/no-require-imports'));
+    assert.ok(imports.includes('no-restricted-globals'));
+    const values = await violations(
+        'export const a: number = 1, b = 2, c = 3;',
+        path
+    );
+    assert.ok(values.includes('site/public-api'));
+    const tests = await violations(
+        "import test from 'node:test'; test.skip('one', () => {});",
+        'tests/sample.test.ts'
+    );
+    assert.ok(tests.includes('no-restricted-syntax'));
 });
