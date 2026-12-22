@@ -54,23 +54,3 @@ test('App icons have the expected sizes', async () => {
     for (const size of [16, 32, 48])
         assert.ok(sizes.includes(size), 'Missing favicon size ' + size);
 });
-
-test('The closet download contains a complete GLB with geometry', () => {
-    const model = readFileSync(
-        'dist/sites/upstairs-closet/assets/upstairs-closets.glb'
-    );
-    assert.equal(model.toString('ascii', 0, 4), 'glTF');
-    assert.equal(model.readUInt32LE(4), 2);
-    assert.equal(model.readUInt32LE(8), model.length);
-    assert.equal(model.toString('ascii', 16, 20), 'JSON');
-    const json: unknown = JSON.parse(
-        model.toString('utf8', 20, 20 + model.readUInt32LE(12))
-    );
-    assert.ok(json && typeof json === 'object');
-    assert.ok(
-        'meshes' in json && Array.isArray(json.meshes) && json.meshes.length
-    );
-    assert.ok(
-        'scenes' in json && Array.isArray(json.scenes) && json.scenes.length
-    );
-});

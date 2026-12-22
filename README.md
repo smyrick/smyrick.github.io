@@ -48,7 +48,7 @@ Playwright starts and stops Astro preview on `127.0.0.1:4328`. Run any of these 
 | Command                                      | Coverage                                                               |
 | -------------------------------------------- | ---------------------------------------------------------------------- |
 | `npm run test:site`                          | Routes, links, anchors, social images, sitemap, and verification files |
-| `npm run test:images`                        | Image decoding, cameo transparency, icon sizes, and the closet model   |
+| `npm run test:images`                        | Image decoding, cameo transparency, and icon sizes                     |
 | `npm run test:browser -- --project=chromium` | Desktop navigation, layout, reader, and canvas rendering               |
 | `npm run test:browser -- --project=webkit`   | The same browser checks with iPhone viewport and touch input           |
 

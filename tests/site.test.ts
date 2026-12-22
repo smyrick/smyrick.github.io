@@ -4,6 +4,7 @@ import { sep } from 'node:path';
 import { test } from 'node:test';
 import { parse, type DefaultTreeAdapterMap } from 'parse5';
 import { checkArchive, type Pages } from './helpers/archive.ts';
+import { checkRedirects } from './helpers/redirects.ts';
 
 const origin = 'https://shanemyrick.com';
 const read = (file: string) => readFileSync('dist/' + file, 'utf8');
@@ -67,15 +68,13 @@ test('Pages output includes the domain, verification files and required routes',
     assert.equal(read('CNAME').trim(), 'shanemyrick.com');
     assert.ok(read('.well-known/atproto-did').trim().startsWith('did:'));
     assert.ok(read('keybase.txt').trim());
-    for (const file of [
-        '/index.html',
-        '/404.html',
-        '/blog/index.html',
-        '/sites/index.html',
-        '/sites/upstairs-closet/index.html',
-    ]) {
+    for (const file of ['/index.html', '/404.html', '/blog/index.html']) {
         assert.ok(pages.has(file), 'Missing ' + file);
     }
+});
+
+test('Legacy Sites bookmarks redirect and include a fallback link', () => {
+    checkRedirects(pages);
 });
 
 for (const [file, { html }] of pages) {

@@ -18,6 +18,8 @@ test('names match the purpose of each directory', () => {
         'tests/helpers/archive.ts',
         'src/scripts/analytics.ts',
         'public/CNAME',
+        'public/sites/index.html',
+        'public/sites/upstairs-closet/index.html',
     ]) {
         assert.equal(isAllowedPath(path), true, path);
     }
@@ -49,6 +51,8 @@ test('unknown types, hidden files and inconsistent names fail closed', () => {
         'public/.env',
         'public/images/.svg',
         'public/README',
+        'public/sites/upstairs-closet/assets/upstairs-closets.glb',
+        'public/sites/upstairs-closet/upstairs-closets-offline.html',
         'src/lib/foo.mjs',
         'src/lib/foo.cjs',
         'src/lib/foo.cts',
