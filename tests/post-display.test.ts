@@ -1,12 +1,12 @@
 import assert from 'node:assert/strict';
 import test from 'node:test';
-import { formatDate, postDescription } from '../src/lib/post-summary.js';
-import { postMeta, postTypeLabel } from '../src/lib/post-meta.js';
+import { formatDate, postDescription } from '../src/lib/post-summary.ts';
+import { postMeta, postTypeLabel } from '../src/lib/post-meta.ts';
 
 const date = new Date('2025-12-31T17:00:00-08:00');
 
 test('post metadata uses the UTC day and rounds up every 225 words', () => {
-    const data = { date, type: 'post' };
+    const data = { date, type: 'post' } as const;
     assert.equal(formatDate(date), 'January 1, 2026');
     assert.equal(postTypeLabel({ data }), 'Post');
     assert.equal(postMeta({ data }), '1 min read');
@@ -16,7 +16,7 @@ test('post metadata uses the UTC day and rounds up every 225 words', () => {
 });
 
 test('talks show the type instead of a reading time', () => {
-    const data = { date, type: 'talk' };
+    const data = { date, type: 'talk' } as const;
     assert.equal(postMeta({ data }), 'Talk');
 });
 
@@ -31,4 +31,6 @@ test('fallback excerpts omit fenced code and cap text at 160 characters', () => 
     const text = 'a'.repeat(160);
     assert.equal(postDescription({ data: {}, body: text + 'b' }), text);
     assert.equal(postDescription({ data: {} }), '');
+    const data = { title: 'A new draft' };
+    assert.equal(postDescription({ data }), data.title);
 });

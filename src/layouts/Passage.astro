@@ -1,11 +1,16 @@
 ---
 import { Image } from 'astro:assets';
+import type { CollectionEntry } from 'astro:content';
 import PostHog from '../components/PostHog.astro';
 import Seo from '../components/Seo.astro';
 import { profileImage } from '../lib/images.js';
-import { postDescription } from '../lib/post-summary.js';
+import { postDescription } from '../lib/post-summary.ts';
 import '../passage/style.css';
 import { site } from '../site.js';
+
+interface Props {
+    post?: CollectionEntry<'blog'>;
+}
 
 const { post } = Astro.props;
 const home = !post;

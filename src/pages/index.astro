@@ -3,7 +3,7 @@ import Passage from '../layouts/Passage.astro';
 import PassageEntries from '../components/PassageEntries.astro';
 import PassagePost from '../components/PassagePost.astro';
 import SocialIcon from '../components/SocialIcon.astro';
-import { getVisiblePosts, postSlug } from '../lib/posts.js';
+import { getVisiblePosts, postSlug } from '../lib/posts.ts';
 import { site } from '../site.js';
 
 const posts = await getVisiblePosts();

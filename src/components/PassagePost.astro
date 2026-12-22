@@ -1,8 +1,13 @@
 ---
 import { Image } from 'astro:assets';
-import { render } from 'astro:content';
-import { postMeta } from '../lib/post-meta.js';
-import { formatDate } from '../lib/post-summary.js';
+import { render, type CollectionEntry } from 'astro:content';
+import { postMeta } from '../lib/post-meta.ts';
+import { formatDate } from '../lib/post-summary.ts';
+
+interface Props {
+    post: CollectionEntry<'blog'>;
+    inline?: boolean;
+}
 
 const { post, inline = false } = Astro.props;
 const { Content } = await render(post);

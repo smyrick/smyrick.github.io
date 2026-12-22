@@ -1,6 +1,6 @@
 import assert from 'node:assert/strict';
 import test from 'node:test';
-import { isVisiblePost } from '../src/lib/publication.js';
+import { isVisiblePost } from '../src/lib/publication.ts';
 
 const now = new Date('2026-07-06T00:00:00Z');
 const production = { dev: false, now };

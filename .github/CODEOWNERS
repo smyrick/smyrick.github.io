@@ -9,7 +9,6 @@
 /.npmrc                 @smyrick
 /.nvmrc                 @smyrick
 /.prettier*             @smyrick
-/src/content.config.js  @smyrick
 /src/content.config.ts  @smyrick
 /src/passage/suncalc.js @smyrick
 /AGENTS.md              @smyrick

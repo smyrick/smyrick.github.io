@@ -15,7 +15,6 @@ const specialPaths = new Set([
     'public/.well-known/atproto-did',
     'public/CNAME',
     'research/README.md',
-    'src/content.config.js',
     'src/content.config.ts',
     'src/pages/blog/[...slug].astro',
     'playwright.config.ts',

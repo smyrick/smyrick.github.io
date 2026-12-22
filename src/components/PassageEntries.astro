@@ -1,7 +1,7 @@
 ---
 import type { CollectionEntry } from 'astro:content';
-import { postMeta } from '../lib/post-meta.js';
-import { postSlug } from '../lib/posts.js';
+import { postMeta } from '../lib/post-meta.ts';
+import { postSlug } from '../lib/posts.ts';
 
 interface Props {
     posts: CollectionEntry<'blog'>[];
