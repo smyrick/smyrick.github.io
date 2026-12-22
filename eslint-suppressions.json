@@ -1,10 +1,10 @@
 {
   "src/passage/script.ts": {
     "complexity": {
-      "count": 5
+      "count": 3
     },
     "max-lines-per-function": {
-      "count": 5
+      "count": 1
     }
   }
 }

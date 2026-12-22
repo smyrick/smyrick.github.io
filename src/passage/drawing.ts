@@ -1,6 +1,6 @@
 import type { ArtTools, Stamp } from './art-tools.ts';
 import type { Palette } from './seattle-landmarks.ts';
-import { dayPaint, nightPaint } from './palette.ts';
+import { palettes } from './palette.ts';
 import { context } from './elements.ts';
 type Bounds = Parameters<ArtTools['rect']>[1];
 
@@ -109,9 +109,9 @@ export class Drawing implements ArtTools {
     // Rewind the seed between day and night so trees and windows stay in place.
     litPlate = (bounds: Bounds, scale: number, paint: (palette: Palette) => void): Stamp => {
         const saved = this.seed;
-        const sunlit = this.plate(bounds, scale, () => paint(dayPaint));
+        const sunlit = this.plate(bounds, scale, () => paint(palettes.day));
         this.seed = saved;
-        const moonlit = this.plate(bounds, scale, () => paint(nightPaint));
+        const moonlit = this.plate(bounds, scale, () => paint(palettes.night));
         return (...position) => {
             const opacity = this.ctx.globalAlpha;
             if (this.lighting < 1) sunlit(...position);

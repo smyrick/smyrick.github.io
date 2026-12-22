@@ -1,7 +1,10 @@
 import { context, element as $ } from './elements.ts';
 import { Drawing } from './drawing.ts';
-import { terrain } from './terrain.ts';
-import { dayPaint, nightPaint } from './palette.ts';
+import { skyline } from './skyline.ts';
+import { coastline, foreground } from './coastline.ts';
+import { lighthouseIsland } from './island.ts';
+import { mountain, textures } from './scenery.ts';
+import { palettes, colors } from './palette.ts';
 import type { Frame } from './frame.ts';
 import { sceneOptions } from './scene-options.ts';
 import { fleet } from './fleet.ts';
@@ -14,11 +17,10 @@ import { crossingView } from './crossing-view.ts';
 import { renderHome } from './departure.ts';
 import { clamp, ease } from './easing.ts';
 import { FerryArt } from './ferries.ts';
-import { drawIslandFirs } from './island-firs.ts';
 import { renderWriting } from './lighthouse.ts';
 import { createMarineLife, renderTalks } from './marine-life.ts';
 import { createPier, renderSites } from './pier.ts';
-import { drawLandmarks, type Palette } from './seattle-landmarks.ts';
+import type { Palette } from './seattle-landmarks.ts';
 import { Shore } from './shore.ts';
 import { SeattleSky } from './sky.ts';
 import { PassageSound } from './sound.ts';
@@ -92,125 +94,13 @@ function buildScene() {
     c.scale(px, px);
 
     const art = new Drawing(c, px);
-    const { at, rand, line, fill, wave, scatter, rect, circle, halo, plate, litPlate, gradient } = art;
-    const { ridge, forest, pine } = terrain(art);
-    const light = '#fff4cf',
-        peach = '#ffbb89',
-        fir = '#133247',
-        deep = '#0d182b',
-        glow = '#ffe699',
-        sy = 1;
-    const city = litPlate([-280, -370, 1000, 375], 1, (palette) => {
-        const { glow, peach, fir, harbor } = palette;
-        // Seattle high-rises and the Space Needle, seen across Elliott Bay.
-        const tower = ([x, h, w]: [number, number, number], color: string, top = 0) => {
-            rect(color, [x, -h, w, h]);
-            if (top === 1) rect(color, [x + 4, -h - 8, w - 10, 8]);
-            if (top === 2) {
-                rect(color, [x + 2, -h - 8, w - 4, 8]);
-                rect(color, [x + 6, -h - 13, w - 12, 6]);
-                rect(color, [x + 10, -h - 26, 2, 15]);
-            }
-            if (top === 3) fill(color, `M${x} ${-h}l${w / 2} -24l${w / 2} 24Z`);
-            art.ctx.globalAlpha = 0.25;
-            rect(peach, [x, -h, w * 0.23, h]);
-            for (let j = 0; j < Math.floor(w / 7); j++) {
-                for (let k = -h + 6; k < -7; k += 7) {
-                    const u = rand();
-                    if (u < 0.43) continue;
-                    art.ctx.globalAlpha = u > 0.78 ? 0.86 : rand(0.1, 0.45);
-                    rect(glow, [x + j * 7 + 2, k, 3, 2.1]);
-                }
-            }
-            art.ctx.globalAlpha = 1;
-        };
-        at([0, 0, 1], () => {
-            for (let x = -272; x < 680; ) {
-                const w = rand(11, 36);
-                tower(
-                    [x, rand(25, 79) + Math.max(0, 1 - Math.abs(x - 249) / 234) * rand(44, 121), w],
-                    '#573456',
-                    Math.floor(rand(0, 3))
-                );
-                x += w + rand(1, 5);
-            }
-            [
-                [-182, 65, 18, 1],
-                [-116, 62, 22, 1],
-                [-91, 69, 28, 0],
-                [69, 107, 24, 1],
-                [100, 97, 20, 0],
-                [143, 164, 34, 1],
-                [189, 159, 29, 0],
-                [225, 143, 22, 2],
-                [276, 128, 21, 1],
-                [292, 162, 22, 1],
-                [327, 109, 35, 0],
-                [379, 107, 36, 2],
-                [438, 128, 27, 1],
-                [488, 149, 28, 3],
-                [528, 92, 26, 1],
-            ].forEach(([x, h, w, t]) => tower([x, h, w], harbor, t));
-            tower([159, 188, 33], fir, 1);
-            tower([164, 210, 23], fir, 1);
-            tower([169, 223, 13], fir, 0);
-            tower([282, 148, 19], fir, 1);
-            tower([124, 113, 21], fir, 2);
-            tower([449, 127, 14], fir, 0);
-            drawLandmarks({ at, fill, line, rect, circle }, palette);
-            for (let x = -210; x < 646; ) {
-                const w = rand(10, 31);
-                tower([x, rand(18, 58), w], fir, Math.round(rand()));
-                x += w + rand(0, 9);
-            }
-            // The Great Wheel
-            at([117, -44, 0.85], () => {
-                art.ctx.scale(1, 1 / sy);
-                const rim = new Path2D();
-                rim.arc(0, 0, 46, 0, Math.PI * 2);
-                line(light, rim, 2);
-                scatter(30, () => {
-                    art.ctx.rotate(Math.PI / 15);
-                    line(light, 'M0 0L0 -46', 0.7);
-                    circle(glow, [0, -47], 2.2);
-                });
-                line(light, 'M-19 53L0 0L19 53', 3.4);
-            });
-            rect(fir, [-216, -12, 858, 13]);
-            scatter(102, () => {
-                rect(glow, [rand(-221, 635), rand(-11, -2), rand(1, 7), rand(0.8, 2.3)]);
-            });
-        });
-    });
-    const rainier = plate([-560, -5, 1000, 328], 1, () => {
-        const mountain = new Path2D(
-            'M-555 280L-415 185 -392 183 -352 161 -331 158 -301 140 -286 138 -256 124 -244 125 -222 111 -200 106 -173 91 -164 91 -132 70 -120 68 -100 51 -81 45 -69 32 -46 19 -38 10 -20 4 0 3 8 -1 24 3 35 9 40 18 60 28 75 40 81 39 113 59 124 60 130 72 150 81 165 97 177 97 201 114 223 121 235 135 260 141 294 160 336 177 361 199 381 206 420 265 420 320 -555 320Z'
-        );
-        fill(gradient(0, 220, '#8d4563', '#dd6871'), mountain);
-        art.ctx.clip(mountain);
-        fill(
-            '#ffb576',
-            'M-500 -20H440V174L280 145 253 142 208 118 189 117 135 86 183 130 119 99 147 133 103 99 86 95 38 41 69 90 64 83 132 160 87 133 114 168 64 130 53 105 20 72 45 128 15 108 -4 72 -11 82 -20 72 -36 123 -34 91 -78 145 -50 89 -83 105 -136 156 -154 160 -193 187 -113 111 -95 84 -174 139 -190 143 -257 174 -232 151 -347 180 -316 160 -481 204Z'
-        );
-        fill(
-            '#ba5166',
-            'M-20 10L-46 49 -44 38 -101 85 -64 44 -107 71 -155 93 -108 60 -70 47 -39 21Z M-6 22L-24 76 -29 82 -26 60 -63 89Z M23 5L50 24 103 69 69 54 109 96 43 45Z M18 28L24 46 61 94 25 60Z M-10 70L-1 28 10 45 9 59 23 88 5 73 -2 54Z M-161 100L-201 126 -259 143 -194 113Z'
-        );
-        fill(
-            '#fff9dd',
-            'M-80 44L-34 1 32 -5 39 17 23 10 -5 15 -42 18Z M-50 31L-123 67 -174 97 -136 81 -96 68Z M-19 30L-47 81 -41 57Z M-116 99L-143 124 -236 154 -177 128Z'
-        );
-        scatter(110, () => {
-            const x = rand(-200, 200),
-                y = rand(15, 146);
-            art.ctx.globalAlpha = rand(0.1, 0.6);
-            at(
-                [x, y, (x < 0 ? -1 : 1) * rand(0.5, 1.8)],
-                () => fill(rand() > 0.5 ? light : '#8e4b59', 'M0 0L7 8 5 7 16 18 6 11Z'),
-                rand(0.3, 1)
-            );
-        });
-    });
+
+    const { at, rand, fill, wave, scatter, rect, circle, halo, litPlate, gradient } = art;
+    const { light, fir, deep, glow } = colors;
+    const { day: dayPaint, night: nightPaint } = palettes;
+    // Keep this order stable. Cached layers consume the same seeded random stream.
+    const city = skyline(art);
+    const rainier = mountain(art);
     // Keep the wake separate so we can turn it without mirroring the vessel name.
     const wakeLength = 450;
     const wake = litPlate([-wakeLength, -4, wakeLength, 28], 3, drawWake);
@@ -325,223 +215,11 @@ function buildScene() {
         art.seed = sceneSeed;
         art.ctx = sceneContext;
     };
-    const beacon = litPlate([-500, -340, 725, 370], 2.4, ({ day, glow, peach, fir, deep }) => {
-        const distantFir = day ? '#245960' : '#302544';
-        forest(
-            distantFir,
-            [
-                [-456, -4],
-                [-334, -58],
-                [-202, -71],
-                [-126, -60],
-                [-55, -42],
-                [130, -3],
-            ],
-            { bottom: 0, height: 12 }
-        );
-        drawIslandFirs({ at, fill, pine, rand }, { distantFir, fir, deep });
-        // Keeper's cottage
-        rect('#b06765', [-111, -94, 94, 34]);
-        fill('#ffcb87', 'M-111 -94L-88 -118 -65 -94V-54H-111Z');
-        fill('#b24449', 'M-88 -118H-29L-9 -93H-66Z');
-        line(deep, 'M-115 -91L-88 -119H-31L-7 -93H-65L-88 -119', 5);
-        rect(fir, [-55, -127, 8, 20]);
-        for (const x of [-101, -85, -56, -38]) {
-            rect(fir, [x, -89, 10, 19]);
-            rect(glow, [x + 1, -87, 7, 10]);
-        }
-        rect(fir, [-90, -105, 4, 7]);
-        // Tapered brick walls, crimson band, lantern gallery
-        fill('#ffdc9e', 'M-28 -58L-15 -218H15L28 -58Z');
-        fill('#8d5367', 'M-28 -58L-15 -218H-2L-6 -58Z');
-        fill('#c84a48', 'M-19 -172H19L22 -131H-22Z');
-        fill('#742e47', 'M-19 -172H-3L-4 -131H-22Z');
-        fill(
-            fir,
-            'M-22 -222H22L15 -210H-15Z M-19 -238V-247L0 -262 19 -247V-238Z M-15 -238H15V-222H-15Z M1 -258L0 -282 -1 -258Z M-10 -58V-90Q0 -100 10 -90V-58Z'
-        );
-        circle(fir, [0, -268], 3);
-        rect(glow, [-12, -238, 24, 14]);
-        for (let x = -20; x <= 20; x += 5) rect(fir, [x, -229, 1, 7]);
-        rect(fir, [-21, -230, 42, 1]);
-        rect(fir, [5, -199, 5, 11]);
-        rect(fir, [7, -125, 5, 11]);
-        rect(light, [8, -123, 3, 6]);
-        line(fir, 'M23 -64H44V-52M23 -59H44', 1.4);
-        for (let x = 32; x <= 44; x += 12) rect(fir, [x - 0.8, -65, 1.6, 12]);
-        const stones = ridge(
-            deep,
-            [
-                [-479, 2],
-                [-327, -31],
-                [-174, -58],
-                [-64, -71],
-                [14, -62],
-                [83, -51],
-                [107, -22],
-                [141, -18],
-                [181, 1],
-            ],
-            { bottom: 2, rough: 1.8 }
-        );
-        for (let i = 0; i < stones.length; i += 4) {
-            const [x, y] = stones[i];
-            at([x, y, rand(0.1, 0.7)], () => fill('#663c54', 'M0 0L15 6 7 11 -14 14 -5 11 -31 26Z'));
-        }
-        // The same basalt steps support the visitors and remain visible on an empty crossing.
-        fill(deep, 'M17 -48L35 -51L82 -52L98 -49L110 -41L126 -34L134 -17L76 -9L21 -20Z');
-        fill(
-            '#663c54',
-            'M15 -37L35 -51L64 -50L80 -52L99 -49L108 -41L91 -44L77 -39L83 -44L66 -43L56 -37L60 -42L43 -45L26 -38L34 -46Z M91 -35L108 -41L126 -33L108 -36L94 -28L100 -35Z M116 -26L128 -31L121 -24L98 -18Z'
-        );
-        fill('#663c54', 'M22 -26L42 -38L62 -39L69 -41L88 -37L75 -34L61 -26L66 -33L51 -34L37 -28L43 -34Z');
-        fill(
-            day ? '#ab645b' : '#894e5d',
-            'M28 -46L39 -51L55 -49L75 -51L95 -49L104 -46L87 -45L68 -47L59 -45L42 -47Z M36 -35L46 -39L66 -38L72 -40L84 -37L69 -36L58 -37L49 -35Z'
-        );
-        fill(
-            day ? '#e99869' : '#c17059',
-            'M31 -47L39 -51L56 -49L42 -49Z M79 -50L95 -49L101 -47L92 -48Z M39 -36L46 -39L54 -38L46 -38Z'
-        );
-        if (!day) {
-            halo([40, -49], 21, '#ff9a5838');
-            fill('#ffc17c', 'M34 -49L39 -51L46 -50L39 -50L30 -46Z M37 -47L48 -47L43 -46Z');
-        }
-        fill(
-            day ? '#43644f' : '#293449',
-            'M32 -49L26 -53L31 -52L31 -57L34 -52L38 -54L36 -49Z M96 -49L93 -54L97 -52L99 -57L100 -52L106 -54L101 -49Z M30 -34L25 -38L30 -37L32 -41L33 -36L36 -37L34 -34Z'
-        );
-        // Broken reflections anchor the wooded point to the water.
-        wave(deep, [-413, 4, 126, 4]);
-        wave(peach, [-377, 5, 54, 2]);
-        wave(deep, [-327, 8, 79, 3]);
-        wave(deep, [-244, 4, 131, 4]);
-        for (let x = -120; x < 180; x += 4)
-            wave(rand() < 0.6 ? peach : deep, [x, rand(2, 13), rand(3, 56), rand(1, 4)]);
-    });
-    const trees = plate([-170, -930, 650, 960], 1.14, () => {
-        for (let i = 0; i < 2; i++) {
-            const color = i ? deep : '#193449';
-            const base = i ? 20 : -66;
-            ridge(
-                color,
-                [
-                    [-95, -250],
-                    [75, -143],
-                    [223, -68],
-                    [361, -16],
-                    [418, 4],
-                ],
-                { bottom: 20 }
-            );
-            for (let x = -10; x < 392; x += 8) pine([x, base], (400 - x) * rand(0.24, 1.02), color);
-            pine([135, base], 464 - i * 84, color);
-            pine([224, base], 255 - i * 25, color);
-            pine([285, base], 165 - i * 15, color);
-            pine([52, base], 755 - i * 85, color);
-        }
-    });
-    const coast = litPlate([-W, -250, 2 * W + 10, 255], 1, ({ day, glow }) => {
-        ridge(
-            day ? '#acb9a7' : '#ca6072',
-            [
-                [-W, -132],
-                [-0.8 * W, -154],
-                [-0.62 * W, -96],
-                [-0.32 * W, -178],
-                [0, -179],
-                [W * 0.16, -126],
-                [W * 0.23, -201],
-                [W * 0.39, -116],
-                [W * 0.48, -86],
-                [W * 0.73, -108],
-                [W, -192],
-            ],
-            { bottom: 2, rough: 3 }
-        );
-        ridge(
-            day ? '#76a4a5' : '#8a466a',
-            [
-                [-W, -125],
-                [-0.75 * W, -96],
-                [-0.59 * W, -165],
-                [-0.3 * W, -76],
-                [0, -135],
-                [W * 0.21, -96],
-                [W * 0.28, -113],
-                [W * 0.45, -56],
-                [W * 0.61, -109],
-                [W * 0.88, -103],
-                [W, -170],
-            ],
-            { bottom: 2, rough: 2 }
-        );
-        forest(
-            day ? '#447b82' : '#58345f',
-            [
-                [-W, -62],
-                [-W * 0.7, -81],
-                [-W * 0.54, -35],
-                [-W * 0.25, -65],
-                [0, -98],
-                [W * 0.34, -53],
-                [W * 0.45, -19],
-                [W * 0.68, -55],
-                [W, -105],
-            ],
-            { bottom: 2, height: 11 }
-        );
-        forest(
-            day ? '#21565e' : '#342650',
-            [
-                [-W, -41],
-                [-W * 0.71, -12],
-                [-W * 0.33, -33],
-                [-W * 0.27, -12],
-                [0, -76],
-                [W * 0.27, -42],
-                [W * 0.46, -4],
-                [W * 0.68, -25],
-                [W, -41],
-            ],
-            { bottom: 2, height: 12 }
-        );
-        scatter(270, () => rect(glow, [rand(-W, W), rand(-7, -1), rand(1, 4), rand(0.3, 1.6)]));
-    });
-    const waves = plate([-140, 0, W + 280, 362], 1, () => {
-        scatter(1950, () => {
-            const t = rand() ** 1.6;
-            art.ctx.globalAlpha = rand(0.1, 0.54);
-            wave(rand() < 0.66 ? fir : peach, [
-                rand(-110, W + 110),
-                t * 360,
-                rand(7, 136) * (0.5 + t),
-                rand(0.5, 5) * (0.7 + t),
-            ]);
-        });
-    });
-    const shine = plate([-330, 0, 660, 362], 1, () => {
-        scatter(675, () => {
-            const t = rand() ** 1.3;
-            art.ctx.globalAlpha = rand(0.16, 0.96) * (1 - t);
-            wave(rand() > 0.46 ? light : peach, [
-                rand(-1, 1) ** 3 * (130 + 174 * t),
-                t * 360,
-                rand(6, 95),
-                rand(1, 6),
-            ]);
-        });
-    });
-    const cloud = plate([-30, -48, 462, 71], 1, () => {
-        fill(
-            '#f98c79',
-            'M0 0L57 -5Q71 -10 94 -11Q107 -17 127 -16Q141 -29 167 -26Q190 -38 211 -31Q235 -32 249 -19Q272 -17 280 -11L339 -8L352 -5L400 -1L291 0L245 3L133 1L84 3Z'
-        );
-        fill(
-            '#ffbe7a',
-            'M52 9L155 6L226 10Z M228 6L346 4L316 8Z M-18 -1L18 -2L-1 1Z M28 0L193 -3 379 0 262 3Z'
-        );
-    });
+
+    const beacon = lighthouseIsland(art);
+    const trees = foreground(art);
+    const coast = coastline(art, W);
+    const { waves, shine, cloud } = textures(art, W);
     const marineLife = createMarineLife({ ...art, scatter, deep, light, fir });
     function flight(bird: Frame['bird'], time: number) {
         const ink = art.lighting < 0.5 ? '#164451' : '#1a1936';
