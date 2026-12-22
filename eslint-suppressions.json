@@ -15,16 +15,16 @@
   },
   "src/passage/script.js": {
     "complexity": {
-      "count": 10
+      "count": 9
     },
     "max-depth": {
       "count": 1
     },
     "max-lines-per-function": {
-      "count": 8
+      "count": 7
     },
     "max-params": {
-      "count": 15
+      "count": 13
     },
     "no-empty": {
       "count": 1

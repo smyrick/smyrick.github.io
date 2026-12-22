@@ -76,7 +76,16 @@ passage.reset();
 
 [The crossing](src/passage/crossing-view.js) approaches Seattle as you scroll. The skyline grows behind the ferry at Home, the lighthouse island and shore wildlife at Writing, the marine life at Talks and [the pier](src/passage/pier.js) at Sites. Each layer takes its position and scale from the same scroll progress. The view holds while you read a long list and retraces the route on the way back. Reduced motion goes directly to each section's view.
 
-Each stop gives a faint glimpse of the next animal in the distance. That first appearance counts as a render. Reaching the next stop is a separate measurement.
+The canvas paints the sky, coast and water first. The section renderers run from back to front so overlapping subjects keep their depth during a scroll. Each receives its cached artwork, the current frame and the current crossing's optional observer.
+
+| Section renderer | Subjects it reports |
+| --- | --- |
+| [`renderSites`](src/passage/pier.js) | The bird on the pier |
+| [`renderTalks`](src/passage/marine-life.js) | Orcas, seals or a humpback |
+| [`renderWriting`](src/passage/lighthouse.js) | The shore animal and any loaded lighthouse cameo |
+| [`renderHome`](src/passage/departure.js) | The departing ferry and flying bird |
+
+Each stop gives a faint glimpse of the next animal in the distance. The renderer calls `observe?.rendered(slot)` when it paints that subject. The observer counts the first appearance per slot, even when two sections draw the same bird. The frame loop reports the reached stop separately. Portraits and galleries reuse the artwork without an observer.
 
 The [Seattle skyline](src/passage/seattle-landmarks.js) compresses the distance from Seattle Center to Pioneer Square so the landmarks fit beside the bird. The day and night layers share the same outlines. Visual references include a [view from the Bainbridge ferry](https://github.com/AtomicMaya/atomicmaya.github.io/blob/main/src/assets/images/post/2024/2024-08-15_pnw-adventures/seattle-skyline.jpg) and building measurements for the [Pacific Science Center arches](https://github.com/alexwohlbruck/landmarks/blob/main/generators/sea-pacific-science-center.ts), [Columbia Center](https://github.com/alexwohlbruck/landmarks/blob/main/generators/sea-columbia-center.ts) and [Smith Tower](https://github.com/alexwohlbruck/landmarks/blob/main/generators/sea-smith-tower.ts).
 

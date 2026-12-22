@@ -6,10 +6,14 @@ import { observeCrossing } from './crossing-analytics.js';
 import { fillCatalog, markSightings } from './crossing-catalog.js';
 import { crossingDraw, drawTrip } from './crossing-draw.js';
 import { createCrossingOdds } from './crossing-odds.js';
-import { crossingView, departingFerry } from './crossing-view.js';
+import { crossingView } from './crossing-view.js';
+import { renderHome } from './departure.js';
+import { clamp, ease } from './easing.js';
 import { FerryArt } from './ferries.js';
 import { drawIslandFirs } from './island-firs.js';
-import { createPier } from './pier.js';
+import { renderWriting } from './lighthouse.js';
+import { createMarineLife, renderTalks } from './marine-life.js';
+import { createPier, renderSites } from './pier.js';
 import { drawLandmarks } from './seattle-landmarks.js';
 import { Shore } from './shore.js';
 import { SeattleSky } from './sky.js';
@@ -80,8 +84,7 @@ const draws = collections.map((group) => crossingDraw(group.map((entry) => entry
 const cameoRate = 0.01;
 // Every sighting is followed by one ineligible trip.
 const crossingOdds = createCrossingOdds(draws, cameoRate / (1 + cameoRate));
-let trip, odds, observe, paintedShip;
-const hasCameo = () => trip.at(-1) === 1;
+let trip, odds, crossing, paintedShip;
 function planTrip(source, patch = {}) {
     const last = trip || readSetting('trip')?.split(',').map(Number) || [];
     chooseTrip(selectSubjects(patch, drawTrip(draws, last, cameoRate)), source);
@@ -90,16 +93,23 @@ function planTrip(source, patch = {}) {
 function chooseTrip(next, source) {
     trip = next;
     odds = crossingOdds(trip);
-    $('#ticketSummary').textContent = hasCameo() ? '4 sightings' : '3 sightings';
-    // Manual subject changes end observation without generating another draw.
-    observe = source && observeCrossing(selectedSubjects(), source, odds);
+    const picks = selectedSubjects();
+    crossing = {
+        bird: birds[trip[1]],
+        marine: picks.marine,
+        shore: Shore.wildlife[trip[3]],
+        cameo: picks.cameo,
+        // Manual subject changes end observation without generating another draw.
+        observe: source && observeCrossing(picks, source, odds),
+    };
+    $('#ticketSummary').textContent = crossing.cameo ? '4 sightings' : '3 sightings';
     logDirty = true;
     requestPaint();
 }
 const percent = new Intl.NumberFormat('en-US', { style: 'percent', maximumSignificantDigits: 2 });
 function updateCameoEntry() {
     const entry = $('#cameoEntry');
-    if (!hasCameo()) {
+    if (!crossing.cameo) {
         entry?.remove();
     } else if (!entry) {
         const row = $('#specialSighting').content.cloneNode(true);
@@ -237,8 +247,6 @@ function paper() {
     ctx.putImageData(bits, 0, 0);
     document.documentElement.style.setProperty('--grain', 'url(' + tile.toDataURL() + ')');
 }
-const clamp = (t) => Math.max(0, Math.min(1, t));
-const ease = (t) => clamp(t) ** 2 * (3 - 2 * clamp(t));
 const mix = (a, b, t) => a + (b - a) * t;
 function buildScene() {
     const small = mobile.matches;
@@ -606,13 +614,7 @@ function buildScene() {
             seed = 187 + index;
             ferryPortrait(index, canvas.width > 300);
         } else if (subject === 'marine') {
-            if (index === 0) {
-                whale(211, 90, 0.42);
-                whale(121, 158, 0.61);
-            } else if (index === 1) {
-                seal(220, 138, 0.72);
-                seal(109, 171, 1.04);
-            } else flukes(150, 154, 0.62);
+            marineLife.portrait(options.marine[index]);
         } else Shore.portrait(c, subject === 'bird' ? birds[index] : Shore.wildlife[index]);
         c = sceneContext;
         seed = sceneSeed;
@@ -654,7 +656,7 @@ function buildScene() {
         );
         logWaves.forEach(([x, y, w, h], i) => wave(i % 3 ? light : fir, x, 284 - (284 - y) * 1.9, w, h));
         beacon(112, 202, 0.56);
-        at(350, 47, 0.62, () => flight(0.5));
+        at(350, 47, 0.62, () => flight(crossing.bird, 0.5));
         at(859, 202, -0.26, () => trees(0, 0), 0.26);
         const scale = 1.57 * vesselScale(ship);
         const sceneSeed = seed;
@@ -663,7 +665,7 @@ function buildScene() {
         seed = sceneSeed;
         c = sceneContext;
         draws.forEach((_, i) => paintPortrait($('#' + subjects[i] + 'Art'), subjects[i], trip[i]));
-        if (hasCameo()) paintCameo(0);
+        if (crossing.cameo) paintCameo(0);
     };
     const beacon = litPlate(-500, -340, 725, 370, 2.4, ({ day, glow, peach, fir, deep }) => {
         const distantFir = day ? '#245960' : '#302544';
@@ -890,108 +892,30 @@ function buildScene() {
             'M52 9L155 6L226 10Z M228 6L346 4L316 8Z M-18 -1L18 -2L-1 1Z M28 0L193 -3 379 0 262 3Z'
         );
     });
-    const whale = plate(-235, -200, 470, 253, 1.35, () => {
-        scatter(110, () => {
-            c.globalAlpha = rand(0.17, 0.67);
-            wave(rand() > 0.5 ? deep : light, rand(-180, 165), rand(0, 39), rand(6, 75), rand(1, 5));
-        });
-        c.globalAlpha = 1;
-        fill(
-            '#090d22',
-            'M-174 0Q-148 -46 -68 -69C-55 -75 -42 -140 -90 -175Q-30 -179 11 -76C75 -74 182 -42 177 0Z'
-        );
-        fill('#b4c5ca', 'M94 -33C121 -35 118 -18 94 -20Q69 -24 66 -39Z M100 0Q125 -12 170 -5L187 0Z');
-        fill('#62648a', 'M-48 -63Q-29 -85 1 -62Q-26 -63 -16 -47Z');
-        line('#beb6c8', 'M-141 -32Q-112 -57 -73 -67C-61 -70 -36 -132 -86 -174', 2.5);
-        for (let i = 0; i < 130; i++) {
-            c.globalAlpha = rand(0.22, 0.9);
-            const x = rand(-190, 199);
-            wave(light, x, rand(-4, 6), rand(6, 27), rand(1, 4));
-            if (x > 136) circle(light, x, rand(-22, 0), rand(0.5, 2));
-        }
-    });
-    const seal = plate(-144, -152, 302, 186, 1.6, () => {
-        fill(
-            '#1a2236',
-            'M-134 1Q-113 -12 -63 -10Q-61 -31 -75 -74C-100 -150 4 -167 46 -108Q75 -88 54 -64Q41 -41 23 -37Q19 -19 43 1Z'
-        );
-        fill('#536479', 'M-76 -78Q-86 -146 -7 -134C36 -124 40 -110 43 -82Q30 -50 7 -44L-2 -2H-41Z');
-        fill('#9da3a7', 'M-38 -82Q-9 -98 11 -91Q27 -106 51 -95Q70 -86 46 -65Q20 -48 -9 -59Z');
-        fill('#111a2a', 'M5 -91Q12 -100 25 -95Q27 -86 16 -80Z');
-        for (const x of [-33, 29]) {
-            circle('#101329', x, x < 0 ? -101 : -107, x < 0 ? 8 : 6);
-            circle(light, x + 2, x < 0 ? -105 : -109, 2);
-        }
-        for (let i = 0; i < 4; i++) {
-            line('#fbecd4', 'M0 ' + (-77 + 4 * i) + 'q-27 -3 -63 ' + (-8 + 8 * i), 1.1);
-            line('#fbecd4', 'M30 ' + (-78 + 4 * i) + 'q27 -8 52 ' + (-6 + 7 * i), 1.1);
-        }
-        for (let i = 0; i < 15; i++) circle('#354456', rand(-46, -7), rand(-50, -7), rand(1, 5));
-        for (let i = 0; i < 70; i++)
-            wave(i % 2 ? light : fir, rand(-115, 115), rand(0, 19), rand(3, 58), rand(1, 4));
-    });
-    const flukes = plate(-245, -202, 490, 260, 1.5, () => {
-        for (const sign of [-1, 1])
-            at(
-                0,
-                0,
-                sign,
-                () => {
-                    fill(
-                        '#0b1930',
-                        'M-3 1L-3 -96Q4 -112 14 -113C49 -162 134 -195 214 -168Q182 -159 150 -117Q109 -75 54 -63L31 0Z'
-                    );
-                    fill('#668296', 'M4 -86Q44 -155 164 -167C92 -147 83 -98 4 -86Z');
-                    fill('#e2e0cf', 'M34 -77Q121 -99 187 -153Q142 -101 87 -83L48 -70Z');
-                    line('#ffc9a4', 'M5 -102Q84 -197 210 -168', 2.3);
-                    for (let i = 0; i < 27; i++) {
-                        const x = rand(39, 158),
-                            y = -57 - x * 0.33;
-                        line('#fcebd4bb', 'M' + x + ' ' + y + 'v' + rand(2, 27), 1.1);
-                    }
-                },
-                1
-            );
-        for (let i = 0; i < 145; i++) {
-            const x = rand(-174, 174);
-            wave(i % 2 ? light : fir, x, rand(0, 27), rand(4, 81), rand(1, 5));
-            if (Math.abs(x) < 96) circle(light, x, rand(-27, 2), rand(0.5, 2));
-        }
-    });
-    function skyLife(progress, time, y, unit) {
-        const t = time * 0.85;
-        const u = (small ? 0.195 : 0.164) + 0.83 * progress + 0.045 * Math.sin(t * 0.19);
-        const v = Math.max(
-            b + unit * 59 - progress * H * 0.61,
-            y - unit * (342 + 25 * Math.sin(t * 0.22) + progress * 154)
-        );
-        at(W * u, v, 0.84 * unit, () => {
-            c.globalAlpha = 1 - ease(progress * 1.22);
-            flight(t);
-            if (c.globalAlpha) observe?.rendered('bird');
-        });
-    }
-    function flight(time) {
-        const ink = lighting < 0.5 ? '#164451' : '#1a1936';
-        drawFlight({ ctx: c, at, fill, circle, ink }, birds[trip[1]].id, time);
-    }
-    const stars = Array.from({ length: 430 }, () => [rand(-W * 0.35, W), rand(0, 0.7), rand(0.45, 1.75)]);
-    const ripples = Array.from({ length: 80 }, () => [rand(-1, 1), rand(), rand(2, 30)]);
-    const pier = createPier({
+    // Plates swap the current canvas while painting. These helpers follow that canvas.
+    const art = {
+        ctx: c,
         at,
         plate,
         rand,
         fill,
         circle,
         line,
-        rect,
         wave,
-        ctx: c,
-        clip: (path) => c.clip(path),
         opacity: (value) => {
             c.globalAlpha = value;
         },
-    });
+    };
+    const marineLife = createMarineLife({ ...art, scatter, deep, light, fir });
+    function flight(bird, time) {
+        const ink = lighting < 0.5 ? '#164451' : '#1a1936';
+        drawFlight({ ctx: c, at, fill, circle, ink }, bird.id, time);
+    }
+    const stars = Array.from({ length: 430 }, () => [rand(-W * 0.35, W), rand(0, 0.7), rand(0.45, 1.75)]);
+    const ripples = Array.from({ length: 80 }, () => [rand(-1, 1), rand(), rand(2, 30)]);
+    const pier = createPier({ ...art, rect, clip: (path) => c.clip(path) });
+    const lighthouse = { ctx: c, at, beacon, fill, halo, circle };
+    const departure = { ctx: c, at, wake, ferry, trees, flight, vesselScale: vesselScale(ship), wakeLength };
     let H, b, unit, depth;
     resizeScene = () => {
         if (journey.hidden || small !== mobile.matches || canvas.clientWidth !== viewportWidth)
@@ -1022,19 +946,8 @@ function buildScene() {
                 .padStart(2, '0');
         return '#' + channel(1) + channel(3) + channel(5) + (x.length === 9 ? channel(7) : '');
     };
-    return function paint(progress, time, shade, { phase, dusk }) {
-        const a = ease(progress),
-            d = ease(progress - 1),
-            arrival = ease(progress - 2);
-        const view = crossingView(progress, { width: W, height: H, small, unit, depth });
-        const { sea, horizon: y, scale, pan, range, zoom, offset, island, marine } = view;
-        const morning = phase > 1;
-        const twilight = ease((dusk - 0.18) / 0.2),
-            night = ease((dusk - 0.4) / 0.44);
-        const nextLighting = ease((dusk - 0.19) / 0.25);
-        if (guide.open && lighting < 0.5 !== nextLighting < 0.5) logDirty = true;
-        lighting = nextLighting;
-        const palette = (day, evening, midnight) => blend(blend(day, evening, twilight), midnight, night);
+    function celestialPositions({ progress, horizon: y, scale, pan }, dusk, morning) {
+        const a = ease(progress);
         const east = morning ? -1 : 1;
         const focus = small ? pan(0.46, 0.47, 0.48, 0.49) : pan(0.461, 0.656, 0.635, 0.613);
         const sunR = scale * 79,
@@ -1058,6 +971,9 @@ function buildScene() {
         const moonX = W * (focus - east * 0.16 * (0.64 - dusk));
         const sunY = y - altitude(dusk, sunR),
             moonY = y - altitude(1 - dusk, moonR);
+        return { sunX, sunY, sunR, moonX, moonY, moonR };
+    }
+    function renderSkyGradient(y, morning, palette) {
         rect(
             gradient(
                 0,
@@ -1073,12 +989,9 @@ function buildScene() {
             W,
             H
         );
-        const sunGlow = 1 - ease((dusk - 0.38) / 0.16),
-            moonGlow = ease((dusk - 0.47) / 0.17);
-        if (sunGlow > 0) {
-            c.globalAlpha = sunGlow;
-            halo(sunX, sunY, unit * 420, blend('#ffd262bb', '#ff933bc7', twilight));
-        }
+    }
+    function renderStars({ progress, horizon: y }, time, { phase, dusk }) {
+        const a = ease(progress);
         const starlight = ease((dusk - 0.27) / 0.23);
         if (starlight > 0)
             for (const [x0, fraction, r] of stars) {
@@ -1093,6 +1006,8 @@ function buildScene() {
                     at(x, sy, 0.8, () => fill(glow, 'M0 -8L1 -1 6 0 1 1 0 8 -1 1 -6 0 -1 -1Z'));
             }
         c.globalAlpha = 1;
+    }
+    function renderSun({ sunX, sunY, sunR }, y, twilight) {
         if (sunY - sunR < y) {
             circle(
                 gradient(
@@ -1106,6 +1021,8 @@ function buildScene() {
                 sunR
             );
         }
+    }
+    function renderMoon({ moonX, moonY, moonR }, moonGlow, night) {
         if (moonGlow > 0) {
             c.globalAlpha = moonGlow;
             halo(moonX, moonY, moonR * 4.3, '#ffccac91');
@@ -1129,6 +1046,34 @@ function buildScene() {
             });
             c.globalAlpha = 1;
         }
+    }
+    function renderSky(view, time, skyView) {
+        const { phase, dusk } = skyView;
+        const morning = phase > 1;
+        const twilight = ease((dusk - 0.18) / 0.2);
+        const night = ease((dusk - 0.4) / 0.44);
+        const palette = (day, evening, midnight) => blend(blend(day, evening, twilight), midnight, night);
+        const positions = celestialPositions(view, dusk, morning);
+        const { sunX, sunY, moonX } = positions;
+        const sunGlow = 1 - ease((dusk - 0.38) / 0.16);
+        const moonGlow = ease((dusk - 0.47) / 0.17);
+        renderSkyGradient(view.horizon, morning, palette);
+        if (sunGlow > 0) {
+            c.globalAlpha = sunGlow;
+            halo(sunX, sunY, unit * 420, blend('#ffd262bb', '#ff933bc7', twilight));
+            c.globalAlpha = 1;
+        }
+        renderStars(view, time, skyView);
+        renderSun(positions, view.horizon, twilight);
+        renderMoon(positions, moonGlow, night);
+        const shineX = mix(sunX, moonX, ease((dusk - 0.45) / 0.1));
+        const brightness = 0.08 + 0.92 * sunGlow + 0.82 * moonGlow;
+        return { palette, night, shineX, brightness };
+    }
+    function renderCoast(view, time, night) {
+        const { progress, horizon: y, scale, range, zoom, offset } = view;
+        const a = ease(progress),
+            d = ease(progress - 1);
         const drift = Math.sin(time * 0.087) * 18;
         for (const [x, alt, k] of [
             [-0.21, 295, 1.18],
@@ -1160,6 +1105,11 @@ function buildScene() {
         c.globalAlpha = view.city.opacity;
         city(view.city.x, y, view.city.scale);
         c.globalAlpha = 1;
+    }
+    function renderWater(view, time, { palette, shineX, brightness }) {
+        const { progress, horizon: y, offset, zoom } = view;
+        const a = ease(progress),
+            d = ease(progress - 1);
         const waterHeight = fullHeight - y;
         rect(
             gradient(
@@ -1177,82 +1127,16 @@ function buildScene() {
             waterHeight
         );
         waves(offset + Math.sin(time * 0.45) * 7, y, zoom, waterHeight / 360);
-        const shineX = mix(sunX, moonX, ease((dusk - 0.45) / 0.1));
-        const shineStrength = (0.85 - 0.45 * a + 0.32 * d) * (0.08 + 0.92 * sunGlow + 0.82 * moonGlow);
+        const shineStrength = (0.85 - 0.45 * a + 0.32 * d) * brightness;
         c.globalAlpha = shineStrength;
         shine(shineX, y, 1, waterHeight / 360);
         for (const [x, t, w] of ripples) {
             c.globalAlpha = shineStrength * (0.5 + 0.5 * Math.sin(t * 270 + time * 2)) * (1 - t);
             rect(light, shineX + x * (80 + t * 130), y + t * waterHeight, w, 1 + t * 3);
         }
-        // Draw the distant subjects first so the island and pod pass in front of them.
-        if (view.pier.opacity) {
-            c.globalAlpha = view.pier.opacity;
-            pier(view.pier, time, birds[trip[1]]);
-            observe?.rendered('bird');
-        }
-        if (marine.opacity && arrival < 1) {
-            c.globalAlpha = marine.opacity;
-            const pod = trip[2];
-            const size = marine.scale;
-            const animalX = marine.x + 15 * size * Math.sin(time * 0.32);
-            const surface = marine.surface + Math.sin(time * 1.75) * 3 * size;
-            const far = marine.far;
-            if (pod === 0) {
-                whale(animalX + size * 224, far + size * Math.sin(time), 0.44 * size);
-                whale(animalX, surface, size);
-            } else if (pod === 1) {
-                seal(animalX + size * 180, far + Math.sin(time) * 5 * size, size * 0.63);
-                seal(animalX - size * 44, surface, size);
-            } else {
-                at(animalX, surface, size, () => {
-                    c.rotate(0.052 * Math.sin(time * 0.94));
-                    flukes(0, 0, 1, 0.95 + 0.1 * Math.sin(time * 0.94));
-                });
-            }
-            observe?.rendered('marine');
-        }
         c.globalAlpha = 1;
-        if (d < 1)
-            at(island.x, island.y, island.scale, () => {
-                beacon(0, 0);
-                const motionTime = reduce.matches ? 0 : time;
-                c.globalAlpha = island.wildlife;
-                Shore.habitat(c, Shore.wildlife[trip[3]], motionTime, lighting, hasCameo());
-                observe?.rendered('shore');
-                // Seated height matches the lighthouse door. Feet land on the second step.
-                if (hasCameo() && Shore.cameo.draw(c, 68, -48, 0.22, motionTime, lighting)) {
-                    observe?.rendered('cameo');
-                }
-                at(0, -234, 1, () => {
-                    c.rotate(0.09 * Math.sin(time * 0.46));
-                    const beam = c.createLinearGradient(0, 0, 440, 0);
-                    beam.addColorStop(0, '#fffac79c');
-                    beam.addColorStop(1, '#ffbe6400');
-                    c.globalAlpha = (1 - d) * ease((dusk - 0.26) / 0.14);
-                    fill(beam, 'M0 0L454 -64V57Z');
-                    halo(0, 0, 58, '#ffb040d4');
-                    circle('#fffed3', 0, 0, 7);
-                });
-            });
-        const boat = departingFerry(view, { vesselScale: vesselScale(ship), wakeLength }, time);
-        if (boat) {
-            at(boat.x, boat.y, boat.size, () => {
-                c.rotate(0.009 * Math.sin(1.5 * time));
-                c.globalAlpha = 0.86;
-                wake(0, 0);
-                c.globalAlpha = 1;
-                at(0, 0, -1, () => ferry(0, 0), 1);
-            });
-            observe?.rendered('ferry');
-        }
-        if (a < 1) {
-            const height = Math.min(H / 1050, 1.3);
-            const opening = W * 0.72 * ease(progress * 1.86) + (small ? 125 : 0);
-            trees(-opening, fullHeight, small ? 0.77 : 1, height);
-            at(W + opening, fullHeight, -0.91, () => trees(0, 0), height * 0.97);
-            skyLife(progress, time, y, unit);
-        }
+    }
+    function renderShade(sea, shade, dusk) {
         const fade = H - sea * 0.41;
         rect(gradient(fade, H, '#10102700', '#090d21e8'), 0, fade, W, fullHeight - fade);
         if (shade > 0) {
@@ -1277,6 +1161,33 @@ function buildScene() {
             rect(veil, 0, 0, W, H);
             c.globalAlpha = 1;
         }
+    }
+    return function paint(scene, { bird, marine, shore, cameo, observe }) {
+        const { progress, time, shade, dusk } = scene;
+        const view = crossingView(progress, {
+            width: W,
+            height: H,
+            bioBottom: b,
+            fullHeight,
+            small,
+            unit,
+            depth,
+        });
+        const nextLighting = ease((dusk - 0.19) / 0.25);
+        if (guide.open && lighting < 0.5 !== nextLighting < 0.5) logDirty = true;
+        lighting = nextLighting;
+        const motionTime = reduce.matches ? 0 : time;
+        const frame = { view, time, motionTime, lighting, dusk, bird, marine, shore, cameo };
+
+        // Paint back to front. Neighboring stops overlap during the crossing.
+        const daylight = renderSky(view, time, scene);
+        renderCoast(view, time, daylight.night);
+        renderWater(view, time, daylight);
+        renderSites(pier, frame, observe);
+        renderTalks(marineLife, frame, observe);
+        renderWriting(lighthouse, frame, observe);
+        renderHome(departure, frame, observe);
+        renderShade(view.sea, shade, dusk);
     };
 }
 function frame(now) {
@@ -1289,7 +1200,7 @@ function frame(now) {
     }
     // Batch commands in the same frame. Wildlife and lighting reuse all the scenery.
     if (paintedShip !== trip[0]) rebuild();
-    if (hasCameo()) Shore.cameo.load(requestPaint);
+    if (crossing.cameo) Shore.cameo.load(requestPaint);
     if (!reduce.matches) clock += Math.min(60, now - previous) * 0.001;
     previous = now;
     const offset = window.scrollY;
@@ -1306,10 +1217,10 @@ function frame(now) {
     const shade = ease((progress - 0.25) * 2.35);
     document.body.classList.toggle('at-sea', progress > 0.37);
     const position = reduce.matches ? Math.round(progress) : progress;
-    draw(position, clock, shade, skyView);
-    observe?.atStop(lastStop, position);
+    draw({ progress: position, time: clock, shade, ...skyView }, crossing);
+    crossing.observe?.atStop(lastStop, position);
     if (guide.open && logDirty) paintLog();
-    if (guide.open && hasCameo()) paintCameo(reduce.matches ? 0 : clock);
+    if (guide.open && crossing.cameo) paintCameo(reduce.matches ? 0 : clock);
     $('.bio').style.opacity = 1 - ease((progress - 0.014) * 4.8);
     $('.scroll').style.opacity = 1 - ease(progress * 4);
     $('#home').inert = progress > 0.22;
