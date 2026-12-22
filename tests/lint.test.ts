@@ -4,7 +4,7 @@ import { ESLint } from 'eslint';
 
 const eslint = new ESLint();
 
-async function violations(code: string, filePath = 'src/lib/sample.js') {
+async function violations(code: string, filePath = 'src/lib/sample.ts') {
     const [result] = await eslint.lintText(code, { filePath });
     return result.messages.map((message) => message.ruleId);
 }
@@ -53,12 +53,12 @@ test('Astro client scripts are linted', async () => {
 test('focused tests fail lint even if Node would ignore only', async () => {
     const rules = await violations(
         "import test from 'node:test'; test.only('one', () => {});",
-        'tests/sample.test.js'
+        'tests/sample.test.ts'
     );
     assert.ok(rules.includes('no-restricted-syntax'));
 });
 
-test('TypeScript uses ES modules and respects the same API and test limits', async () => {
+test('TypeScript enforces ES modules and limits on exports and test options', async () => {
     const path = 'src/lib/sample.ts';
     const imports = await violations(
         "const data = require('./posts'); module.exports = data;",

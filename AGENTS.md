@@ -95,7 +95,7 @@ Use Node 26 from `.nvmrc` and the npm version pinned in `package.json`. Follow t
 
 ## Site Architecture Notes
 
-- Use TypeScript ES modules for new code, configuration and tests. Include extensions on relative imports and use `import type` for types. Keep existing Passage modules and tests working during migration.
+- Use `.ts` ES modules for all code, configuration scripts and tests. Include extensions on relative imports and use `import type` for types. Keep Astro templates in `.astro` files.
 - Keep the archive, inline reader and static routes on `getVisiblePosts()`. Cover publication changes with fixed UTC dates.
 - Use `npm run fix` for batch cleanup and review the diff for unrelated edits.
 - Site metadata and social links live in `src/site.ts`.

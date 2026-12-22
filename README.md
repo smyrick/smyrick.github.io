@@ -1,6 +1,6 @@
 # smyrick.github.io
 
-[Shane Myrick’s website and blog](https://shanemyrick.com/) is a static Astro site. The Passage homepage pairs a scrolling Puget Sound ferry crossing with writing, talks, and projects.
+[Shane Myrick’s website and blog](https://shanemyrick.com/) is a static Astro site built with TypeScript. The Passage homepage pairs a scrolling Puget Sound ferry crossing with writing, talks, and projects.
 
 ## Quick start
 
@@ -24,7 +24,7 @@ Run `npm run` to list scripts. For a quick check during development, use `npm ru
 | `npm run dev`              | Start Astro with live reload and drafts. Alias `npm start`.                                         |
 | `npm run validate:content` | Sync collections and validate frontmatter.                                                          |
 | `npm run lint`             | Check filenames, file types, module boundaries and ESLint rules.                                   |
-| `npm run typecheck`        | Sync content and check TypeScript and Astro diagnostics.                                           |
+| `npm run typecheck`        | Check Astro templates, site modules, scripts and tests.                                           |
 | `npm run format:check`     | Check formatting in scripts, tests and Astro templates.                                            |
 | `npm run fix`              | Apply ESLint fixes and format code and templates in place. Review the diff afterward.                |
 | `npm run check`            | Run lint, formatting checks, type checks and unit tests without a production build.                 |

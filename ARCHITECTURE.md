@@ -4,7 +4,7 @@ Astro renders the site to static HTML at build time. Tailwind runs through Vite.
 
 ## Modules
 
-The project uses native ES modules. TypeScript covers the configuration, publishing pipeline and shared contact controls. Astro bundles these alongside the existing Passage JavaScript modules. Keep shared logic in `src/lib/`, shared browser scripts in `src/scripts/`, and the crossing in `src/passage/`.
+Site code, configuration scripts and tests use TypeScript ES modules. Astro checks the templates and TypeScript sources together. Node runs the unit and built-site tests directly, and Playwright runs the browser suites. Keep shared logic in `src/lib/`, shared browser scripts in `src/scripts/`, and the crossing in `src/passage/`.
 
 Astro and Vite bundle the scripts, stylesheet, fonts and artwork into `dist/_astro/`. Each filename includes a content hash. When an asset changes, the build updates its URL and the files that reference it. Browsers can reuse unchanged files. GitHub Pages controls how long browsers may reuse the HTML that points to each build.
 
@@ -17,7 +17,7 @@ Astro and Vite bundle the scripts, stylesheet, fonts and artwork into `dist/_ast
 | `/blog/<slug>` | `src/pages/blog/[...slug].astro` | One static page per visible entry                |
 | `/404.html`    | `src/pages/404.astro`            | GitHub Pages error page                          |
 
-[Passage](src/layouts/Passage.astro) wraps the home page and individual articles. `reader.ts` loads videos on demand and initializes light and sound controls on direct article visits. Only the homepage loads `script.ts` for the canvas and inline reader. The modules import their dependencies explicitly. `sky.ts` uses the pinned [SunCalc](https://github.com/mourner/suncalc) package for Seattle sunrise, sunset and moon events. Its [license](public/passage/LICENSE-SunCalc.txt) ships with the site.
+[Passage](src/layouts/Passage.astro) wraps the home page and individual articles. `reader.ts` loads videos on demand and initializes light and sound controls on direct article visits. Only the homepage loads `script.ts` for the canvas and inline reader. The modules import their dependencies explicitly. The [Seattle clock](src/passage/sky.ts) gets its daily event cache from [sky-events.ts](src/passage/sky-events.ts), which uses the pinned [SunCalc](https://github.com/mourner/suncalc) package for Seattle sunrise, sunset and moon events. Its [license](public/passage/LICENSE-SunCalc.txt) ships with the site.
 
 `PassageEntries` links to standalone article pages. The homepage also embeds `PassagePost` templates so readers can open a post without losing the current scene or music.
 
@@ -57,7 +57,7 @@ The public archive changes only after deployment. See [Contributing](CONTRIBUTIN
 
 Open `/?controls=1` or press Ctrl+Shift+Period on the home page. The picker is hidden by default. These console calls exercise the same controls.
 
-```js
+```ts
 passage.options();
 passage.state();
 passage.set({
@@ -74,9 +74,11 @@ passage.randomize();
 passage.reset();
 ```
 
+[Scene options](src/passage/scene-options.ts) are shared by the picker, console and URL parser. `passage.set()` validates the entire command before changing the crossing or starting sound. Shared links pin valid visual options and ignore unknown choices and audio settings. [Browser tests](tests/scene-options.spec.ts) exercise both paths.
+
 [The crossing](src/passage/crossing-view.ts) approaches Seattle as you scroll. The skyline grows behind the ferry at Home, the lighthouse island and shore wildlife at Writing, the marine life at Talks and [the pier](src/passage/pier.ts) at Sites. Each layer takes its position and scale from the same scroll progress. The view holds while you read a long list and retraces the route on the way back. Reduced motion goes directly to each section's view.
 
-The canvas paints the sky, coast and water first. The section renderers run from back to front so overlapping subjects keep their depth during a scroll. Each receives its cached artwork, the current frame and the current crossing's optional observer.
+The canvas paints the sky, coast and water first. The section renderers run from back to front so overlapping subjects keep their depth during a scroll. Each receives its [cached artwork](src/passage/art-tools.ts), the current [frame and optional observer](src/passage/frame.ts).
 
 | Section renderer | Subjects it reports |
 | --- | --- |
@@ -99,7 +101,7 @@ The odds use long-run frequencies, including on shared or manually selected scen
 
 Round only for display. The fleet and each wildlife habitat use largest-remainder rounding to total 100% per draw. The log shows the combined percentage to two significant digits. Only a crossing with the trio on the ledge adds a fifth row. The row sparkles on opening and uses static stars with reduced motion.
 
-`src/passage/ferries.ts` draws the same vessel in the scene, Crossing log and ferry gallery. The ten names and three-letter codes follow [WSDOT’s VesselWatch app](https://github.com/WSDOT/wsdot-ios-app/blob/042fe63b2488130d3d51c054cc4145f3706468e5/wsdot/VesselWatchViewController.swift). The [archived VesselWatch manifest](https://github.com/anstosa/ferry.fyi/blob/d28cd84399c7442a7123e82dedbc647e4da50953/client/lib/generated/vessel-assets.json) links each vessel to its WSDOT profile. The [side elevations](https://github.com/anstosa/ferry.fyi/tree/d28cd84399c7442a7123e82dedbc647e4da50953/client/static/images/vessels) share an outline within each class. Our illustrations use those class silhouettes with enlarged names and compressed size differences for readability. Cabin lights, gallery backdrops and selection weights are artistic choices independent of service assignments.
+`src/passage/ferries.ts` draws the same vessel in the scene, Crossing log and ferry gallery. The [ten names and three-letter codes](src/passage/fleet.ts) follow [WSDOT’s VesselWatch app](https://github.com/WSDOT/wsdot-ios-app/blob/042fe63b2488130d3d51c054cc4145f3706468e5/wsdot/VesselWatchViewController.swift). The [archived VesselWatch manifest](https://github.com/anstosa/ferry.fyi/blob/d28cd84399c7442a7123e82dedbc647e4da50953/client/lib/generated/vessel-assets.json) links each vessel to its WSDOT profile. The [side elevations](https://github.com/anstosa/ferry.fyi/tree/d28cd84399c7442a7123e82dedbc647e4da50953/client/static/images/vessels) share an outline within each class. Our illustrations use those class silhouettes with enlarged names and compressed size differences for readability. Cabin lights, gallery backdrops and selection weights are artistic choices independent of service assignments.
 
 Music defaults to off. The sound menu remembers the visitor's track choice, and volume starts at 18%. Verify all four views with reduced motion enabled as well.
 

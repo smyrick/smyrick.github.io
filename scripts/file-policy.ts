@@ -28,7 +28,6 @@ const specialPaths = new Set([
 const conventions = [
     /^[A-Z][A-Z_]*\.md$/,
     /^src\/(components|layouts)\/[A-Z][a-zA-Z0-9]*\.astro$/,
-    /^src\/((lib|scripts)\/)?[a-z0-9-]+\.js$/,
     /^src\/((lib|scripts)\/)?[a-z0-9-]+\.ts$/,
     /^src\/pages\/[a-z0-9/-]+\.astro$/,
     /^src\/styles\/[a-z0-9-]+\.css$/,
@@ -36,12 +35,12 @@ const conventions = [
     /^research\/[a-z0-9/-]+\.md$/,
     /^(public|src\/assets)\/[a-z0-9/-]+\.(jpeg|png|svg|webp|ico)$/,
     /^public\/[a-z0-9-]+\.txt$/,
-    /^src\/passage\/[a-z0-9-]+\.(js|ts|css|woff2|webp)$/,
+    /^src\/passage\/[a-z0-9-]+\.(ts|css|woff2|webp)$/,
     /^public\/sites\/[a-z0-9/-]+\.(html|glb)$/,
     /^\.github\/workflows\/[a-z0-9-]+\.yml$/,
     /^scripts\/[a-z0-9-]+\.ts$/,
-    /^tests\/[a-z0-9-]+\.(test|spec)\.(js|ts)$/,
-    /^tests\/helpers\/[a-z0-9-]+\.(js|ts)$/,
+    /^tests\/[a-z0-9-]+\.(test|spec)\.ts$/,
+    /^tests\/helpers\/[a-z0-9-]+\.ts$/,
 ];
 
 export function isAllowedPath(path: string) {

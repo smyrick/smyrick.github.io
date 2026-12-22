@@ -4,7 +4,7 @@ Follow the [quick start](README.md#quick-start) to install dependencies and star
 
 ## TypeScript
 
-Use TypeScript ES modules for new code, configuration and tests. Include the file extension on relative imports, for example `import { site } from '../site.ts'`. Use `import type` for types. Node runs the unit tests directly. The test runners also discover existing JavaScript suites.
+Write source modules, configuration scripts and tests as TypeScript ES modules (`.ts`). Include the file extension on relative imports, for example `import { site } from '../site.ts'`. Use `import type` for types. Node 26 runs `.test.ts` files directly. Playwright discovers `.spec.ts` files. The [file policy](scripts/file-policy.ts) rejects JavaScript and CommonJS modules before linting.
 
 Keep markup and typed props in `.astro` files, shared browser behavior in `src/scripts/` and Passage modules and assets in `src/passage/`. Keep publication decisions in [the list builder](src/lib/publication.ts) so the homepage, archive and article routes agree. Comment on constraints a future edit could break, such as reserving paths before filtering drafts.
 
@@ -16,7 +16,7 @@ Follow [human-reviewable-code](https://github.com/smyrick/skills/tree/main/skill
 - Keep functions within 40 code lines, three parameters, three levels of nesting and a cyclomatic complexity of eight.
 - Keep script files within 150 code lines and Astro templates within 300. Standalone comments and blank lines are excluded.
 
-Five Passage modules and the browser spec have individual size caps at their existing lengths. [ESLint's baseline](eslint-suppressions.json) tracks existing violations by file and rule. It allows no increase in counts. When fixing one, prune the corresponding stale entry with `npx eslint . --prune-suppressions` and review the diff.
+Five Passage modules have individual size caps. All tests use the standard module limit. [ESLint's baseline](eslint-suppressions.json) tracks existing violations by file and rule. It allows no increase in counts. When fixing one, prune the corresponding stale entry with `npx eslint . --prune-suppressions` and review the diff.
 
 Use PascalCase for components and layouts, lowercase kebab-case for helpers, routes, assets and posts. Use `tests/<purpose>.test.ts` for Node tests and `tests/<purpose>.spec.ts` for Playwright. The Node runner discovers unit tests separately from the site and image suites. Empty suites, skipped tests and TODO tests fail.
 

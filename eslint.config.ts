@@ -1,7 +1,6 @@
 import js from '@eslint/js';
 import { defineConfig, globalIgnores } from 'eslint/config';
 import astro from 'eslint-plugin-astro';
-import globals from 'globals';
 import ts from 'typescript-eslint';
 import publicApi from './scripts/public-api.ts';
 
@@ -42,14 +41,6 @@ export default defineConfig(
             eqeqeq: 'error',
         },
     },
-    {
-        files: ['*.js', 'src/lib/*.js', 'scripts/**/*.js', 'tests/**/*.js'],
-        languageOptions: { globals: globals.nodeBuiltin },
-    },
-    {
-        files: ['src/scripts/*.js', 'src/passage/*.js', 'tests/*.spec.js'],
-        languageOptions: { globals: globals.browser },
-    },
     astro.configs.recommended,
     {
         linterOptions: { noInlineConfig: true },
@@ -73,7 +64,7 @@ export default defineConfig(
         rules: { 'max-lines': ['error', { max, ...codeLines }] },
     })),
     {
-        files: ['tests/**/*.{js,ts}'],
+        files: ['tests/**/*.ts'],
         rules: {
             'no-restricted-syntax': [
                 'error',
