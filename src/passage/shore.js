@@ -415,9 +415,8 @@ export const Shore = (() => {
         painting = new Image();
         painting.onload = () => {
             sunlit = cutOutLedge(painting);
-            moonlit = document.createElement('canvas');
-            moonlit.width = sunlit.width;
-            moonlit.height = sunlit.height;
+            // Copy the canvas dimensions. The pixels are painted separately below.
+            moonlit = sunlit.cloneNode();
             const ctx = moonlit.getContext('2d');
             ctx.drawImage(sunlit, 0, 0);
             // Cool the boots into the island's shadow, keeping the faces readable.
@@ -442,7 +441,7 @@ export const Shore = (() => {
         painting.src = ledgeUrl;
     }
     function drawCameo(ctx, x, y, scale, time, lighting) {
-        if (!moonlit) return;
+        if (!moonlit) return false;
         const { width, height, seat } = cameo;
         ctx.save();
         ctx.translate(x, y);
@@ -478,6 +477,7 @@ export const Shore = (() => {
             brushes(ctx, time).fill('#fff3bd', 'M0 -7L1 -1L6 0L1 1L0 7L-1 1L-6 0L-1 -1Z');
         }
         ctx.restore();
+        return true;
     }
     function perchedHeron(paint) {
         heron(paint);

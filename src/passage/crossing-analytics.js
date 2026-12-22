@@ -1,25 +1,42 @@
 import { capture } from '../scripts/analytics.js';
 
-const habitats = ['bird', 'shore', 'marine', 'pier'];
+// A repeat of the same scene shares a key, but each draw has its own ID.
+function crossingKey({ ferry, bird, marine, shore, cameo }) {
+    return [ferry, bird, marine, shore, cameo].join('|');
+}
 
-// Each crossing owns its own set. Scrolling back, opening the log and repainting
-// the canvas never count a second sighting in the same habitat.
+// The main canvas can paint a distant subject before its stop is reached.
+// Count the slot once even when the same bird returns on the pier.
 export function observeCrossing(subjects, source, { full, rarity }) {
     if (!window.posthog?.capture) return;
-    const seen = new Set();
+    const rendered = new Set();
+    const reached = new Set();
+    const context = {
+        crossing_id: crypto.randomUUID(),
+        crossing_key: crossingKey(subjects),
+        source,
+        rarity,
+    };
     let reported = false;
-    const data = { ...subjects, source, rarity, one_in: Math.round(1 / full) };
-    return (progress) => {
-        if (seen.size === habitats.length || document.hidden) return;
-        if (!reported) {
-            reported = true;
-            capture('crossing', data);
-        }
-        const stop = Math.round(progress);
-        const habitat = habitats[stop];
-        if (Math.abs(progress - stop) > 0.1 || seen.has(habitat)) return;
-        seen.add(habitat);
-        const animal = habitat === 'pier' ? subjects.bird : subjects[habitat];
-        capture('wildlife_seen', { habitat, animal, source, rarity });
+    function reportDraw() {
+        if (reported) return;
+        reported = true;
+        capture('crossing', { ...context, ...subjects, one_in: Math.round(1 / full) });
+    }
+    return {
+        rendered(slot) {
+            if (document.hidden || rendered.has(slot)) return;
+            rendered.add(slot);
+            reportDraw();
+            const subject = slot === 'cameo' ? 'lighthouse' : subjects[slot];
+            capture('subject_rendered', { ...context, slot, subject });
+        },
+        atStop(stop, progress) {
+            if (document.hidden || reached.has(stop)) return;
+            reportDraw();
+            if (Math.abs(progress - Math.round(progress)) > 0.1) return;
+            reached.add(stop);
+            capture('crossing_stop_reached', { ...context, ...subjects, stop });
+        },
     };
 }

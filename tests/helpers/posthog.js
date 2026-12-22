@@ -25,7 +25,10 @@ export async function localSite(page, baseURL, configured = true) {
             contentType: 'application/javascript',
             body: `window.events = [];
                 window.config = window.posthog._i[0][1];
-                window.posthog.capture = (name, data) => window.events.push({name, data});
+                window.posthog.capture = (name, properties = {}) => {
+                    const sent = window.config.before_send({event: name, properties});
+                    window.events.push({name, data: sent.properties});
+                };
                 for (const [method, ...args] of window.posthog) window.posthog[method](...args);`,
         })
     );

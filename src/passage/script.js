@@ -967,6 +967,7 @@ function buildScene() {
         at(W * u, v, 0.84 * unit, () => {
             c.globalAlpha = 1 - ease(progress * 1.22);
             flight(t);
+            if (c.globalAlpha) observe?.rendered('bird');
         });
     }
     function flight(time) {
@@ -1187,6 +1188,7 @@ function buildScene() {
         if (view.pier.opacity) {
             c.globalAlpha = view.pier.opacity;
             pier(view.pier, time, birds[trip[1]]);
+            observe?.rendered('bird');
         }
         if (marine.opacity && arrival < 1) {
             c.globalAlpha = marine.opacity;
@@ -1207,6 +1209,7 @@ function buildScene() {
                     flukes(0, 0, 1, 0.95 + 0.1 * Math.sin(time * 0.94));
                 });
             }
+            observe?.rendered('marine');
         }
         c.globalAlpha = 1;
         if (d < 1)
@@ -1215,8 +1218,11 @@ function buildScene() {
                 const motionTime = reduce.matches ? 0 : time;
                 c.globalAlpha = island.wildlife;
                 Shore.habitat(c, Shore.wildlife[trip[3]], motionTime, lighting, hasCameo());
+                observe?.rendered('shore');
                 // Seated height matches the lighthouse door. Feet land on the second step.
-                if (hasCameo()) Shore.cameo.draw(c, 68, -48, 0.22, motionTime, lighting);
+                if (hasCameo() && Shore.cameo.draw(c, 68, -48, 0.22, motionTime, lighting)) {
+                    observe?.rendered('cameo');
+                }
                 at(0, -234, 1, () => {
                     c.rotate(0.09 * Math.sin(time * 0.46));
                     const beam = c.createLinearGradient(0, 0, 440, 0);
@@ -1237,6 +1243,7 @@ function buildScene() {
                 c.globalAlpha = 1;
                 at(0, 0, -1, () => ferry(0, 0), 1);
             });
+            observe?.rendered('ferry');
         }
         if (a < 1) {
             const height = Math.min(H / 1050, 1.3);
@@ -1299,7 +1306,7 @@ function frame(now) {
     document.body.classList.toggle('at-sea', progress > 0.37);
     const position = reduce.matches ? Math.round(progress) : progress;
     draw(position, clock, shade, skyView);
-    observe?.(position);
+    observe?.atStop(lastStop, position);
     if (guide.open && logDirty) paintLog();
     if (guide.open && hasCameo()) paintCameo(reduce.matches ? 0 : clock);
     $('.bio').style.opacity = 1 - ease((progress - 0.014) * 4.8);

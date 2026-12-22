@@ -76,7 +76,7 @@ passage.reset();
 
 [The crossing](src/passage/crossing-view.js) approaches Seattle as you scroll. The skyline grows behind the ferry at Home, the lighthouse island and shore wildlife at Writing, the marine life at Talks and [the pier](src/passage/pier.js) at Sites. Each layer takes its position and scale from the same scroll progress. The view holds while you read a long list and retraces the route on the way back. Reduced motion goes directly to each section's view.
 
-Each stop gives a faint glimpse of the next animal in the distance. It uses the same animal selection and does not trigger an early sighting in analytics.
+Each stop gives a faint glimpse of the next animal in the distance. That first appearance counts as a render. Reaching the next stop is a separate measurement.
 
 The [Seattle skyline](src/passage/seattle-landmarks.js) compresses the distance from Seattle Center to Pioneer Square so the landmarks fit beside the bird. The day and night layers share the same outlines. Visual references include a [view from the Bainbridge ferry](https://github.com/AtomicMaya/atomicmaya.github.io/blob/main/src/assets/images/post/2024/2024-08-15_pnw-adventures/seattle-skyline.jpg) and building measurements for the [Pacific Science Center arches](https://github.com/alexwohlbruck/landmarks/blob/main/generators/sea-pacific-science-center.ts), [Columbia Center](https://github.com/alexwohlbruck/landmarks/blob/main/generators/sea-columbia-center.ts) and [Smith Tower](https://github.com/alexwohlbruck/landmarks/blob/main/generators/sea-smith-tower.ts).
 
@@ -100,12 +100,19 @@ Music defaults to off. The sound menu remembers the visitor's track choice, and 
 
 Both layouts track page views, outbound clicks by host (`outbound_link_clicked`) and successful email copies (`email_copied`). The homepage also records inline reader opens (`blog_post_opened`), successful scene link copies (`scene_link_copied`) and [crossing events](src/passage/crossing-analytics.js). Copy events omit the copied text.
 
-| Event | When it counts | Event data |
-| --- | --- | --- |
-| `crossing` | Once on the first visible frame of a new draw, even if the log stays closed | `bird`, `shore`, `marine`, `ferry`, `cameo`, `rarity`, `one_in`, `source` |
-| `wildlife_seen` | Once per habitat per draw when the rendered view comes within 10% of that stop | `animal`, `habitat`, `rarity`, `source` |
+The SDK adds an in-memory `pageview_id` to the automatic `$pageview` and every event in that document. Each draw gets a fresh `crossing_id`. Join by these IDs even if the browser queues the draw before the pageview. A direct blog visit has no crossing. One homepage visit can have several draws.
 
-The four habitats are `bird` at Home, `shore` at Writing, `marine` at Talks and `pier` at Sites. Visiting Home and Sites records two sightings with the same `animal`. Use `crossing.bird` to count the selection once per draw. A sighting measures the section reaching the screen. It cannot establish that someone noticed the animal.
+All three crossing events share `pageview_id`, `crossing_id`, `crossing_key`, `source` and `rarity`. The key joins the stable ferry, bird, marine and shore names and the cameo flag in that order, e.g. `salish|eagle|orcas|fox|false`. Count distinct keys for combinations, or group by those five properties to include earlier draws. The 10 ferries, 4 birds, 3 marine options and 10 shore options give 1,200 combinations, or 2,400 including the cameo flag.
+
+| Event | When it counts | Additional data |
+| --- | --- | --- |
+| `crossing` | Once on the first visible frame of a draw | `ferry`, `bird`, `marine`, `shore`, `cameo`, `one_in` |
+| `subject_rendered` | Once per slot per draw when the main canvas paints it, including distant appearances | `slot` (ferry, bird, marine, shore or cameo), `subject` (the selected name, or `lighthouse` for the cameo) |
+| `crossing_stop_reached` | Once per stop per draw when the view comes within 10% of that stop | `stop` (home, writing, talks or sites) and all five selections |
+
+For the animal ranking, group renders in the bird, marine and shore slots by `subject` and count distinct `crossing_id` values. The sky and pier share one bird. A heron drawn in both bird and shore slots counts once in this ranking. The cameo render requires a loaded image. The log and galleries do not add renders. A canvas draw cannot establish that someone noticed the subject.
+
+Historical `wildlife_seen` events counted stops. For equivalent data on new crossings, use `crossing_stop_reached` and read `bird` at Home and Sites, `shore` at Writing and `marine` at Talks. Historical data cannot reconstruct every painted subject.
 
 Ordinary visits use `source = random`. A link that pins any valid subject uses `shared`. Randomize and reset use `reroll`. Changing a subject manually ends observation for that draw. Reopening the log, resizing, changing light and scrolling back do not create new draws.
 

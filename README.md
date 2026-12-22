@@ -66,7 +66,7 @@ PUBLIC_POSTHOG_HOST=https://us.i.posthog.com
 
 After a token change, run [Publish Latest Code](https://github.com/smyrick/smyrick.github.io/actions/workflows/publish.yml) on `main`. To disable tracking, remove the token variable and rebuild.
 
-In [PostHog](https://us.posthog.com/project/824091), break down `wildlife_seen` by `animal` to count the animals in sections visitors reached. Use `crossing` to see the full draw and when rare crossings occurred. Filter by `source = random` to exclude shared links and rerolls. See [event fields and counting rules](ARCHITECTURE.md#crossing-analytics).
+Enable cookieless tracking in PostHog’s Web analytics settings so the project accepts events. The [Passage crossings and cameos dashboard](https://us.posthog.com/project/824091/dashboard/2541721) compares selections with canvas renders. Filter by `source = random` to exclude shared links and rerolls. See [event fields and counting rules](ARCHITECTURE.md#crossing-analytics).
 
 ## Repository guide
 
