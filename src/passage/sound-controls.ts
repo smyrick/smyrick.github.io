@@ -1,8 +1,9 @@
 import { element } from './elements.ts';
 import { remember, readSetting } from './preferences.ts';
-import { scores, type Track } from './scores.ts';
+import { recordings, type Track } from './recordings.ts';
+
 function isTrack(value: string | null | undefined): value is Track {
-    return value === 'off' || (!!value && Object.hasOwn(scores, value));
+    return value === 'off' || (!!value && Object.hasOwn(recordings.music, value));
 }
 
 interface Actions {
@@ -59,6 +60,11 @@ export class SoundControls {
 
     unavailable() {
         this.error.textContent = 'Audio is unavailable in this browser.';
+    }
+
+    loadFailed(channel: 'music' | 'waves') {
+        const name = channel === 'music' ? 'music' : 'shore sounds';
+        this.error.textContent = 'Could not load ' + name + '. Select it again to retry.';
     }
 }
 

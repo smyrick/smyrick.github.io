@@ -113,6 +113,8 @@ Round only for display. Each draw uses largest-remainder rounding to total 100%.
 
 The [Passage header](src/layouts/Passage.astro) uses a native popover for scene and sound settings on the crossing and article pages. [The menu](src/passage/settings-menu.ts) falls back to a toggle button with explicit dismissal when the Popover API is unavailable. Escape dismisses settings before minimizing the scene controls. Music defaults to off. The sound menu remembers the visitor's track choice, and volume starts at 18%. Verify all four views with reduced motion enabled as well.
 
+[Passage audio](src/passage/sound.ts) fetches only the enabled music track and, independently, Shore Sounds. Switching a selection cancels its pending download. The [player](src/passage/audio-loop.ts) uses the original loop lengths to skip MP3 padding on decoders that retain it. When replacing an MP3 in [public/audio](public/audio/), update its duration in [recordings.ts](src/passage/recordings.ts), check the encoder delay and run [the loop tests](tests/audio-loops.spec.ts) in Chromium and WebKit.
+
 ## Crossing analytics
 
 [PostHog](README.md#crossing-analytics) runs only on the production origin. The [Astro component](src/components/PostHog.astro) holds the upstream browser snippet. The [TypeScript loader](src/scripts/start-posthog.ts) checks the origin, Do Not Track and Global Privacy Control before installing the queue. The [analytics module](src/scripts/analytics.ts) runs the loader once before the first crossing, so a slow SDK download can still receive queued events. Cookieless mode is enabled. Person profiles, session replay and automatic click tracking are disabled. PostHog timestamps events. Content blockers can cause undercounts.

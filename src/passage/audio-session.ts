@@ -10,7 +10,7 @@ declare global {
 
 let previousSession: string | undefined;
 export function mediaSession(on: boolean) {
-    // WebKit otherwise treats synthesized music as ambient sound on an iPhone.
+    // WebKit otherwise treats Web Audio as ambient sound on an iPhone.
     try {
         const session = window.navigator?.audioSession;
         if (!session) return;

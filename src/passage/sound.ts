@@ -1,7 +1,7 @@
 import { mediaSession } from './audio-session.ts';
 import { AudioGraph } from './audio-graph.ts';
 import { SoundControls, watchPlayback } from './sound-controls.ts';
-import { scores, type Track } from './scores.ts';
+import { recordings, type Track } from './recordings.ts';
 
 interface SoundSettings {
     music: Track;
@@ -64,7 +64,7 @@ class Playback {
         clearTimeout(this.resumeTimer);
         const check = () => {
             if (id !== this.attempt || current !== this.graph?.ctx || !this.enabled) return;
-            this.controls.promptRetry(true, current.state !== 'running');
+            if (current.state !== 'running') this.controls.promptRetry(true, true);
         };
         // A blocked iOS resume can remain pending indefinitely without rejecting.
         current.resume().catch(check);
@@ -80,7 +80,7 @@ class Playback {
         const Audio = window.AudioContext || window.webkitAudioContext;
         const ctx = new Audio();
         try {
-            // Use the original tap before building the filters and ocean noise.
+            // Resume during the original tap, before fetching any recordings.
             this.resume(ctx);
             this.graph = new AudioGraph(ctx, this.controls.volume, this.dusk);
         } catch (error) {
@@ -106,8 +106,14 @@ class Playback {
     private applySources(music: Track, water: boolean) {
         if (this.graph?.ctx.state === 'closed') this.release();
         if (music !== 'off' || water) this.ensureGraph();
-        this.graph?.music(music);
-        this.graph?.surf(water);
+        this.graph?.music(music).catch(() => this.loadFailed('music'));
+        this.graph?.surf(water).catch(() => this.loadFailed('waves'));
+    }
+
+    private loadFailed(channel: 'music' | 'waves') {
+        if (channel === 'music') this.activate('off', this.surf);
+        else this.activate(this.track, false);
+        this.controls.loadFailed(channel);
     }
 
     private activate(music: Track, water: boolean) {
@@ -149,5 +155,5 @@ class Playback {
 
 export const PassageSound = {
     connect: () => new Playback(),
-    tracks: ['off', ...(Object.keys(scores) as (keyof typeof scores)[])] as const,
+    tracks: ['off', ...(Object.keys(recordings.music) as (keyof typeof recordings.music)[])] as const,
 };
