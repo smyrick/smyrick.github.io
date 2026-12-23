@@ -1,4 +1,4 @@
-import { expect, test } from '@playwright/test';
+import { expect, test, type Locator } from '@playwright/test';
 import { bounds } from './helpers/layout.ts';
 
 test('the phone log opens on its title and keeps the Close ring inside the header', async ({
@@ -69,5 +69,58 @@ test('the Home ticket updates its odds and highlights on a landscape phone', asy
     await expect(ticket).toHaveAccessibleName('Crossing log Special cameo');
     await page.evaluate(() => window.passage.cameo(false));
     await expect(ticket).toHaveAccessibleName('Crossing log Exceptional find');
+    expect(await page.pageErrors()).toEqual([]);
+});
+
+function frameClearance(canvas: Element, block: ScrollLogicalPosition) {
+    canvas.scrollIntoView({ block });
+    const view = canvas.closest('.catalog')!.getBoundingClientRect();
+    const heading = canvas.closest('section')!.querySelector('h3')!;
+    const top = Math.max(view.top, heading.getBoundingClientRect().bottom);
+    const box = canvas.getBoundingClientRect();
+    const style = getComputedStyle(canvas);
+    const ring =
+        parseFloat(style.outlineOffset) + parseFloat(style.outlineWidth);
+    const space = Math.min(
+        box.top - top,
+        view.bottom - box.bottom,
+        box.left - view.left,
+        view.right - box.right
+    );
+    return { slot: canvas.className, gap: space - ring };
+}
+
+async function checkGalleryBorders(
+    gallery: Locator,
+    block: ScrollLogicalPosition
+) {
+    const picks = gallery.locator('[aria-current="true"] canvas');
+    await expect(picks.first()).toBeVisible();
+    for (const pick of await picks.all()) {
+        const { slot, gap } = await pick.evaluate(frameClearance, block);
+        expect.soft(gap, slot + ' at ' + block).toBeGreaterThan(0);
+    }
+}
+
+test('selected gallery cards clear the headings and scroll edges', async ({
+    page,
+}) => {
+    await page.goto(
+        '/?ferry=chimacum&bird=gulls&marine=seals&shore=fox&cameo=false'
+    );
+    await page.evaluate(() => document.fonts.ready);
+    await page.locator('#log').click();
+    const original = page.viewportSize()!;
+    for (const name of ['All wildlife', 'All ferries']) {
+        await page.getByRole('button', { name }).click();
+        const gallery = page.getByRole('dialog', { name });
+        await checkGalleryBorders(gallery, 'start');
+        await page.setViewportSize({ width: 739, height: 360 });
+        await checkGalleryBorders(gallery, 'end');
+        await page.setViewportSize(original);
+        await gallery
+            .getByRole('button', { name: 'Back to crossing log' })
+            .click();
+    }
     expect(await page.pageErrors()).toEqual([]);
 });

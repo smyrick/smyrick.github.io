@@ -298,13 +298,26 @@ html:not(.day) :is(#guide, .collection) {
     transform: rotate(-135deg);
     margin: 0 5px 1px 0;
 }
-.catalog {
+.collection .catalog {
+    /* Fade partial rows at the bottom, keeping the last row clear of the fade. */
+    --fade: 16px;
     padding: 0 clamp(16px, 4vw, 24px) 22px;
+    scroll-padding-block: 8px calc(var(--fade) + 8px);
+    mask-image: linear-gradient(black calc(100% - var(--fade)), transparent);
+}
+#wildlifeGuide .catalog {
+    /* Allow for the sticky heading and the selection outline. */
+    scroll-padding-top: 48px;
 }
 .catalog h3 {
     padding: 18px 0 12px;
     color: var(--gold);
     font: 600 21px/1.15 Fraunces, serif;
+}
+#wildlifeGuide .catalog h3 {
+    /* Leave room outside the heading's background for the first row's outline. */
+    padding-block: 12px 6px;
+    margin-bottom: 6px;
 }
 :is(#wildlifeGuide, #oddsGuide) .catalog h3 {
     position: sticky;
@@ -368,7 +381,7 @@ html:not(.day) :is(#guide, .collection) {
     background: #103c43;
     color: #fff4db;
 }
-@media (min-width: 740px) {
+@media (min-width: 740px), (min-width: 590px) and (max-height: 420px) {
     :where(#wildlifeGuide) .catalog ul {
         grid-template-columns: repeat(4, minmax(0, 1fr));
     }
