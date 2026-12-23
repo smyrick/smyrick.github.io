@@ -25,7 +25,7 @@ test('changing the ferry affects Home alone, including after scrolling back', as
     await page.waitForFunction(() => window.passage?.time() === 'sunset');
     await page.evaluate(() => document.fonts.ready);
     // Keep the last ferry for the next stop's first sample. Each switch rebuilds the scene.
-    let ferry = 'tacoma';
+    let ferry: ScenePatch['ferry'] = 'tacoma';
     for (const stop of ['home', 'writing', 'talks', 'sites', 'home']) {
         await page.evaluate((name) => window.passage.section(name), stop);
         await expect(page.locator('nav [aria-current]')).toHaveAttribute(

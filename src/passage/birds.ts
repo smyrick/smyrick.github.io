@@ -1,5 +1,5 @@
-import { Shore } from './shore.ts';
-
+import { perchedHeron } from './shore-birds.ts';
+import { wildlife } from './wildlife.ts';
 import type { Brushes } from './wildlife-brushes.ts';
 
 // Keep the flight order stable for saved crossings. The log and pier share
@@ -10,7 +10,6 @@ export const birds = (
             id: 'gulls',
             name: 'Glaucous-winged gulls',
             label: 'Gulls',
-            weight: 54,
             width: 114,
             height: 66,
             scale: 1.92,
@@ -19,7 +18,6 @@ export const birds = (
         {
             id: 'eagle',
             name: 'Bald eagle',
-            weight: 16,
             width: 112,
             height: 98,
             scale: 1.86,
@@ -28,17 +26,16 @@ export const birds = (
         {
             id: 'geese',
             name: 'Canada geese',
-            weight: 30,
             width: 118,
             height: 94,
             scale: 1.72,
             paint: goose,
         },
         {
-            ...Shore.wildlife.find((animal) => animal.id === 'heron')!,
+            ...wildlife.find((animal) => animal.id === 'heron')!,
             label: 'Heron',
             scale: 2.12,
-            paint: Shore.perchedHeron,
+            paint: perchedHeron,
         },
     ] as const
 ).map((bird) => ({ ...bird, place: 'Sky & pier' }));

@@ -13,17 +13,16 @@ export const classes = {
     },
 };
 
-// The weights are for this illustration, independent of actual WSF assignments.
-// Name, class, draw weight, and WSDOT VesselWatch abbreviation.
-export const fleet: [string, keyof typeof classes, number, string][] = [
-    ['Tacoma', 'Jumbo Mark II', 17, 'TAC'],
-    ['Wenatchee', 'Jumbo Mark II', 15, 'WEN'],
-    ['Puyallup', 'Jumbo Mark II', 14, 'PUY'],
-    ['Chimacum', 'Olympic', 12, 'CHI'],
-    ['Suquamish', 'Olympic', 9, 'SUQ'],
-    ['Tokitae', 'Olympic', 10, 'TOK'],
-    ['Samish', 'Olympic', 8, 'SAM'],
-    ['Salish', 'Kwa-di Tabil', 6, 'SAL'],
-    ['Kennewick', 'Kwa-di Tabil', 5, 'KEN'],
-    ['Chetzemoka', 'Kwa-di Tabil', 4, 'CHZ'],
-];
+// Keep the saved trip order and WSDOT VesselWatch abbreviations.
+export const fleet = [
+    { name: 'Tacoma', kind: 'Jumbo Mark II', code: 'TAC' },
+    { name: 'Wenatchee', kind: 'Jumbo Mark II', code: 'WEN' },
+    { name: 'Puyallup', kind: 'Jumbo Mark II', code: 'PUY' },
+    { name: 'Chimacum', kind: 'Olympic', code: 'CHI' },
+    { name: 'Suquamish', kind: 'Olympic', code: 'SUQ' },
+    { name: 'Tokitae', kind: 'Olympic', code: 'TOK' },
+    { name: 'Samish', kind: 'Olympic', code: 'SAM' },
+    { name: 'Salish', kind: 'Kwa-di Tabil', code: 'SAL' },
+    { name: 'Kennewick', kind: 'Kwa-di Tabil', code: 'KEN' },
+    { name: 'Chetzemoka', kind: 'Kwa-di Tabil', code: 'CHZ' },
+] as const;

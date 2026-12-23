@@ -5,16 +5,12 @@ import {
     createCrossingOdds,
     crossingRarity,
 } from '../src/passage/crossing-odds.ts';
+import { draws } from '../src/passage/crossing-subjects.ts';
+import { cameoRate } from '../src/passage/draw-config.ts';
 import { slots, type Trip } from '../src/passage/trip.ts';
 
-const draws = {
-    ferry: crossingDraw([17, 15, 14, 12, 9, 10, 8, 6, 5, 4]),
-    bird: crossingDraw([54, 16, 30, 19]),
-    marine: crossingDraw([32, 54, 14]),
-    shore: crossingDraw([13, 19, 6, 5, 14, 3, 11, 10, 15, 4]),
-};
 const initial = { ferry: 0, bird: 0, marine: 0, shore: 0, cameo: false };
-const oddsFor = createCrossingOdds(draws, 1 / 101);
+const oddsFor = createCrossingOdds(draws, cameoRate);
 
 test('percentile thresholds apply before rounding, with the cameo taking priority', () => {
     assert.equal(crossingRarity(89.99, false), 'ordinary');
@@ -49,7 +45,7 @@ test('a bird seen twice contributes to the crossing odds once', () => {
         marine: uniform(4),
         shore: uniform(16),
     };
-    const odds = createCrossingOdds(groups, 1 / 101)(initial);
+    const odds = createCrossingOdds(groups, cameoRate)(initial);
     assert.equal(odds.wildlife, 1 / 128);
     assert.equal(odds.full, (0.1 / 128) * (100 / 101));
     assert.equal(odds.rarity, 'ordinary');

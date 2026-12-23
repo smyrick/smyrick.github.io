@@ -1,7 +1,26 @@
 import assert from 'node:assert/strict';
 import test from 'node:test';
 import { crossingDraw, drawTrip } from '../src/passage/crossing-draw.ts';
+import { collections } from '../src/passage/crossing-subjects.ts';
+import { drawWeights, cameoRate } from '../src/passage/draw-config.ts';
 import { decodeTrip, encodeTrip } from '../src/passage/saved-trip.ts';
+import { slots } from '../src/passage/trip.ts';
+
+test('every subject has one positive weight in its own draw', () => {
+    for (const slot of slots) {
+        const { ids, draw } = collections[slot];
+        const weights = drawWeights[slot];
+        assert.deepEqual(Object.keys(weights).sort(), [...ids].sort());
+        for (const weight of Object.values(weights))
+            assert.ok(Number.isSafeInteger(weight) && weight > 0);
+        const shares = ids.map((_, i) => parseInt(draw.label(i), 10));
+        assert.equal(
+            shares.reduce((a, b) => a + b),
+            100
+        );
+    }
+    assert.ok(cameoRate >= 0 && cameoRate <= 1);
+});
 
 test('saved crossings skip the last subjects and cameo across the retired pier slot', () => {
     // Two choices force the opposite pick. Only a previous cameo can skip a guaranteed one.

@@ -7,7 +7,7 @@ import type { Palette } from './seattle-landmarks.ts';
 export function createVessel(art: Drawing, ship: number) {
     const { light } = colors;
     const { litPlate, scatter, wave, rand } = art;
-    const vesselScale = (index: number) => FerryArt.classes[fleet[index][1]].scale;
+    const vesselScale = (index: number) => FerryArt.classes[fleet[index].kind].scale;
     // Keep the wake separate so we can turn it without mirroring the vessel name.
     const wakeLength = 450;
     const wake = litPlate([-wakeLength, -4, wakeLength, 28], 3, drawWake);

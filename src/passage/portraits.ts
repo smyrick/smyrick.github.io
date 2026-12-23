@@ -43,7 +43,7 @@ function ferryPortrait(art: Drawing, scenery: Scenery, index: number) {
     const { width, horizon, ridge, scale, waterline } = wide
         ? { width: 600, horizon: 135, ridge: 0.32, scale: 0.66 + vessel.vesselScale(index), waterline: 169 }
         : { width: 300, horizon: 130, ridge: 0.23, scale: 1.02, waterline: 156 };
-    const [tint, sun, view] = portraitSkies[fleet[index][3]];
+    const [tint, sun, view] = portraitSkies[fleet[index].code];
 
     const landmark = wide ? view : undefined;
     art.ctx.save();

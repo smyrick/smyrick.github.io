@@ -3,14 +3,13 @@ import { collections, draws } from './crossing-subjects.ts';
 import { observeCrossing } from './crossing-analytics.ts';
 import { drawTrip } from './crossing-draw.ts';
 import { createCrossingOdds } from './crossing-odds.ts';
+import { cameoRate } from './draw-config.ts';
 import { readSetting, remember } from './preferences.ts';
 import { decodeTrip, encodeTrip } from './saved-trip.ts';
 import { slots, type Trip } from './trip.ts';
 
 type Source = 'reroll' | 'shared' | 'random';
-const cameoRate = 0.01;
-// Every sighting is followed by one ineligible trip.
-const crossingOdds = createCrossingOdds(draws, cameoRate / (1 + cameoRate));
+const crossingOdds = createCrossingOdds(draws, cameoRate);
 
 function selectSubjects(patch: ScenePatch, current: Trip): Trip {
     const next = { ...current, cameo: patch.cameo ?? current.cameo };

@@ -97,7 +97,7 @@ The [Seattle skyline](src/passage/seattle-landmarks.ts) compresses the distance 
 
 One of the birds [flying over Home](src/passage/bird-flight.ts) perches on the pier at Sites. The pier and Crossing log share [close-ups](src/passage/birds.ts) of a glaucous-winged gull, bald eagle, Canada goose or great blue heron. A heron can also appear independently in the shallows at Writing.
 
-The [subject collections](src/passage/crossing-subjects.ts) supply the picker, draw weights, portraits and log. Each trip holds a named index per collection and a separate cameo flag. Keep each collection in its original order because [saved trips](src/passage/saved-trip.ts) store these indexes. Older saves include a retired pier choice before the cameo.
+Edit the [draw configuration](src/passage/draw-config.ts) to adjust each subject's relative weight or the lighthouse cameo probability. The [subject collections](src/passage/crossing-subjects.ts) look up weights by ID so the two herons can be tuned independently. Keep the collection order stable because [saved trips](src/passage/saved-trip.ts) store each selection by index followed by the cameo flag. Older saves include a retired pier choice before the cameo.
 
 [Ordinary visits](src/passage/crossing.ts) draw a ferry, birds, marine life and shore wildlife independently. Each draw uses relative weights and skips the previous choice. A separate draw gives Shane, Breann and Diva a 1% chance on the lighthouse ledge unless they appeared last time. `boat` and `animal` are aliases for `ferry` and `shore`. The old `?shore=friends` link still enables the cameo. Older links keep their `bird` choice and ignore `pier`. Use `passage.link()` to share exact visual choices.
 

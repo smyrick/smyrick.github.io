@@ -1,9 +1,11 @@
+import { shoreBirds } from './shore-birds.ts';
+import { mammals } from './shore-mammals.ts';
+
 // Local coordinates are relative to the foot of the lighthouse. Keep the
 // wildlife on the same moving plane as the island, with a habitat per species.
-export const profiles = [
+const profiles = [
     {
         id: 'fox',
-        weight: 13,
         name: 'Red fox',
         place: 'In the coastal grass',
         x: -106,
@@ -14,7 +16,6 @@ export const profiles = [
     },
     {
         id: 'heron',
-        weight: 19,
         name: 'Great blue heron',
         place: 'Wading in the shallows',
         x: -102,
@@ -25,7 +26,6 @@ export const profiles = [
     },
     {
         id: 'bear',
-        weight: 6,
         name: 'American black bear',
         place: 'At the forest edge',
         x: -101,
@@ -36,7 +36,6 @@ export const profiles = [
     },
     {
         id: 'puffin',
-        weight: 5,
         name: 'Tufted puffin',
         place: 'On the outer rocks',
         x: -43,
@@ -47,7 +46,6 @@ export const profiles = [
     },
     {
         id: 'otter',
-        weight: 14,
         name: 'North American river otter',
         place: 'Swimming in the cove',
         x: -110,
@@ -58,7 +56,6 @@ export const profiles = [
     },
     {
         id: 'owl',
-        weight: 3,
         name: 'Snowy owl',
         place: 'On a high snag',
         x: -116,
@@ -69,7 +66,6 @@ export const profiles = [
     },
     {
         id: 'raccoon',
-        weight: 11,
         name: 'Raccoon',
         place: 'By the tide pools',
         x: -65,
@@ -80,7 +76,6 @@ export const profiles = [
     },
     {
         id: 'jay',
-        weight: 10,
         name: 'Steller’s jay',
         place: 'Among the firs',
         x: -113,
@@ -91,7 +86,6 @@ export const profiles = [
     },
     {
         id: 'deer',
-        weight: 15,
         name: 'Black-tailed deer',
         place: 'In the clearing',
         x: -107,
@@ -102,7 +96,6 @@ export const profiles = [
     },
     {
         id: 'marmot',
-        weight: 4,
         name: 'Olympic marmot',
         place: 'On a rocky outcrop',
         x: -48,
@@ -112,3 +105,6 @@ export const profiles = [
         height: 66,
     },
 ] as const;
+
+const painters = { ...mammals, ...shoreBirds };
+export const wildlife = profiles.map((animal) => ({ ...animal, paint: painters[animal.id] }));

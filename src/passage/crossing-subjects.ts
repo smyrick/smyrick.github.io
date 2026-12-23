@@ -1,42 +1,47 @@
 import { birds } from './birds.ts';
 import { crossingDraw } from './crossing-draw.ts';
+import { drawWeights } from './draw-config.ts';
 import { fleet } from './fleet.ts';
-import { Shore } from './shore.ts';
+import { wildlife } from './wildlife.ts';
 
 // Entry order is part of the saved trip format. The picker uses a shorter
 // label where the name in the log would be too long.
 const marine = [
-    { id: 'orcas', name: 'Orca pair', label: 'Orcas', weight: 32 },
-    { id: 'seals', name: 'Harbor seals', label: 'Harbor seals', weight: 54 },
-    { id: 'humpback', name: 'Humpback whale', label: 'Humpback', weight: 14 },
+    { id: 'orcas', name: 'Orca pair', label: 'Orcas' },
+    { id: 'seals', name: 'Harbor seals', label: 'Harbor seals' },
+    { id: 'humpback', name: 'Humpback whale', label: 'Humpback' },
 ] as const;
 
-function group<T extends { id: string; name: string; label?: string; weight: number; place: string }>(
-    entries: readonly T[]
+function group<T extends { id: string; name: string; label?: string; place: string }>(
+    entries: readonly T[],
+    weights: Record<T['id'], number>
 ) {
     const ids: T['id'][] = entries.map((entry) => entry.id);
     return {
         entries,
         ids,
         labels: entries.map((entry) => entry.label ?? entry.name),
-        draw: crossingDraw(entries.map((entry) => entry.weight)),
+        draw: crossingDraw(ids.map((id) => weights[id])),
     };
 }
 
 export const collections = {
     ferry: group(
-        fleet.map(([label, place, weight, code]) => ({
-            id: label.toLowerCase(),
+        fleet.map(({ name: label, kind, code }) => ({
+            id: label.toLowerCase() as Lowercase<typeof label>,
             name: 'M/V ' + label,
             label,
-            place,
-            weight,
+            place: kind,
             code,
-        }))
+        })),
+        drawWeights.ferry
     ),
-    bird: group(birds),
-    marine: group(marine.map((entry) => ({ ...entry, place: 'At sea' }))),
-    shore: group(Shore.wildlife),
+    bird: group(birds, drawWeights.bird),
+    marine: group(
+        marine.map((entry) => ({ ...entry, place: 'At sea' })),
+        drawWeights.marine
+    ),
+    shore: group(wildlife, drawWeights.shore),
 };
 
 export const draws = {

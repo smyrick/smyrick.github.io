@@ -50,7 +50,9 @@ function comparison(percentile: number, rarity: keyof typeof titles, cameoFreque
 
 // Build the distribution once for the whole fleet. The independent cameo
 // changes the exact odds and title, but never the four-subject rank.
-export function createCrossingOdds(draws: Draws, cameoFrequency: number) {
+export function createCrossingOdds(draws: Draws, cameoRate: number) {
+    // Each sighting adds one ineligible trip to the wait for the next cameo.
+    const cameoFrequency = cameoRate / (1 + cameoRate);
     const ranks = rankCombinations(draws);
     return (trip: Trip) => {
         const weight = slots.reduce((product, slot) => product * draws[slot].rates[trip[slot]], 1);

@@ -1,13 +1,9 @@
-import { profiles } from './wildlife.ts';
+import type { wildlife } from './wildlife.ts';
 import { brushes, type Brushes } from './wildlife-brushes.ts';
-import { mammals } from './shore-mammals.ts';
-import { shoreBirds, perchedHeron } from './shore-birds.ts';
 import { cameo } from './cameo.ts';
 
 // The ledge and shoreline share the same hand-drawn profiles and landscape palette.
 
-const painters = { ...mammals, ...shoreBirds };
-const wildlife = profiles.map((animal) => ({ ...animal, paint: painters[animal.id] }));
 type Animal = (typeof wildlife)[number];
 type Portrait = { paint: (tools: Brushes) => void; width: number; height: number };
 type Context = CanvasRenderingContext2D;
@@ -100,4 +96,4 @@ function portrait(ctx: Context, animal: Portrait) {
 function perch(ctx: Context, bird: Pick<Portrait, 'paint'>, time: number) {
     bird.paint(brushes(ctx, time));
 }
-export const Shore = { wildlife, cameo, habitat, portrait, perchedHeron, perch };
+export const Shore = { cameo, habitat, portrait, perch };
