@@ -23,6 +23,53 @@ test('Escape dismisses settings before minimizing the scene controls', async ({
     await expect(page.locator('#controlsToggle')).toBeVisible();
 });
 
+test('minimizing and reopening scene controls keeps focus on a visible button', async ({
+    page,
+}) => {
+    await page.goto('/?controls=1');
+    const collapse = page.locator('#collapse');
+    const toggle = page.locator('#controlsToggle');
+    await collapse.press('Enter');
+    await expect(toggle).toBeFocused();
+    await toggle.press('Enter');
+    await expect(collapse).toBeFocused();
+    await page.keyboard.press('Escape');
+    await expect(toggle).toBeFocused();
+});
+
+test('settings still open, dismiss and apply a scene without the Popover API', async ({
+    page,
+}) => {
+    await page.addInitScript(() => {
+        for (const key of [
+            'hidePopover',
+            'showPopover',
+            'togglePopover',
+            'popover',
+        ])
+            Reflect.deleteProperty(HTMLElement.prototype, key);
+    });
+    await page.goto('/?controls=1&time=day');
+    const trigger = page.locator('#tune');
+    const settings = page.locator('#settings');
+    await expect(page.locator('#controls')).toBeVisible();
+    await expect(settings).toBeHidden();
+    await trigger.press('Enter');
+    await expect(trigger).toHaveAttribute('aria-expanded', 'true');
+    await expect(settings).toBeVisible();
+    await page.locator('#sync').press('Escape');
+    await expect(trigger).toBeFocused();
+    await expect(trigger).toHaveAttribute('aria-expanded', 'false');
+    await expect(page.locator('#controls')).toBeVisible();
+    await trigger.click();
+    await page.locator('[data-scene="sunset"]').click();
+    await expect(settings).toBeHidden();
+    await expect(page.locator('[data-option="time"]')).toHaveValue('sunset');
+    await trigger.click();
+    await page.locator('#light').click();
+    await expect(settings).toBeHidden();
+});
+
 test('settings stay below the button and dismiss on an outside click', async ({
     page,
 }) => {

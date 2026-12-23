@@ -2,6 +2,7 @@ import { calculate, format } from './sky-events.ts';
 import { element as get } from './elements.ts';
 import { SkyCycle } from './sky-cycle.ts';
 import { readSetting, remember } from './preferences.ts';
+import { settingsMenu } from './settings-menu.ts';
 
 // Local Seattle ephemeris. These illustrated stops deliberately compress the twilight hours.
 const clock = format({ hour: 'numeric', minute: '2-digit', timeZoneName: 'short' });
@@ -17,11 +18,7 @@ const preset: Record<string, number> = {
 };
 
 function controls(cycle: SkyCycle, select: (which: string) => void) {
-    const settings = get('#settings');
-    const options = get('.options');
-    options.addEventListener('focusout', ({ relatedTarget }) => {
-        if (relatedTarget instanceof Element && !options.contains(relatedTarget)) settings.hidePopover();
-    });
+    settingsMenu.bind();
     const light = get('#light');
     const sync = get('#sync');
     const buttons = [...document.querySelectorAll<HTMLButtonElement>('#settings [data-scene]')];
@@ -29,7 +26,7 @@ function controls(cycle: SkyCycle, select: (which: string) => void) {
     for (const button of buttons)
         button.onclick = () => {
             select(button.dataset.scene!);
-            settings.hidePopover();
+            settingsMenu.close();
             get('#tune').focus({ preventScroll: true });
         };
     function reflect(mode: string) {

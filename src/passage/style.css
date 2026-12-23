@@ -147,7 +147,7 @@ nav a[aria-current]:after {
     width: 26px;
     transition: transform 0.26s;
 }
-.options:has(:popover-open) #tune svg {
+.options:has(:is(:popover-open, [aria-expanded='true'])) #tune svg {
     transform: rotate(90deg);
 }
 #tune.playing {
@@ -1495,7 +1495,7 @@ body.at-sea:not(.is-reading) .portrait img {
     padding: 0 17px;
 }
 @media (max-width: 820px) {
-    body:has(#settings:popover-open) :is(#controls, #controlsToggle) {
+    body:has(.options :is(:popover-open, [aria-expanded='true'])) :is(#controls, #controlsToggle) {
         visibility: hidden;
     }
 }

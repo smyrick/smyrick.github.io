@@ -1,6 +1,7 @@
 import { element as $ } from './elements.ts';
 import { sceneOptions, type ScenePatch } from './scene-options.ts';
 import { copyScene } from './copy-scene.ts';
+import { settingsMenu } from './settings-menu.ts';
 
 const { options, optionKey } = sceneOptions;
 const guide = $<HTMLDialogElement>('#guide');
@@ -27,6 +28,20 @@ function bindInputs(setScene: SceneActions['setScene']) {
     }
 }
 
+function handleKeys(event: KeyboardEvent, show: (open: boolean, mini?: boolean) => void) {
+    if (
+        event.key === 'Escape' &&
+        !controls.hidden &&
+        !settingsMenu.open &&
+        !document.querySelector('dialog[open]')
+    )
+        show(false, true);
+    if (event.ctrlKey && event.shiftKey && event.code === 'Period') {
+        event.preventDefault();
+        show(Boolean(controls.hidden));
+    }
+}
+
 function bind(
     actions: SceneActions,
     showControls: (show: boolean, mini?: boolean) => void,
@@ -37,14 +52,7 @@ function bind(
     $('#collapse').onclick = () => showControls(false, true);
     $('#deckReset').onclick = () => randomize(true);
     $('#deckCopy').onclick = () => copyScene(sceneLink());
-    document.addEventListener('keydown', (e) => {
-        if (e.key === 'Escape' && !controls.hidden && !document.querySelector(':popover-open, dialog[open]'))
-            showControls(false, true);
-        if (e.ctrlKey && e.shiftKey && e.code === 'Period') {
-            e.preventDefault();
-            showControls(Boolean(controls.hidden));
-        }
-    });
+    document.addEventListener('keydown', (event) => handleKeys(event, showControls));
     document.addEventListener('click', (e) => {
         if (!controls.hidden && e.target instanceof Element && e.target.closest('header')) syncControls();
     });
@@ -67,12 +75,16 @@ export function connectPanel(actions: SceneActions) {
         $('#deckNotice').textContent = '';
     }
     function showControls(show: boolean, mini = false) {
+        const focused = document.activeElement;
         controls.hidden = !show;
         toggle.hidden = !mini;
         if (show) {
             if (guide.open) guide.close();
-            $('#settings').hidePopover();
+            settingsMenu.close();
             syncControls();
+            if (focused === toggle) $('#collapse').focus({ preventScroll: true });
+        } else if (mini && controls.contains(focused)) {
+            toggle.focus({ preventScroll: true });
         }
     }
 
