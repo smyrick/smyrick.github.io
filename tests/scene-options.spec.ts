@@ -44,3 +44,30 @@ test('an invalid command leaves every option unchanged', async ({ page }) => {
         await page.evaluate(() => window.passage.boat('tacoma'))
     ).toMatchObject({ ferry: 'tacoma' });
 });
+
+test('the marine picker, saved trip and log use the same subject order', async ({
+    page,
+}) => {
+    await page.goto(
+        '/?controls=1&ferry=kennewick&bird=heron&marine=seals&shore=owl&cameo=true'
+    );
+    const picker = page.locator('[data-option="marine"]');
+    await expect(picker).toHaveValue('seals');
+    expect(
+        await page.evaluate(() => localStorage.getItem('passage.trip'))
+    ).toBe('8,3,1,5,1');
+    for (const [label, id, name] of [
+        ['Orcas', 'orcas', 'Orca pair'],
+        ['Harbor seals', 'seals', 'Harbor seals'],
+        ['Humpback', 'humpback', 'Humpback whale'],
+    ]) {
+        await picker.selectOption({ label });
+        const link = await page.evaluate(() => window.passage.link());
+        expect(new URL(link).searchParams.get('marine')).toBe(id);
+        await page.locator('#collapse').click();
+        await page.locator('#log').click();
+        await expect(page.locator('#marineName')).toHaveText(name);
+        await page.locator('#dismiss').click();
+        await page.locator('#controlsToggle').click();
+    }
+});

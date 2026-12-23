@@ -5,13 +5,15 @@ import {
     createCrossingOdds,
     crossingRarity,
 } from '../src/passage/crossing-odds.ts';
+import { slots, type Trip } from '../src/passage/trip.ts';
 
-const draws = [
-    [17, 15, 14, 12, 9, 10, 8, 6, 5, 4],
-    [54, 16, 30, 19],
-    [32, 54, 14],
-    [13, 19, 6, 5, 14, 3, 11, 10, 15, 4],
-].map(crossingDraw);
+const draws = {
+    ferry: crossingDraw([17, 15, 14, 12, 9, 10, 8, 6, 5, 4]),
+    bird: crossingDraw([54, 16, 30, 19]),
+    marine: crossingDraw([32, 54, 14]),
+    shore: crossingDraw([13, 19, 6, 5, 14, 3, 11, 10, 15, 4]),
+};
+const initial = { ferry: 0, bird: 0, marine: 0, shore: 0, cameo: false };
 const oddsFor = createCrossingOdds(draws, 1 / 101);
 
 test('percentile thresholds apply before rounding, with the cameo taking priority', () => {
@@ -24,9 +26,15 @@ test('percentile thresholds apply before rounding, with the cameo taking priorit
 
 test('four uniform draws are all ordinary despite 1 in 256 exact odds', () => {
     const uniform = crossingDraw([1, 1, 1, 1]);
-    const odds = createCrossingOdds(Array(4).fill(uniform), 0);
-    for (const trip of combinations(Array(4).fill(uniform))) {
-        const result = odds([...trip, 0]);
+    const groups = {
+        ferry: uniform,
+        bird: uniform,
+        marine: uniform,
+        shore: uniform,
+    };
+    const odds = createCrossingOdds(groups, 0);
+    for (const trip of combinations(groups)) {
+        const result = odds(trip);
         assert.equal(result.full, 1 / 256);
         assert.equal(result.percentile, 0);
         assert.equal(result.rarity, 'ordinary');
@@ -34,8 +42,14 @@ test('four uniform draws are all ordinary despite 1 in 256 exact odds', () => {
 });
 
 test('a bird seen twice contributes to the crossing odds once', () => {
-    const groups = [10, 2, 4, 16].map((n) => crossingDraw(Array(n).fill(1)));
-    const odds = createCrossingOdds(groups, 1 / 101)([0, 0, 0, 0, 0]);
+    const uniform = (n: number) => crossingDraw(Array(n).fill(1));
+    const groups = {
+        ferry: uniform(10),
+        bird: uniform(2),
+        marine: uniform(4),
+        shore: uniform(16),
+    };
+    const odds = createCrossingOdds(groups, 1 / 101)(initial);
     assert.equal(odds.wildlife, 1 / 128);
     assert.equal(odds.full, (0.1 / 128) * (100 / 101));
     assert.equal(odds.rarity, 'ordinary');
@@ -43,9 +57,9 @@ test('a bird seen twice contributes to the crossing odds once', () => {
 });
 
 test('the cameo changes the exact odds and title but leaves the four picks tied', () => {
-    const sightings = [7, 1, 0, 0]; // Salish, eagle, orcas, fox
-    const regular = oddsFor([...sightings, 0]);
-    const cameo = oddsFor([...sightings, 1]);
+    const sightings = { ...initial, ferry: 7, bird: 1 }; // Salish, eagle, orcas, fox
+    const regular = oddsFor(sightings);
+    const cameo = oddsFor({ ...sightings, cameo: true });
     assert.equal(Math.round(1 / regular.wildlife), 123);
     assert.equal(Math.round(1 / regular.full), 1943);
     assert.equal(Math.round(1 / cameo.full), 194293);
@@ -57,33 +71,63 @@ test('the cameo changes the exact odds and title but leaves the four picks tied'
 });
 
 test('the displayed percentile stays below the next tier at each cutoff', () => {
-    const ordinary = oddsFor([6, 1, 2, 8, 0]);
+    const ordinary = oddsFor({
+        ferry: 6,
+        bird: 1,
+        marine: 2,
+        shore: 8,
+        cameo: false,
+    });
     assert.equal(ordinary.rarity, 'ordinary');
     assert.equal(ordinary.description, 'Rarer than 89.98% of crossings.');
-    const rare = oddsFor([6, 3, 2, 2, 0]);
+    const rare = oddsFor({
+        ferry: 6,
+        bird: 3,
+        marine: 2,
+        shore: 2,
+        cameo: false,
+    });
     assert.equal(rare.rarity, 'rare');
     assert.equal(rare.description, 'Rarer than 97.99% of crossings.');
 });
 
 test('equal frequencies across different slots get the same percentile', () => {
-    const first = oddsFor([1, 0, 1, 3, 0]);
-    const second = oddsFor([8, 0, 1, 8, 0]);
+    const first = oddsFor({
+        ferry: 1,
+        bird: 0,
+        marine: 1,
+        shore: 3,
+        cameo: false,
+    });
+    const second = oddsFor({
+        ferry: 8,
+        bird: 0,
+        marine: 1,
+        shore: 8,
+        cameo: false,
+    });
     assert.equal(first.percentile, second.percentile);
 });
 
 test('rare and exceptional crossings have distinct descriptions', () => {
-    assert.equal(oddsFor([7, 3, 1, 2, 0]).title, 'A rare crossing!');
     assert.equal(
-        oddsFor([9, 1, 2, 5, 0]).description,
+        oddsFor({ ferry: 7, bird: 3, marine: 1, shore: 2, cameo: false }).title,
+        'A rare crossing!'
+    );
+    assert.equal(
+        oddsFor({ ferry: 9, bird: 1, marine: 2, shore: 5, cameo: false })
+            .description,
         'Among the rarest 0.1% of crossings.'
     );
 });
 
 function combinations(groups: typeof draws) {
-    return groups.reduce<number[][]>(
-        (trips, group) =>
-            trips.flatMap((trip) => group.rates.map((_, i) => [...trip, i])),
-        [[]]
+    return slots.reduce<Trip[]>(
+        (trips, slot) =>
+            trips.flatMap((trip) =>
+                groups[slot].rates.map((_, i) => ({ ...trip, [slot]: i }))
+            ),
+        [initial]
     );
 }
 
@@ -92,8 +136,8 @@ test('tier shares reflect the probability of each trip across all 2,400 outcomes
     const trips = combinations(draws);
     assert.equal(trips.length, 1200);
     for (const trip of trips) {
-        for (const flag of [0, 1]) {
-            const { rarity, full } = oddsFor([...trip, flag]);
+        for (const cameo of [false, true]) {
+            const { rarity, full } = oddsFor({ ...trip, cameo });
             totals[rarity] += full;
         }
     }

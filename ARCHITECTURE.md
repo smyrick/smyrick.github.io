@@ -1,6 +1,6 @@
 # Architecture
 
-Astro renders the site to static HTML at build time. Tailwind runs through Vite. [global.css](src/styles/global.css) limits class detection to `src/` so edits to documentation and research cannot change the generated stylesheet. The deployed site needs no application server or client framework.
+Astro renders the site to static HTML at build time. Tailwind runs through Vite. [global.css](src/styles/global.css) limits class detection to Astro templates so text in posts and scripts cannot add unused utilities. The deployed site needs no application server or client framework.
 
 ## Modules
 
@@ -23,7 +23,7 @@ Astro and Vite bundle the scripts, stylesheet, fonts and artwork into `dist/_ast
 
 [BaseLayout](src/layouts/BaseLayout.astro) wraps the archive and 404 page with a header and footer. Both layouts use `Seo` for metadata and `src/scripts/legacy-cache.ts` to remove old Gatsby service workers. The homepage and footer share [SocialLinks](src/components/SocialLinks.astro). Each layout positions its own status region. The [copy handler](src/scripts/copy-email.ts) uses the button’s `aria-controls` target to show confirmation or the email address if clipboard access fails.
 
-- [src/site.ts](src/site.ts) owns identity, contact details, social links, projects, and default copy. `site.projects` populates `/#sites`. The `/sites/` redirect and old closet bookmarks and downloads live in `public/sites/`.
+- [src/site.ts](src/site.ts) owns identity, contact details, social links, projects, and default copy. `site.projects` populates `/#sites`. The redirects in `public/sites/` send `/sites/` to `/#sites` and `/sites/upstairs-closet/` to the [Upstairs Closet site](https://sites.shanemyrick.com/upstairs-closet).
 - [astro.config.ts](astro.config.ts) sets the public origin used by canonical links, social images, and the sitemap. It also configures Tailwind and fails builds on conflicting generated URLs.
 - [Seo](src/components/Seo.astro) combines each page’s public path with `Astro.site` and crops its featured image or the profile photo to 1200 × 630 for social cards. Astro processes images from `src/assets/`. Files in `public/` are copied directly to `dist/`.
 
@@ -96,6 +96,8 @@ Each stop gives a faint glimpse of the next animal in the distance. The renderer
 The [Seattle skyline](src/passage/seattle-landmarks.ts) compresses the distance from Seattle Center to Pioneer Square so the landmarks fit beside the bird. The day and night layers share the same outlines. Visual references include a [view from the Bainbridge ferry](https://github.com/AtomicMaya/atomicmaya.github.io/blob/main/src/assets/images/post/2024/2024-08-15_pnw-adventures/seattle-skyline.jpg) and building measurements for the [Pacific Science Center arches](https://github.com/alexwohlbruck/landmarks/blob/main/generators/sea-pacific-science-center.ts), [Columbia Center](https://github.com/alexwohlbruck/landmarks/blob/main/generators/sea-columbia-center.ts) and [Smith Tower](https://github.com/alexwohlbruck/landmarks/blob/main/generators/sea-smith-tower.ts).
 
 One of the birds [flying over Home](src/passage/bird-flight.ts) perches on the pier at Sites. The pier and Crossing log share [close-ups](src/passage/birds.ts) of a glaucous-winged gull, bald eagle, Canada goose or great blue heron. A heron can also appear independently in the shallows at Writing.
+
+The [subject collections](src/passage/crossing-subjects.ts) supply the picker, draw weights, portraits and log. Each trip holds a named index per collection and a separate cameo flag. Keep each collection in its original order because [saved trips](src/passage/saved-trip.ts) store these indexes. Older saves include a retired pier choice before the cameo.
 
 [Ordinary visits](src/passage/crossing.ts) draw a ferry, birds, marine life and shore wildlife independently. Each draw uses relative weights and skips the previous choice. A separate draw gives Shane, Breann and Diva a 1% chance on the lighthouse ledge unless they appeared last time. `boat` and `animal` are aliases for `ferry` and `shore`. The old `?shore=friends` link still enables the cameo. Older links keep their `bird` choice and ignore `pier`. Use `passage.link()` to share exact visual choices.
 

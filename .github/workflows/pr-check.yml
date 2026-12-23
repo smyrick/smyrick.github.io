@@ -46,7 +46,7 @@ jobs:
                 include:
                     - name: Routes, links and metadata
                       command: npm run test:site
-                    - name: Images, icons and 3D model
+                    - name: Images and icons
                       command: npm run test:images
                     - name: Desktop Chromium
                       browser: chromium

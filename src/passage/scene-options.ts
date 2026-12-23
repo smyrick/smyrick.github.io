@@ -1,16 +1,15 @@
-import { birds } from './birds.ts';
-import { fleet } from './fleet.ts';
-import { Shore } from './shore.ts';
+import { collections } from './crossing-subjects.ts';
+import { slots } from './trip.ts';
 import { SeattleSky } from './sky.ts';
 import { PassageSound } from './sound.ts';
 
-const subjects = ['ferry', 'bird', 'marine', 'shore', 'cameo'] as const;
+const subjects = [...slots, 'cameo'] as const;
 const aliases = { boat: 'ferry', animal: 'shore' } as const;
 const options = {
-    ferry: fleet.map(([name]) => name.toLowerCase()),
-    bird: birds.map((item) => item.id),
-    marine: ['orcas', 'seals', 'humpback'] as const,
-    shore: Shore.wildlife.map((item) => item.id),
+    ferry: collections.ferry.ids,
+    bird: collections.bird.ids,
+    marine: collections.marine.ids,
+    shore: collections.shore.ids,
     cameo: [false, true],
     time: SeattleSky.modes,
     section: ['home', 'writing', 'talks', 'sites'],

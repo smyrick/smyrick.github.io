@@ -1,15 +1,8 @@
 import { capture } from '../scripts/analytics.ts';
-import type { createCrossingOdds } from './crossing-odds.ts';
+import type { Crossing } from './crossing.ts';
 
-interface Subjects {
-    ferry: string;
-    bird: string;
-    marine: string;
-    shore: string;
-    cameo: boolean;
-}
-
-type Odds = ReturnType<ReturnType<typeof createCrossingOdds>>;
+type Subjects = Crossing['picks'];
+type Odds = Crossing['odds'];
 
 // A repeat of the same scene shares a key, but each draw has its own ID.
 function crossingKey({ ferry, bird, marine, shore, cameo }: Subjects) {

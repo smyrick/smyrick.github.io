@@ -5,9 +5,8 @@ import type { createMarineLife } from './marine-life.ts';
 import type { createVessel } from './vessel.ts';
 import { palettes, colors } from './palette.ts';
 import type { Frame } from './frame.ts';
-import { sceneOptions } from './scene-options.ts';
+import { collections } from './crossing-subjects.ts';
 import { fleet } from './fleet.ts';
-import { birds } from './birds.ts';
 import type { fillCatalog } from './crossing-catalog.ts';
 import { Shore } from './shore.ts';
 
@@ -95,14 +94,14 @@ function logIllustration(art: Drawing, scenery: Scenery, bird: Frame['bird']) {
     at([482, 238, -scale], () => drawFerry(ship, day ? palettes.day : palettes.night), scale);
 }
 export function createPortraits(art: Drawing, scenery: Scenery) {
-    const paintPortrait: Parameters<typeof fillCatalog>[2] = (canvas, subject, index) => {
+    const paintPortrait: Parameters<typeof fillCatalog>[1] = (canvas, subject, index) => {
         art.onCanvas(canvas, () => {
             art.ctx.clearRect(0, 0, canvas.width, canvas.height);
             if (subject === 'ferry') {
                 ferryPortrait(art, scenery, index);
             } else if (subject === 'marine') {
-                scenery.marineLife.portrait(sceneOptions.options.marine[index]);
-            } else Shore.portrait(art.ctx, subject === 'bird' ? birds[index] : Shore.wildlife[index]);
+                scenery.marineLife.portrait(collections.marine.ids[index]);
+            } else Shore.portrait(art.ctx, collections[subject].entries[index]);
         });
     };
     function paintVessel(bird: Frame['bird']) {
