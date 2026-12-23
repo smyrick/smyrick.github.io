@@ -38,7 +38,8 @@ function bind(
     $('#deckReset').onclick = () => randomize(true);
     $('#deckCopy').onclick = () => copyScene(sceneLink());
     document.addEventListener('keydown', (e) => {
-        if (e.key === 'Escape' && !controls.hidden) showControls(false, true);
+        if (e.key === 'Escape' && !controls.hidden && !document.querySelector(':popover-open, dialog[open]'))
+            showControls(false, true);
         if (e.ctrlKey && e.shiftKey && e.code === 'Period') {
             e.preventDefault();
             showControls(Boolean(controls.hidden));
@@ -70,7 +71,7 @@ export function connectPanel(actions: SceneActions) {
         toggle.hidden = !mini;
         if (show) {
             if (guide.open) guide.close();
-            if (!$('#settings').hidden) $('#tune').click();
+            $('#settings').hidePopover();
             syncControls();
         }
     }

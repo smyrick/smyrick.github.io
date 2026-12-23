@@ -48,6 +48,5 @@ export function start({ navigation, loadScene, resizeScene, requestPaint, showCo
         clearTimeout(settling);
         settling = window.setTimeout(resizeScene, 100);
     });
-    window.addEventListener('scroll', requestPaint, { passive: true });
     document.addEventListener('visibilitychange', requestPaint);
 }

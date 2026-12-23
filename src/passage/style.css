@@ -132,11 +132,11 @@ nav a[aria-current]:after {
     background: var(--gold);
 }
 .options {
-    position: relative;
     pointer-events: auto;
     margin-left: clamp(-24px, -1.6vw, -12px);
 }
 #tune {
+    anchor-name: --settings-button;
     display: grid;
     place-items: center;
     width: 44px;
@@ -147,7 +147,7 @@ nav a[aria-current]:after {
     width: 26px;
     transition: transform 0.26s;
 }
-#tune[aria-expanded='true'] svg {
+.options:has(:popover-open) #tune svg {
     transform: rotate(90deg);
 }
 #tune.playing {
@@ -158,9 +158,11 @@ nav a[aria-current]:after {
     --accent: #ffcf83;
     --base: #1a1c39;
     --type: #fff4db;
-    position: absolute;
-    right: -8px;
-    top: calc(100% + 13px);
+    position: fixed;
+    inset: auto;
+    margin: 0;
+    right: max(8px, var(--edge) - 8px);
+    top: calc(var(--header-inset) + var(--portrait-size) / 2 + 42px);
     width: min(338px, 91vw);
     max-height: calc(100dvh - 135px);
     overflow: auto;
@@ -176,6 +178,24 @@ nav a[aria-current]:after {
     transition:
         color 0.3s,
         background-color 0.4s;
+}
+@supports (top: anchor(bottom)) {
+    #settings {
+        position-anchor: --settings-button;
+        right: max(8px, anchor(right, 4vw));
+        top: calc(anchor(bottom, 68px) + 13px);
+    }
+}
+@media (prefers-reduced-motion: no-preference) {
+    #settings:popover-open {
+        animation: show-settings 190ms ease-out;
+    }
+}
+@keyframes show-settings {
+    from {
+        opacity: 0;
+        transform: translateY(-7px);
+    }
 }
 .day #settings {
     --base: #fff8e6;
@@ -965,7 +985,6 @@ html:has(dialog[open]) {
         font-size: clamp(14px, 3.7vw, 18px);
     }
     #settings {
-        right: -1px;
         padding: 15px 18px;
         max-height: calc(100dvh - 98px);
     }
@@ -1476,7 +1495,7 @@ body.at-sea:not(.is-reading) .portrait img {
     padding: 0 17px;
 }
 @media (max-width: 820px) {
-    body:has(#tune[aria-expanded='true']) :is(#controls, #controlsToggle) {
+    body:has(#settings:popover-open) :is(#controls, #controlsToggle) {
         visibility: hidden;
     }
 }

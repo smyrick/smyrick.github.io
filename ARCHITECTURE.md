@@ -78,7 +78,7 @@ passage.reset();
 
 [The crossing](src/passage/crossing-view.ts) approaches Seattle as you scroll. The skyline grows behind the ferry at Home, the lighthouse island and shore wildlife at Writing, the marine life at Talks and [the pier](src/passage/pier.ts) at Sites. Each layer takes its position and scale from the same scroll progress. The view holds while you read a long list and retraces the route on the way back. Reduced motion goes directly to each section's view.
 
-[The entry point](src/passage/script.ts) connects the [picker](src/passage/scene-panel.ts) and [console](src/passage/scene-console.ts) to the same commands. [Navigation](src/passage/navigation.ts) switches between the crossing and the inline reader. While an article is open, the sky clock can still tint the sound without repainting the hidden canvas.
+[The entry point](src/passage/script.ts) connects the [picker](src/passage/scene-panel.ts) and [console](src/passage/scene-console.ts) to the same commands. [Navigation](src/passage/navigation.ts) switches between the crossing and the inline reader. It caches section offsets until the layout or motion preference changes. Animation frames reuse the last [scroll position](src/passage/scroll-position.ts) until the visitor scrolls, jumps or the layout changes. While an article is open, the sky clock can still tint the sound without repainting the hidden canvas.
 
 [Scene setup](src/passage/scene.ts) builds the layers once per ferry, canvas width and mobile breakpoint. A height change only updates [the canvas and camera](src/passage/scene-canvas.ts). Layer order matters because the [drawing tools](src/passage/drawing.ts) share a seeded random sequence. Day and night replay the same sequence so windows stay in place as the light changes. [Log portraits](src/passage/portraits.ts) borrow the drawing tools and restore the active canvas and wake seed afterward.
 
@@ -109,7 +109,7 @@ Round only for display. The fleet and each wildlife habitat use largest-remainde
 
 `src/passage/ferries.ts` draws the same vessel in the scene, Crossing log and ferry gallery. The [ten names and three-letter codes](src/passage/fleet.ts) follow [WSDOT’s VesselWatch app](https://github.com/WSDOT/wsdot-ios-app/blob/042fe63b2488130d3d51c054cc4145f3706468e5/wsdot/VesselWatchViewController.swift). The [archived VesselWatch manifest](https://github.com/anstosa/ferry.fyi/blob/d28cd84399c7442a7123e82dedbc647e4da50953/client/lib/generated/vessel-assets.json) links each vessel to its WSDOT profile. The [side elevations](https://github.com/anstosa/ferry.fyi/tree/d28cd84399c7442a7123e82dedbc647e4da50953/client/static/images/vessels) share an outline within each class. Our illustrations use those class silhouettes with enlarged names and compressed size differences for readability. Cabin lights, gallery backdrops and selection weights are artistic choices independent of service assignments.
 
-Music defaults to off. The sound menu remembers the visitor's track choice, and volume starts at 18%. Verify all four views with reduced motion enabled as well.
+The [Passage header](src/layouts/Passage.astro) uses a native popover for scene and sound settings on the crossing and article pages. Escape dismisses settings before minimizing the scene controls. Music defaults to off. The sound menu remembers the visitor's track choice, and volume starts at 18%. Verify all four views with reduced motion enabled as well.
 
 ## Crossing analytics
 

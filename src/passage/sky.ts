@@ -16,43 +16,12 @@ const preset: Record<string, number> = {
     sunrise: 1.64,
 };
 
-function menu(reduce: MediaQueryList) {
+function controls(cycle: SkyCycle, select: (which: string) => void) {
     const settings = get('#settings');
-    const trigger = get('#tune');
-    function open(show: boolean) {
-        settings.hidden = !show;
-        trigger.setAttribute('aria-expanded', String(show));
-        if (show && !reduce.matches)
-            settings.animate(
-                [
-                    { opacity: 0, transform: 'translateY(-7px)' },
-                    { opacity: 1, transform: 'none' },
-                ],
-                { duration: 190, easing: 'ease-out' }
-            );
-    }
-    trigger.onclick = () => open(Boolean(settings.hidden));
-    function closeOutside(event: Event) {
-        if (event.target instanceof Element && !event.target.closest('.options') && !settings.hidden)
-            open(false);
-    }
-    document.addEventListener('pointerdown', closeOutside);
-    document.addEventListener('focusin', closeOutside);
-    document.addEventListener('keydown', (e) => {
-        if (e.key === 'Escape' && !settings.hidden) {
-            open(false);
-            trigger.focus({ preventScroll: true });
-        }
+    const options = get('.options');
+    options.addEventListener('focusout', ({ relatedTarget }) => {
+        if (relatedTarget instanceof Element && !options.contains(relatedTarget)) settings.hidePopover();
     });
-
-    return () => {
-        open(false);
-        trigger.focus({ preventScroll: true });
-    };
-}
-
-function controls(cycle: SkyCycle, reduce: MediaQueryList, select: (which: string) => void) {
-    const close = menu(reduce);
     const light = get('#light');
     const sync = get('#sync');
     const buttons = [...document.querySelectorAll<HTMLButtonElement>('#settings [data-scene]')];
@@ -60,7 +29,8 @@ function controls(cycle: SkyCycle, reduce: MediaQueryList, select: (which: strin
     for (const button of buttons)
         button.onclick = () => {
             select(button.dataset.scene!);
-            close();
+            settings.hidePopover();
+            get('#tune').focus({ preventScroll: true });
         };
     function reflect(mode: string) {
         const label = 'Switch to ' + cycle.toggle;
@@ -116,7 +86,7 @@ function connect(redraw: () => void, reduce: MediaQueryList) {
     let live = calculate(new Date()).phase;
     const cycle = new SkyCycle(preset[mode] ?? live);
     const colors = theme(cycle);
-    const { buttons, reflect } = controls(cycle, reduce, select);
+    const { buttons, reflect } = controls(cycle, select);
     function select(which: string, persist = true, instant = false) {
         mode = which;
         if (persist) remember('sky', mode);
