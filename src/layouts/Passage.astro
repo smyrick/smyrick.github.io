@@ -1,8 +1,10 @@
 ---
 import { Image } from 'astro:assets';
 import type { CollectionEntry } from 'astro:content';
+import pkg from '../../package.json';
 import PostHog from '../components/PostHog.astro';
 import Seo from '../components/Seo.astro';
+import SocialIcon from '../components/SocialIcon.astro';
 import profileImage from '../assets/shane-profile.jpeg';
 import { postDescription } from '../lib/post-summary.ts';
 import '../passage/style.css';
@@ -17,6 +19,8 @@ const home = !post;
 const postSection = post?.data.type === 'talk' ? 'talks' : 'writing';
 const section = home ? 'home' : postSection;
 const root = home ? '' : '/';
+const revision = process.env.GITHUB_SHA;
+const version = revision ? `${pkg.version}+${revision.slice(0, 7)}` : pkg.version;
 ---
 
 <!doctype html>
@@ -122,6 +126,17 @@ const root = home ? '' : '/';
                         >
                         <p id="audioError" role="status"></p>
                         <button type="button" data-resume-audio hidden>Resume audio</button>
+                        <a
+                            class="setting-row source-link"
+                            href={pkg.repository.url}
+                            target="_blank"
+                            rel="noopener noreferrer"
+                            title="View this site's source in a new tab"
+                        >
+                            <SocialIcon name="github" class="source-icon" />
+                            Source on GitHub
+                            <span>v{version}</span>
+                        </a>
                     </div>
                 </div>
             </nav>
