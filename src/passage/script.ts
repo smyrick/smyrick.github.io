@@ -129,7 +129,6 @@ function loadScene(params: URLSearchParams) {
     const shared = subjects.some((key) => Object.hasOwn(patch, key));
     chooseTrip(Crossing.draw(shared ? 'shared' : 'random', patch, crossing));
     if (patch.time) sky.select(patch.time, false, true);
-    syncControls();
 }
 
 const actions = { sceneState, setScene, sceneLink, randomize };
@@ -138,4 +137,4 @@ const { showControls, syncControls } = connectPanel(actions);
 const navigation = new Navigation({ requestPaint, syncControls, ensureScene });
 installConsole(actions, showControls);
 
-start({ navigation, loadScene, resizeScene, requestPaint, showControls, initial });
+start({ navigation, loadScene, resizeScene, requestPaint, showControls, syncControls, initial });

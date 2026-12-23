@@ -35,7 +35,7 @@ const fields = [
             fields.map(([key, title, labels]) => (
                 <label>
                     {title}
-                    <select data-option={key}>
+                    <select data-option={key} autocomplete="off">
                         {options[key].map((value, i) => (
                             <option value={String(value)}>{labels[i]}</option>
                         ))}

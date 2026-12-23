@@ -50,6 +50,28 @@ test('a cached page restores the current link and refreshes the visible picker a
     expect(await page.pageErrors()).toEqual([]);
 });
 
+test('Back restores a shared scene without replacing its picker with stale form values', async ({
+    page,
+}) => {
+    await page.goto('/?controls=1&ferry=tacoma&time=day');
+    const ferry = page.locator('[data-option="ferry"]');
+    await ferry.selectOption('salish');
+    expect(await page.evaluate(() => window.passage.ferry())).toBe('salish');
+    await page.evaluate(() => window.passage.volume(72));
+    const article = await page
+        .locator('#writing a[data-slug]')
+        .first()
+        .getAttribute('href');
+    await page.goto(article!);
+    await page.goBack();
+    await expect(ferry).toHaveValue('tacoma');
+    expect(await page.evaluate(() => window.passage.ferry())).toBe('tacoma');
+    const volume = await page.locator('#volume').inputValue();
+    await expect(page.locator('[data-option="volume"]')).toHaveValue(volume);
+    await expect(page.locator('#level')).toHaveText(volume + '%');
+    expect(await page.pageErrors()).toEqual([]);
+});
+
 test('an invalid command leaves every option unchanged', async ({ page }) => {
     await page.goto('/?time=day&ferry=salish&cameo=0');
     await page.waitForFunction(() => window.passage?.time() === 'day');
