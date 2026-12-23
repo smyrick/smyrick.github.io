@@ -1,7 +1,7 @@
 import type { Drawing } from './drawing.ts';
 import type { Frame } from './frame.ts';
 import { clamp, ease } from './easing.ts';
-import { mix, blend } from './lighting.ts';
+import { mix, blend } from './interpolation.ts';
 
 // Midnight and midday share a path. The two halves of the cycle mirror the arcs.
 export function celestialPositions(view: Frame['view'], dusk: number, morning: boolean) {

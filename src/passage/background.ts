@@ -3,7 +3,7 @@ import type { Drawing } from './drawing.ts';
 import type { Frame } from './frame.ts';
 import { colors } from './palette.ts';
 import { ease } from './easing.ts';
-import { blend } from './lighting.ts';
+import { blend } from './interpolation.ts';
 import { SkyRenderer, type Sky } from './sky-renderer.ts';
 
 type View = Frame['view'];
