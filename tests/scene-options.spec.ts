@@ -26,6 +26,30 @@ test('shared links accept old names and pin visuals without changing audio', asy
     ]);
 });
 
+test('a cached page restores the current link and refreshes the visible picker after reset', async ({
+    page,
+}) => {
+    await page.goto('/?controls=1&ferry=tacoma&time=sunset');
+    await expect(page.locator('[data-option="time"]')).toHaveValue('sunset');
+    await page.locator('#deckReset').click();
+    const before = await page.evaluate(() => window.passage.state());
+    expect(before.time).toBe('live');
+    const after = await page.evaluate(() => {
+        window.dispatchEvent(
+            new PageTransitionEvent('pageshow', { persisted: true })
+        );
+        return window.passage.state();
+    });
+    expect(after.time).toBe('live');
+    expect(after.ferry).not.toBe(before.ferry);
+    for (const [key, value] of Object.entries(after)) {
+        await expect(page.locator('[data-option="' + key + '"]')).toHaveValue(
+            String(value)
+        );
+    }
+    expect(await page.pageErrors()).toEqual([]);
+});
+
 test('an invalid command leaves every option unchanged', async ({ page }) => {
     await page.goto('/?time=day&ferry=salish&cameo=0');
     await page.waitForFunction(() => window.passage?.time() === 'day');

@@ -16,7 +16,7 @@ function paper() {
 
 interface Journey {
     navigation: Navigation;
-    loadScene: () => void;
+    loadScene: (params: URLSearchParams) => void;
     resizeScene: () => void;
     requestPaint: () => void;
     showControls: (show: boolean) => void;
@@ -24,7 +24,7 @@ interface Journey {
 }
 export function start({ navigation, loadScene, resizeScene, requestPaint, showControls, initial }: Journey) {
     paper();
-    loadScene();
+    loadScene(initial);
     function startJourney() {
         navigation.route();
         if (initial.get('controls') === '1') showControls(true);
@@ -37,7 +37,8 @@ export function start({ navigation, loadScene, resizeScene, requestPaint, showCo
     if (stylesheet && !stylesheet.sheet) stylesheet.addEventListener('load', startJourney, { once: true });
     else startJourney();
     window.addEventListener('pageshow', (event) => {
-        if (event.persisted) loadScene();
+        // Reset or reroll may have removed pins since the initial load.
+        if (event.persisted) loadScene(new URLSearchParams(location.search));
     });
     $('#home').addEventListener('focusin', (event) => {
         if (event.target instanceof Element && event.target.matches(':focus-visible')) window.scrollTo(0, 0);

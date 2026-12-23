@@ -74,7 +74,7 @@ passage.randomize();
 passage.reset();
 ```
 
-[Scene options](src/passage/scene-options.ts) supply the [picker](src/components/SceneControls.astro) at build time and the console and URL parser in the browser. `passage.set()` validates the entire command before changing the crossing or starting sound. Shared links pin valid visual options and ignore unknown choices and audio settings. [Browser tests](tests/scene-options.spec.ts) exercise both paths.
+[Scene options](src/passage/scene-options.ts) supply the [picker](src/components/SceneControls.astro) at build time and the console and URL parser in the browser. `passage.set()` validates the entire command before changing the crossing or starting sound. Shared links pin valid visual options and ignore unknown choices and audio settings. On restoration from the browser’s back/forward cache, the picker and the crossing use the current URL so Reset and reroll stay in effect. [Browser tests](tests/scene-options.spec.ts) exercise both paths.
 
 [The crossing](src/passage/crossing-view.ts) approaches Seattle as you scroll. The skyline grows behind the ferry at Home, the lighthouse island and shore wildlife at Writing, the marine life at Talks and [the pier](src/passage/pier.ts) at Sites. Each layer takes its position and scale from the same scroll progress. The view holds while you read a long list and retraces the route on the way back. Reduced motion goes directly to each section's view.
 

@@ -124,11 +124,12 @@ function randomize(reset = false) {
     syncControls();
     return sceneState();
 }
-function loadScene() {
-    const patch = sceneOptions.fromLink(initial);
+function loadScene(params: URLSearchParams) {
+    const patch = sceneOptions.fromLink(params);
     const shared = subjects.some((key) => Object.hasOwn(patch, key));
     chooseTrip(Crossing.draw(shared ? 'shared' : 'random', patch, crossing));
     if (patch.time) sky.select(patch.time, false, true);
+    syncControls();
 }
 
 const actions = { sceneState, setScene, sceneLink, randomize };
