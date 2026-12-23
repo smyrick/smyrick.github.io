@@ -1,6 +1,5 @@
 import { element as $ } from './elements.ts';
 import { sceneOptions, type ScenePatch } from './scene-options.ts';
-import { collections } from './crossing-subjects.ts';
 import { copyScene } from './copy-scene.ts';
 
 const { options, optionKey } = sceneOptions;
@@ -16,30 +15,13 @@ export interface SceneActions {
     randomize: (reset?: boolean) => Required<ScenePatch>;
 }
 
-function populate(setScene: SceneActions['setScene']) {
-    const labels = {
-        ferry: collections.ferry.labels,
-        bird: collections.bird.labels,
-        marine: collections.marine.labels,
-        shore: collections.shore.labels,
-        cameo: ['Off', 'Shane, Breann & Diva'],
-        time: ['Seattle time', ...options.time.slice(1).map((t) => t[0].toUpperCase() + t.slice(1))],
-        section: ['Home · Ferry', 'Writing · Shore', 'Talks · Sea', 'Sites · Seattle'],
-        music: ['Off', 'Low Tide', 'Pines'],
-        waves: ['Off', 'On'],
-    };
+function bindInputs(setScene: SceneActions['setScene']) {
     for (const input of inputs) {
         const key = optionKey(input.dataset.option ?? '');
         if (key === 'volume') {
             input.oninput = () => setScene({ volume: Number(input.value) });
             continue;
         }
-        options[key].forEach((value, i) => {
-            const item = document.createElement('option');
-            item.textContent = labels[key][i];
-            item.value = String(value);
-            input.append(item);
-        });
         input.onchange = () =>
             setScene({ [key]: typeof options[key][0] === 'boolean' ? input.value === 'true' : input.value });
     }
@@ -93,7 +75,7 @@ export function connectPanel(actions: SceneActions) {
         }
     }
 
-    populate(actions.setScene);
+    bindInputs(actions.setScene);
     bind(actions, showControls, syncControls);
     return { showControls, syncControls };
 }

@@ -100,7 +100,7 @@ export class CrossingLog {
     }
 
     private prepareCatalog(catalog: Element) {
-        if (!catalog.children.length) fillCatalog(catalog, this.artwork().paintPortrait);
+        fillCatalog(catalog, this.artwork().paintPortrait);
         markSightings(this.current().trip);
     }
 

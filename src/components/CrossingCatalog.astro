@@ -1,0 +1,72 @@
+---
+import { collections } from '../passage/crossing-subjects.ts';
+import { classes } from '../passage/fleet.ts';
+import { slots } from '../passage/trip.ts';
+
+interface Props {
+    kind: 'fleet' | 'wildlife' | 'odds';
+}
+
+const { kind } = Astro.props;
+
+function portraits(slot: (typeof slots)[number]) {
+    const { entries, draw } = collections[slot];
+    return entries.map((entry, index) => ({
+        index,
+        name: entry.name,
+        place: entry.place,
+        location: 'code' in entry ? entry.code : entry.place,
+        chance: draw.label(index),
+    }));
+}
+
+function fleetGroups() {
+    const ferries = portraits('ferry');
+    return Object.entries(classes).map(([name, { clue }]) => ({
+        slot: 'ferry',
+        title: name + ' class',
+        clue,
+        items: ferries.filter((item) => item.place === name),
+    }));
+}
+
+const groups =
+    kind === 'fleet'
+        ? fleetGroups()
+        : slots
+              .filter((slot) => slot !== 'ferry')
+              .map((slot) => ({
+                  slot,
+                  title: collections[slot].title,
+                  clue: undefined,
+                  items: portraits(slot),
+              }));
+---
+
+<div class="catalog">
+    <template>
+        {
+            groups.map(({ slot, title, clue, items }) => (
+                <section aria-label={title}>
+                    <h3>{title}</h3>
+                    {clue && <p>{clue}</p>}
+                    <ul aria-label={title}>
+                        {items.map(({ index, name, location, chance }) => (
+                            <li data-group={slot} data-index={index}>
+                                <canvas
+                                    width={slot === 'ferry' ? 900 : 300}
+                                    height={slot === 'ferry' ? 312 : 200}
+                                    class={slot}
+                                    aria-hidden="true"
+                                />
+                                {name}
+                                <small>{kind === 'odds' ? chance : location + ' · ' + chance}</small>
+                                <span>Yours</span>
+                            </li>
+                        ))}
+                    </ul>
+                </section>
+            ))
+        }
+    </template>
+</div>

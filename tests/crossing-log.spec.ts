@@ -48,6 +48,7 @@ test('expanded odds show each wildlife draw by location', async ({ page }) => {
     await loadTrip(page);
     await page.locator('#log').click();
     const odds = page.locator('#oddsGuide');
+    await expect(page.locator('.catalog canvas')).toHaveCount(0);
     await odds.locator('summary').click();
     const locations = ['Sky & pier', 'At sea', 'On shore'];
     const sightings = ['Bald eagle', 'Orca pair', 'Red fox'];
@@ -75,6 +76,7 @@ test('the ferry window shows the fleet and returns to the same log', async ({
     await expect(fleet).toBeVisible();
     await expect(fleet.locator('canvas.ferry')).toHaveCount(10);
     await expect(fleet.locator('h3')).toHaveCount(3);
+    await expect(fleet.locator('li small').first()).toHaveText(/^TAC · \d+%$/);
     await expect(fleet.locator('[aria-current="true"]')).toContainText(
         'M/V Tacoma'
     );

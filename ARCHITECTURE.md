@@ -74,7 +74,7 @@ passage.randomize();
 passage.reset();
 ```
 
-[Scene options](src/passage/scene-options.ts) are shared by the picker, console and URL parser. `passage.set()` validates the entire command before changing the crossing or starting sound. Shared links pin valid visual options and ignore unknown choices and audio settings. [Browser tests](tests/scene-options.spec.ts) exercise both paths.
+[Scene options](src/passage/scene-options.ts) supply the [picker](src/components/SceneControls.astro) at build time and the console and URL parser in the browser. `passage.set()` validates the entire command before changing the crossing or starting sound. Shared links pin valid visual options and ignore unknown choices and audio settings. [Browser tests](tests/scene-options.spec.ts) exercise both paths.
 
 [The crossing](src/passage/crossing-view.ts) approaches Seattle as you scroll. The skyline grows behind the ferry at Home, the lighthouse island and shore wildlife at Writing, the marine life at Talks and [the pier](src/passage/pier.ts) at Sites. Each layer takes its position and scale from the same scroll progress. The view holds while you read a long list and retraces the route on the way back. Reduced motion goes directly to each section's view.
 
@@ -101,7 +101,7 @@ Edit the [draw configuration](src/passage/draw-config.ts) to adjust each subject
 
 [Ordinary visits](src/passage/crossing.ts) draw a ferry, birds, marine life and shore wildlife independently. Each draw uses relative weights and skips the previous choice. A separate draw gives Shane, Breann and Diva a 1% chance on the lighthouse ledge unless they appeared last time. `boat` and `animal` are aliases for `ferry` and `shore`. The old `?shore=friends` link still enables the cameo. Older links keep their `bird` choice and ignore `pier`. Use `passage.link()` to share exact visual choices.
 
-The ticket on Home opens the [Crossing log](src/passage/crossing-log.ts). It compares the ferry and three animal picks with other crossings and shows a separate one-in-N estimate for an exact match. Expanding the odds shows the full match percentage and each animal's chance by location. The breakdown and [wildlife gallery](src/passage/crossing-catalog.ts) share the same groups, portraits and selection markers. Each gallery opens in its own dialog. Browsing and returning to the log leaves the draw unchanged.
+The ticket on Home opens the [Crossing log](src/components/CrossingLog.astro). It compares the ferry and three animal picks with other crossings and shows a separate one-in-N estimate for an exact match. Expanding the odds shows the full match percentage and each animal's chance by location. Astro renders the breakdown and both [galleries](src/components/CrossingCatalog.astro) as inert templates. The [browser](src/passage/crossing-catalog.ts) paints each gallery on first open and updates selection markers when the crossing changes. Each gallery opens in its own dialog. Browsing and returning to the log leaves the draw unchanged.
 
 The odds use long-run frequencies, including on shared or manually selected scenes. For a weight `w` and pool total `T`, normalize `w × (T − w)` across the pool to account for skipped repeats. The first visit uses these frequencies. Multiply the three wildlife frequencies by the ferry frequency and the presence (1/101) or absence (100/101) of the cameo. Light and sound are independent of these odds.
 
