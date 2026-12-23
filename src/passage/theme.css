@@ -1,0 +1,66 @@
+#light {
+    width: 44px;
+    min-height: 44px;
+    padding: 7px;
+    margin-right: -7px;
+}
+#light svg {
+    width: 100%;
+}
+#light :is(.sun, .moon) {
+    transform-origin: center;
+    transition:
+        transform 0.7s cubic-bezier(0.22, 0.61, 0.36, 1),
+        opacity 0.38s;
+}
+#light .moon,
+.day #light .sun {
+    opacity: 0;
+    transform: rotate(-100deg) scale(0.25);
+}
+.day #light .moon {
+    opacity: 1;
+    transform: rotate(0) scale(1);
+}
+body,
+nav,
+.meta,
+.next,
+.row {
+    transition:
+        color 0.23s,
+        border-color 0.38s,
+        background-color 0.35s;
+}
+html:not(.day) {
+    color-scheme: dark;
+}
+html.day {
+    --gold: #903c23;
+    --ink: #0d3840;
+}
+.day .is-reading {
+    background: #fff7e3;
+}
+.day body {
+    color: var(--ink);
+    background: #dfecdc;
+}
+.day .portrait {
+    border-color: #145056;
+}
+.day .row {
+    border-color: #164e5044;
+}
+.day .next:hover {
+    color: var(--ink);
+}
+.day body.at-sea header {
+    background: linear-gradient(#fff5dc 12%, #fff3ddeb 55%, #fff3dd00);
+}
+body.at-sea.is-reading header {
+    background: none;
+}
+.is-reading article {
+    padding-bottom: 110px;
+}

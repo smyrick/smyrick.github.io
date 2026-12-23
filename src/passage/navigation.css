@@ -1,0 +1,93 @@
+@media (max-width: 630px) {
+    #light,
+    #tune {
+        width: 39px;
+        padding-inline: 7px;
+        margin: 0;
+    }
+    #tune svg {
+        width: 23px;
+    }
+    #light {
+        margin-left: -1.25vw;
+    }
+    .options {
+        margin-left: -3.4vw;
+        margin-right: -7px;
+    }
+    header nav {
+        gap: 3.4vw;
+        font-size: clamp(14px, 3.7vw, 18px);
+    }
+    #settings {
+        padding: 15px 18px;
+        max-height: calc(100dvh - 98px);
+    }
+}
+#writing,
+#talks,
+#sites {
+    padding: clamp(98px, 13svh, 220px) 8vw clamp(50px, 7svh, 150px);
+    align-items: center;
+}
+#sites {
+    min-height: 100lvh;
+}
+#sites .meta {
+    text-wrap: balance;
+}
+.library {
+    width: min(44vw, 820px);
+}
+.library h2 {
+    font-size: clamp(60px, 6.4vw, 144px);
+    margin: 0 0 0.28em;
+}
+.row {
+    display: grid;
+    grid-template-columns: 1fr;
+    align-items: center;
+    gap: 0.18em 1em;
+    padding: clamp(15px, 2.4svh, 44px) 0;
+    border-top: 1px solid #ffdca757;
+}
+.row:last-child {
+    border-bottom: 1px solid #ffdca757;
+}
+.row h3 {
+    font:
+        500 clamp(21px, 1.8vw, 44px)/1.22 Fraunces,
+        serif;
+    letter-spacing: -0.019em;
+    text-wrap: pretty;
+}
+.row .meta {
+    font-size: clamp(13px, 1vw, 21px);
+    font-weight: 650;
+    color: var(--gold);
+}
+.row .arrow {
+    grid-area: 1/2/3/3;
+    color: var(--gold);
+    font-size: 1.65em;
+    transition: transform 0.2s;
+}
+.row:hover .arrow {
+    transform: translateX(0.24em);
+}
+.next {
+    display: inline-block;
+    padding: 2em 0 0.75em;
+}
+.next:hover {
+    color: var(--paper);
+}
+#talks .row {
+    padding: clamp(11px, 1.55svh, 40px) 0;
+}
+#talks .row h3 {
+    font-size: clamp(19px, 1.54vw, 36px);
+}
+#talks .library h2 {
+    font-size: clamp(54px, 5.5vw, 122px);
+}

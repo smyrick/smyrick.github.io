@@ -1,0 +1,133 @@
+@font-face {
+    font-family: Fraunces;
+    src: url('fraunces.woff2');
+    font-weight: 100 900;
+}
+@font-face {
+    font-family: DM;
+    src: url('sans.woff2');
+    font-weight: 100 900;
+}
+:root {
+    --ink: #202040;
+    --paper: #fff4db;
+    --gold: #ffcf83;
+    --red: #a23e2f;
+    --rule: #27264a36;
+    --edge: 5vw;
+    --header-inset: clamp(17px, 3.1vh, 54px);
+    --portrait-size: clamp(44px, 4.5vw, 82px);
+}
+* {
+    box-sizing: border-box;
+}
+[hidden] {
+    display: none !important;
+}
+body,
+p,
+h1,
+h2,
+h3 {
+    margin: 0;
+}
+body {
+    background: #211f46;
+    color: var(--paper);
+    font:
+        500 17px/1.55 DM,
+        sans-serif;
+}
+body:after {
+    content: '';
+    position: fixed;
+    inset: 0;
+    pointer-events: none;
+    background: var(--grain);
+    opacity: 0.049;
+    z-index: 3;
+}
+a {
+    color: inherit;
+    text-decoration: none;
+}
+button {
+    padding: 0;
+    cursor: pointer;
+    color: inherit;
+    background: none;
+    border: 0;
+    font: inherit;
+}
+a,
+button {
+    transition: color 0.2s;
+}
+a:hover,
+button:hover {
+    color: var(--gold);
+}
+svg {
+    display: block;
+}
+header,
+nav,
+.social,
+.social > *,
+.scroll {
+    display: flex;
+    align-items: center;
+}
+header {
+    transition: padding 0.28s;
+    position: fixed;
+    top: 0;
+    left: 0;
+    right: 0;
+    justify-content: space-between;
+    z-index: 1;
+    padding: var(--header-inset) var(--edge);
+    pointer-events: none;
+}
+header a,
+header button {
+    pointer-events: auto;
+}
+.portrait {
+    padding: 5px;
+    border-radius: 50%;
+    border: 1.5px solid var(--gold);
+    transition: transform 0.3s;
+}
+.portrait:hover {
+    transform: rotate(-6deg);
+}
+.portrait img {
+    transition: width 0.28s;
+    width: var(--portrait-size);
+    height: auto;
+    aspect-ratio: 1;
+    border-radius: 50%;
+    object-fit: cover;
+    display: block;
+    border: 2px solid var(--paper);
+}
+nav,
+.social {
+    gap: clamp(26px, 2.7vw, 52px);
+    font-size: clamp(16px, 1.24vw, 26px);
+    font-weight: 650;
+}
+nav a {
+    position: relative;
+    padding: 0.6em 0;
+}
+nav a[aria-current]:after {
+    content: '';
+    position: absolute;
+    width: 100%;
+    height: 2px;
+    bottom: 0;
+    left: 0;
+    background: var(--gold);
+}
