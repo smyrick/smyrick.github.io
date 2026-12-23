@@ -3,7 +3,7 @@ import type { Frame } from './frame.ts';
 import type { SkyCycle } from './sky-cycle.ts';
 import { colors } from './palette.ts';
 import { clamp, ease } from './easing.ts';
-import { mix, blend } from './lighting.ts';
+import { mix, blend } from './interpolation.ts';
 import { celestialPositions, drawSunAndMoon } from './celestial.ts';
 
 export type Sky = ReturnType<SkyCycle['tick']>;

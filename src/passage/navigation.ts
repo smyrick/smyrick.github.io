@@ -1,7 +1,6 @@
 import { element as $ } from './elements.ts';
 import { capture } from '../scripts/analytics.ts';
-import { clamp, ease } from './easing.ts';
-
+import { scrollPosition } from './scroll-position.ts';
 import { sceneOptions } from './scene-options.ts';
 
 const stops = sceneOptions.options.section;
@@ -9,11 +8,20 @@ const homeTitle = document.title;
 const journey = $('#journey'),
     reader = $('article');
 const sections = stops.map((stop) => $('#' + stop));
+const bio = $('.bio'),
+    prompt = $('.scroll');
 const links = [...document.querySelectorAll('nav a[href^="#"]')];
 const mobile = matchMedia('(max-width:820px),(max-aspect-ratio:1/1)');
 const reduce = matchMedia('(prefers-reduced-motion:reduce)');
 
 const guide = $<HTMLDialogElement>('#guide');
+
+function updateHome(view: ReturnType<typeof scrollPosition>) {
+    document.body.classList.toggle('at-sea', view.atSea);
+    if (bio.style.opacity !== view.bio) bio.style.opacity = view.bio;
+    if (prompt.style.opacity !== view.prompt) prompt.style.opacity = view.prompt;
+    if (sections[0].inert !== view.inert) sections[0].inert = view.inert;
+}
 
 function selectedPost() {
     if (!location.hash.startsWith('#blog/')) return null;
@@ -67,12 +75,28 @@ interface Handlers {
 
 export class Navigation {
     private handlers: Handlers;
+    private tops?: number[];
+    private cached?: { height: number; position: { progress: number; shade: number } };
     stop = '';
     constructor(handlers: Handlers) {
         this.handlers = handlers;
         document.addEventListener('click', followLink);
-        reduce.addEventListener('change', handlers.requestPaint);
+        window.addEventListener('scroll', this.refresh, { passive: true });
+        window.addEventListener('resize', this.remeasure);
+        reduce.addEventListener('change', this.remeasure);
+        const observer = new ResizeObserver(this.remeasure);
+        sections.forEach((section) => observer.observe(section, { box: 'border-box' }));
     }
+
+    private refresh = () => {
+        this.cached = undefined;
+        this.handlers.requestPaint();
+    };
+
+    private remeasure = () => {
+        this.tops = undefined;
+        this.refresh();
+    };
 
     private active(stop: string) {
         if (stop === this.stop) return;
@@ -101,7 +125,7 @@ export class Navigation {
             this.handlers.ensureScene();
             $('#' + stop).scrollIntoView();
             this.active(stop);
-            this.handlers.requestPaint();
+            this.remeasure();
             if (guide.open) guide.close();
         }
     }
@@ -113,29 +137,24 @@ export class Navigation {
         if (journey.hidden) this.route();
         $('#' + section).scrollIntoView({ behavior: 'instant' });
         this.active(section);
-        this.handlers.requestPaint();
+        this.refresh();
     }
 
     position(sceneHeight: number) {
+        if (this.cached?.height === sceneHeight) return this.cached.position;
         const offset = window.scrollY;
-        // Keep the scene still while reading a long list, then approach over one screen.
-        const tops = sections.map((section) => section.offsetTop);
-        let progress = 0;
-        for (let i = 1; i < sections.length; i++) {
-            const end = tops[i];
-            const start = i === 1 ? tops[0] : Math.max(tops[i - 1], end - sceneHeight);
-            progress += clamp((offset - start) / Math.max(1, end - start));
-            if (mobile.matches) sections[i].style.setProperty('--view-top', offset - end + 'px');
+        const tops = (this.tops ??= sections.map((section) => section.offsetTop));
+        const view = scrollPosition(tops, offset, sceneHeight);
+        if (mobile.matches) {
+            for (let i = 1; i < sections.length; i++)
+                sections[i].style.setProperty('--view-top', offset - tops[i] + 'px');
         }
-        this.active(stops[Math.round(progress)]);
-        const shade = ease((progress - 0.25) * 2.35);
-        document.body.classList.toggle('at-sea', progress > 0.37);
-        const position = reduce.matches ? Math.round(progress) : progress;
-        $('.bio').style.opacity = String(1 - ease((progress - 0.014) * 4.8));
-        $('.scroll').style.opacity = String(1 - ease(progress * 4));
-        $('#home').inert = progress > 0.22;
+        this.active(stops[view.index]);
+        updateHome(view);
 
-        return { progress: position, shade };
+        const position = { progress: reduce.matches ? view.index : view.progress, shade: view.shade };
+        this.cached = { height: sceneHeight, position };
+        return position;
     }
 }
 export const viewport = { journey, mobile, reduce };

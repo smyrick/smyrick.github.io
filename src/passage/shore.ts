@@ -1,14 +1,10 @@
-import { profiles } from './wildlife.ts';
+import type { shoreAnimals } from './shore-animals.ts';
 import { brushes, type Brushes } from './wildlife-brushes.ts';
-import { mammals } from './shore-mammals.ts';
-import { shoreBirds, perchedHeron } from './shore-birds.ts';
 import { cameo } from './cameo.ts';
 
 // The ledge and shoreline share the same hand-drawn profiles and landscape palette.
 
-const painters = { ...mammals, ...shoreBirds };
-const wildlife = profiles.map((animal) => ({ ...animal, paint: painters[animal.id] }));
-type Animal = (typeof wildlife)[number];
+type Animal = (typeof shoreAnimals)[number];
 type Portrait = { paint: (tools: Brushes) => void; width: number; height: number };
 type Context = CanvasRenderingContext2D;
 
@@ -33,7 +29,7 @@ function habitatScale(id: Animal['id'], withPeople: boolean) {
     // When hikers are present the two groups share an obvious scale reference.
 
     if (!withPeople) return 1.36;
-    return ['bear', 'deer', 'heron'].includes(id) ? 0.64 : 0.52;
+    return ['bear', 'deer'].includes(id) ? 0.64 : 0.52;
 }
 
 function treeTip(fill: Brushes['fill'], id: Animal['id']) {
@@ -62,7 +58,7 @@ function habitat(
     }: { motionTime: number; lighting: number; cameo: boolean }
 ) {
     const { id, scale } = animal;
-    const water = id === 'heron' || id === 'otter';
+    const swimming = id === 'otter';
     const perch = id === 'owl' || id === 'jay';
 
     const grass = ['deer', 'bear', 'fox'].includes(id);
@@ -72,12 +68,12 @@ function habitat(
 
     const size = habitatScale(id, withPeople);
     if (perch) treeTip(fill, id);
-    else if (!water) ground(ctx, fill, { grass, size });
+    else if (!swimming) ground(ctx, fill, { grass, size });
     ctx.scale(size, size);
-    if (id === 'otter') ctx.translate(Math.sin(time * 0.48) * 16, Math.sin(time * 2) * 1.25);
+    if (swimming) ctx.translate(Math.sin(time * 0.48) * 16, Math.sin(time * 2) * 1.25);
 
     drawAnimal(ctx, animal, { x: 0, y: 0, scale, time, lighting });
-    if (water) {
+    if (swimming) {
         ctx.save();
         ctx.scale(1 + 0.07 * Math.sin(time * 2.4), 1);
         fill('#ffefc6be', 'M-44 1L-13 -1H26L40 0L8 2L12 3L-20 3Z M-29 6L-10 5L-16 7Z M4 9L28 7L19 9Z');
@@ -100,4 +96,4 @@ function portrait(ctx: Context, animal: Portrait) {
 function perch(ctx: Context, bird: Pick<Portrait, 'paint'>, time: number) {
     bird.paint(brushes(ctx, time));
 }
-export const Shore = { wildlife, cameo, habitat, portrait, perchedHeron, perch };
+export const Shore = { cameo, habitat, portrait, perch };

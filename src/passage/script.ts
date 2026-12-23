@@ -35,10 +35,11 @@ function chooseTrip(next: Crossing) {
     requestPaint();
 }
 
-// Batch commands in the same frame. Wildlife and lighting reuse all the scenery.
+// Keep the scenery when changing ships, including when the log opens before the next frame.
 function ensureScene() {
     const ship = crossing.trip.ferry;
-    if (scene?.ship !== ship) scene = buildScene(canvas, mobile.matches, ship);
+    scene ??= buildScene(canvas, mobile.matches, ship);
+    scene.selectShip(ship);
     return scene;
 }
 function resizeScene() {
@@ -123,8 +124,8 @@ function randomize(reset = false) {
     syncControls();
     return sceneState();
 }
-function loadScene() {
-    const patch = sceneOptions.fromLink(initial);
+function loadScene(params: URLSearchParams) {
+    const patch = sceneOptions.fromLink(params);
     const shared = subjects.some((key) => Object.hasOwn(patch, key));
     chooseTrip(Crossing.draw(shared ? 'shared' : 'random', patch, crossing));
     if (patch.time) sky.select(patch.time, false, true);
@@ -136,4 +137,4 @@ const { showControls, syncControls } = connectPanel(actions);
 const navigation = new Navigation({ requestPaint, syncControls, ensureScene });
 installConsole(actions, showControls);
 
-start({ navigation, loadScene, resizeScene, requestPaint, showControls, initial });
+start({ navigation, loadScene, resizeScene, requestPaint, showControls, syncControls, initial });

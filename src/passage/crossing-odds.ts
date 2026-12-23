@@ -1,7 +1,6 @@
-import type { crossingDraw } from './crossing-draw.ts';
-import { slots, type Trip } from './trip.ts';
-
-type Draws = Record<(typeof slots)[number], ReturnType<typeof crossingDraw>>;
+import type { Draws } from './crossing-draw.ts';
+import { slots } from './crossing-subjects.ts';
+import type { Trip } from './trip.ts';
 
 // All combinations share a denominator. Multiply the integer rates before
 // normalizing so equally likely combinations stay tied across different slots.
@@ -20,7 +19,7 @@ function rankCombinations(draws: Draws) {
         if (!ranks.has(weight)) ranks.set(weight, (moreCommon / total) * 100);
         moreCommon += weight;
     }
-    return ranks;
+    return { ranks, total };
 }
 
 export function crossingRarity(percentile: number, cameo: boolean): keyof typeof titles {
@@ -48,21 +47,19 @@ function comparison(percentile: number, rarity: keyof typeof titles, cameoFreque
     return 'Rarer than ' + display + '% of crossings.';
 }
 
-// Build the distribution once for the whole fleet. The independent cameo
-// changes the exact odds and title, but never the four-subject rank.
-export function createCrossingOdds(draws: Draws, cameoFrequency: number) {
-    const ranks = rankCombinations(draws);
+// The cameo changes the exact odds and title but leaves the draw's rank intact.
+export function createCrossingOdds(draws: Draws, cameoRate: number) {
+    // Each sighting adds one ineligible trip to the wait for the next cameo.
+    const cameoFrequency = cameoRate / (1 + cameoRate);
+    const { ranks, total } = rankCombinations(draws);
     return (trip: Trip) => {
         const weight = slots.reduce((product, slot) => product * draws[slot].rates[trip[slot]], 1);
         const percentile = ranks.get(weight);
         if (percentile === undefined) throw new Error('Trip contains an unknown subject');
         const { cameo } = trip;
-        const ferry = draws.ferry.chance(trip.ferry);
-        const wildlife =
-            draws.bird.chance(trip.bird) * draws.marine.chance(trip.marine) * draws.shore.chance(trip.shore);
-        const full = ferry * wildlife * (cameo ? cameoFrequency : 1 - cameoFrequency);
+        const full = (weight / total) * (cameo ? cameoFrequency : 1 - cameoFrequency);
         const rarity = crossingRarity(percentile, cameo);
         const description = comparison(percentile, rarity, cameoFrequency);
-        return { wildlife, full, percentile, rarity, title: titles[rarity], description };
+        return { full, percentile, rarity, title: titles[rarity], description };
     };
 }

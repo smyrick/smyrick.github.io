@@ -1,0 +1,139 @@
+.is-reading {
+    background: var(--paper);
+    color: var(--ink);
+}
+.is-reading header {
+    position: sticky;
+    background: inherit;
+    padding-block: 12px;
+    border-bottom: 1px solid var(--rule);
+}
+.is-reading .portrait img {
+    width: 42px;
+}
+.is-reading nav a:hover {
+    color: var(--red);
+}
+html:not(.day) .is-reading {
+    background: #151933;
+    color: var(--paper);
+    --red: #ffcf83;
+    --rule: #ffdb9e55;
+}
+html:not(.day) #play {
+    background: #ffcf83;
+    color: #151933;
+}
+.is-reading nav a:after {
+    background: var(--red);
+}
+.is-reading .portrait {
+    border-color: var(--red);
+}
+article {
+    padding: 32px 0 84px;
+}
+article .meta {
+    color: var(--red);
+}
+article {
+    width: min(740px, 84vw);
+    margin: auto;
+}
+article h1 {
+    font-size: clamp(40px, 4.5vw, 62px);
+    margin: 32px 0 18px;
+    line-height: 1.08;
+    text-wrap: balance;
+    overflow-wrap: anywhere;
+}
+article .meta {
+    font-size: 16px;
+}
+article img,
+iframe {
+    width: 100%;
+    height: auto;
+    border: none;
+}
+article > img,
+iframe {
+    margin-top: 36px;
+    aspect-ratio: 16/9;
+    object-fit: cover;
+}
+.reading {
+    font-size: 19px;
+    line-height: 1.72;
+    font-weight: 430;
+    overflow-wrap: anywhere;
+    border-top: 1px solid var(--rule);
+    margin: 42px 0;
+    padding-top: 10px;
+}
+.reading p {
+    margin: 1.3em 0;
+}
+.reading h2,
+.reading h3 {
+    margin: 1.4em 0 0.5em;
+    font-size: 1.76em;
+    letter-spacing: -0.03em;
+    line-height: 1.18;
+}
+.reading h3 {
+    font-size: 1.4em;
+}
+article a {
+    color: var(--red);
+    font-weight: 600;
+}
+#play {
+    display: block;
+    background: var(--ink);
+    color: var(--paper);
+    padding: 14px 24px;
+    border-radius: 5px;
+    font-weight: 700;
+    margin-bottom: 18px;
+}
+#play:hover {
+    background: var(--red);
+}
+#play:before {
+    content: '';
+    display: inline-block;
+    border-left: 12px solid currentColor;
+    border-top: 7px solid transparent;
+    border-bottom: 7px solid transparent;
+    vertical-align: -1px;
+    margin-right: 14px;
+}
+article a:hover,
+.reading a {
+    text-decoration: underline;
+    text-underline-offset: 4px;
+}
+pre {
+    font-size: 0.8em;
+    background: #0d3243 !important;
+    color: #fff4da;
+    padding: 1.5em;
+    overflow: auto;
+}
+blockquote {
+    margin: 1em 0;
+    padding-left: 1.4em;
+    border-left: 3px solid var(--red);
+}
+#message:not(:empty) {
+    position: fixed;
+    bottom: 24px;
+    left: 50%;
+    transform: translateX(-50%);
+    padding: 10px 20px;
+    background: var(--ink);
+    color: var(--paper);
+    white-space: nowrap;
+    border-radius: 6px;
+}

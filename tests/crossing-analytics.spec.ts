@@ -21,10 +21,10 @@ function checkShared(first: Events, origin: string) {
             shore: 'fox',
             marine: 'orcas',
             cameo: false,
-            one_in: 1943,
-            probability: expect.closeTo(0.0005146863000947537, 12),
+            one_in: 1611,
+            probability: expect.closeTo(0.0006208973780950202, 12),
             rarity: 'ordinary',
-            rarity_percentile: expect.closeTo(85.19453675544, 8),
+            rarity_percentile: expect.closeTo(82.57786825778962, 8),
             crossing_key: 'salish|eagle|orcas|fox|false',
             crossing_id: expect.any(String),
             pageview_id: expect.any(String),
@@ -60,7 +60,7 @@ test('the same bird counts once across the pier and sky, even after opening the 
     await page.locator('#log').click();
     await expect(page.locator('#rarity')).toHaveText('Nice catch!');
     await expect(page.locator('#rarityComparison')).toHaveText(
-        'Rarer than 85.2% of crossings.'
+        'Rarer than 82.6% of crossings.'
     );
     await page.locator('#dismiss').click();
     await page.evaluate(() => window.passage.section('sites'));

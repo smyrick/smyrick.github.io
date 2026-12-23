@@ -48,13 +48,14 @@ test('expanded odds show each wildlife draw by location', async ({ page }) => {
     await loadTrip(page);
     await page.locator('#log').click();
     const odds = page.locator('#oddsGuide');
+    await expect(page.locator('.catalog canvas')).toHaveCount(0);
     await odds.locator('summary').click();
     const locations = ['Sky & pier', 'At sea', 'On shore'];
     const sightings = ['Bald eagle', 'Orca pair', 'Red fox'];
     await expect(odds.locator('h3')).toHaveText(locations);
     for (const [i, name] of locations.entries()) {
         const group = odds.getByRole('region', { name });
-        await expect(group.locator('canvas')).toHaveCount([4, 3, 10][i]);
+        await expect(group.locator('canvas')).toHaveCount([4, 3, 9][i]);
         const pick = group.locator('[aria-current="true"]');
         await expect(pick).toContainText(sightings[i]);
         const labels = await group.locator('small').allTextContents();
@@ -75,6 +76,10 @@ test('the ferry window shows the fleet and returns to the same log', async ({
     await expect(fleet).toBeVisible();
     await expect(fleet.locator('canvas.ferry')).toHaveCount(10);
     await expect(fleet.locator('h3')).toHaveCount(3);
+    await expect(fleet.locator('li small').first()).toHaveText(/^TAC · \d+%$/);
+    await expect(
+        fleet.locator('li[data-group="ferry"][data-index="7"]')
+    ).toContainText('M/V Salish');
     await expect(fleet.locator('[aria-current="true"]')).toContainText(
         'M/V Tacoma'
     );
@@ -101,7 +106,7 @@ test('wildlife highlights follow the crossing, including after reopening', async
     const wildlife = page.getByRole('dialog', { name: 'All wildlife' });
     await expect(wildlife.locator('canvas.bird')).toHaveCount(4);
     await expect(wildlife.locator('canvas.marine')).toHaveCount(3);
-    await expect(wildlife.locator('canvas.shore')).toHaveCount(10);
+    await expect(wildlife.locator('canvas.shore')).toHaveCount(9);
     const marked = wildlife.locator('[aria-current="true"]');
     await expect(marked).toContainText(['Bald eagle', 'Orca pair', 'Red fox']);
     await expect(wildlife.locator('li span:visible')).toHaveCount(3);
@@ -116,7 +121,7 @@ test('wildlife highlights follow the crossing, including after reopening', async
     );
     await ticket.click();
     await button.click();
-    await expect(wildlife.locator('li')).toHaveCount(17);
+    await expect(wildlife.locator('li')).toHaveCount(16);
     await expect(marked).toHaveCount(3);
     await expect(marked).toContainText([
         'Canada geese',
@@ -125,27 +130,27 @@ test('wildlife highlights follow the crossing, including after reopening', async
     ]);
 });
 
-test('the perched heron and the wading heron are independent sightings', async ({
-    page,
-}) => {
-    await page.goto('/?controls=1&bird=eagle&shore=heron&cameo=false');
+test('the heron appears only in Sky & pier', async ({ page }) => {
+    await page.goto('/?controls=1&bird=eagle&shore=fox&cameo=false');
+    await expect(
+        page.locator('[data-option="shore"] option[value="heron"]')
+    ).toHaveCount(0);
     await page.locator('[data-option="bird"]').selectOption({ label: 'Heron' });
     const link = await page.evaluate(() => window.passage.link());
     expect(new URL(link).searchParams.get('bird')).toBe('heron');
     await page.goto(link);
     await page.locator('#log').click();
     await expect(page.locator('#birdName')).toHaveText('Great blue heron');
-    await expect(page.locator('#shoreName')).toHaveText('Great blue heron');
+    await expect(page.locator('#shoreName')).toHaveText('Red fox');
     const portrait = (canvas: HTMLCanvasElement) => canvas.toDataURL();
     const bird = await page.locator('#birdArt').evaluate(portrait);
     const shore = await page.locator('#shoreArt').evaluate(portrait);
     expect(bird).not.toBe(shore);
     await page.getByRole('button', { name: 'All wildlife' }).click();
-    const herons = page
-        .locator('#wildlifeGuide [aria-current="true"]')
+    const heron = page
+        .locator('#wildlifeGuide li')
         .filter({ hasText: 'Great blue heron' });
-    await expect(herons.locator('small')).toHaveText([
-        'Sky & pier · 20%',
-        'Wading in the shallows · 18%',
-    ]);
+    await expect(heron).toHaveCount(1);
+    await expect(heron).toHaveAttribute('aria-current', 'true');
+    await expect(heron.locator('small')).toHaveText('Sky & pier · 20%');
 });

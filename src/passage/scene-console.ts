@@ -7,7 +7,7 @@ function commandsFor(actions: SceneActions, showControls: (show: boolean) => voi
     const { sceneState, setScene, sceneLink, randomize } = actions;
     return {
         help: () => `passage.options() lists choices. passage.state() shows the current crossing.
-passage.set({boat: 'tacoma', animal: 'heron', cameo: true, section: 'writing', time: 'sunset'}) visits the lighthouse.
+passage.set({boat: 'tacoma', animal: 'fox', cameo: true, section: 'writing', time: 'sunset'}) visits the lighthouse.
 passage.ferry('tacoma') changes one option. passage.ferry() reads it.
 Home shows the ferry and birds, Writing the shore, Talks marine life and Sites the same bird up close.
 passage.open() / passage.close() toggle the picker. passage.link() returns a visual scene URL.

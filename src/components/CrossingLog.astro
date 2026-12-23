@@ -1,0 +1,119 @@
+---
+import CrossingCatalog from './CrossingCatalog.astro';
+import { draws, slots } from '../passage/crossing-subjects.ts';
+import { classes } from '../passage/fleet.ts';
+
+// Gallery sections are display groups. Class headings never split the ferry draw.
+const locations = slots
+    .filter((slot) => slot !== 'ferry')
+    .map((slot) => ({ slot, title: draws[slot].title }));
+const vessels = Object.entries(classes).map(([kind, { clue }]) => ({
+    slot: 'ferry' as const,
+    title: kind + ' class',
+    kind,
+    clue,
+}));
+const galleries = [
+    { id: 'fleetGuide', title: 'All ferries', sections: vessels, size: [900, 312] },
+    { id: 'wildlifeGuide', title: 'All wildlife', sections: locations, size: [300, 200] },
+] as const;
+---
+
+<dialog id="guide" aria-labelledby="guideTitle">
+    <div class="log-heading">
+        <h2 id="guideTitle" tabindex="-1" autofocus>Your crossing</h2>
+        <button id="dismiss" aria-label="Close crossing log">
+            <svg viewBox="0 0 20 20" aria-hidden="true">
+                <path d="m4 4 12 12M4 16 16 4" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"
+                ></path>
+            </svg>
+        </button>
+    </div>
+    <div class="log-body">
+        <canvas id="vesselArt" width="840" height="284" aria-hidden="true"></canvas>
+        <div class="manifest">
+            {
+                slots.map((key) => (
+                    <div class="sighting" id={key + 'Entry'}>
+                        <canvas id={key + 'Art'} width="300" height="200" aria-hidden="true" />
+                        <div>
+                            <p id={key + 'Label'}>{draws[key].title}</p>
+                            <h3 id={key + 'Name'} />
+                        </div>
+                    </div>
+                ))
+            }
+        </div>
+        <div class="log-stub">
+            <h3 id="rarity"></h3>
+            <p id="rarityComparison"></p>
+            <details id="oddsGuide">
+                <summary>
+                    <span class="odds-label">Exact match</span>
+                    <span id="crossingOdds"></span>
+                    <svg
+                        viewBox="0 0 20 20"
+                        fill="none"
+                        stroke="currentColor"
+                        stroke-width="1.6"
+                        role="img"
+                        aria-label="Crossing odds and wildlife by location"
+                    >
+                        <circle cx="10" cy="10" r="8"></circle>
+                        <path d="M10 9v6m0-10v2"></path>
+                    </svg>
+                </summary>
+                <p>
+                    The chance of this exact crossing is <strong id="fullPercent"></strong>. That includes the
+                    ferry, the three animals and whether we appear on the lighthouse ledge.
+                </p>
+                <p>
+                    Rarity compares the ferry and animals with other random crossings. The rarest 10% earn a
+                    rare label, including the top 2% marked exceptional. The lighthouse cameo gets its own
+                    label.
+                </p>
+                <p>
+                    The bird in the sky and on the pier counts once. Each trip skips your last picks, so the
+                    percentages reflect many trips.
+                </p>
+                <CrossingCatalog sections={locations} oddsOnly />
+            </details>
+        </div>
+    </div>
+    <div class="log-links">
+        {
+            galleries.map(({ id, title }) => (
+                <button aria-controls={id} aria-haspopup="dialog">
+                    {title}
+                </button>
+            ))
+        }
+    </div>
+</dialog>
+{
+    galleries.map(({ id, title, sections, size }) => (
+        <dialog id={id} class="collection" aria-labelledby={id + 'Title'}>
+            <div class="log-heading">
+                <h2 id={id + 'Title'} tabindex="-1" autofocus>
+                    {title}
+                </h2>
+                <form method="dialog">
+                    <button aria-label="Back to crossing log">Back</button>
+                </form>
+            </div>
+            <CrossingCatalog sections={sections} size={size} />
+        </dialog>
+    ))
+}
+<template id="specialSighting">
+    <div class="sighting" id="cameoEntry">
+        <canvas id="cameoArt" width="248" height="168" aria-hidden="true"></canvas>
+        <div>
+            <p>Ultra-rare sighting</p>
+            <h3 id="cameoName"></h3>
+        </div>
+        <div class="sparkles" aria-hidden="true">
+            <i></i><i></i><i></i><i></i><i></i><i></i>
+        </div>
+    </div>
+</template>

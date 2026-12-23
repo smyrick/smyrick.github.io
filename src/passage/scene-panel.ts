@@ -1,7 +1,7 @@
 import { element as $ } from './elements.ts';
 import { sceneOptions, type ScenePatch } from './scene-options.ts';
-import { collections } from './crossing-subjects.ts';
 import { copyScene } from './copy-scene.ts';
+import { settingsMenu } from './settings-menu.ts';
 
 const { options, optionKey } = sceneOptions;
 const guide = $<HTMLDialogElement>('#guide');
@@ -16,32 +16,29 @@ export interface SceneActions {
     randomize: (reset?: boolean) => Required<ScenePatch>;
 }
 
-function populate(setScene: SceneActions['setScene']) {
-    const labels = {
-        ferry: collections.ferry.labels,
-        bird: collections.bird.labels,
-        marine: collections.marine.labels,
-        shore: collections.shore.labels,
-        cameo: ['Off', 'Shane, Breann & Diva'],
-        time: ['Seattle time', ...options.time.slice(1).map((t) => t[0].toUpperCase() + t.slice(1))],
-        section: ['Home · Ferry', 'Writing · Shore', 'Talks · Sea', 'Sites · Seattle'],
-        music: ['Off', 'Low Tide', 'Pines'],
-        waves: ['Off', 'On'],
-    };
+function bindInputs(setScene: SceneActions['setScene']) {
     for (const input of inputs) {
         const key = optionKey(input.dataset.option ?? '');
         if (key === 'volume') {
             input.oninput = () => setScene({ volume: Number(input.value) });
             continue;
         }
-        options[key].forEach((value, i) => {
-            const item = document.createElement('option');
-            item.textContent = labels[key][i];
-            item.value = String(value);
-            input.append(item);
-        });
         input.onchange = () =>
             setScene({ [key]: typeof options[key][0] === 'boolean' ? input.value === 'true' : input.value });
+    }
+}
+
+function handleKeys(event: KeyboardEvent, show: (open: boolean, mini?: boolean) => void) {
+    if (
+        event.key === 'Escape' &&
+        !controls.hidden &&
+        !settingsMenu.open &&
+        !document.querySelector('dialog[open]')
+    )
+        show(false, true);
+    if (event.ctrlKey && event.shiftKey && event.code === 'Period') {
+        event.preventDefault();
+        show(Boolean(controls.hidden));
     }
 }
 
@@ -55,13 +52,7 @@ function bind(
     $('#collapse').onclick = () => showControls(false, true);
     $('#deckReset').onclick = () => randomize(true);
     $('#deckCopy').onclick = () => copyScene(sceneLink());
-    document.addEventListener('keydown', (e) => {
-        if (e.key === 'Escape' && !controls.hidden) showControls(false, true);
-        if (e.ctrlKey && e.shiftKey && e.code === 'Period') {
-            e.preventDefault();
-            showControls(Boolean(controls.hidden));
-        }
-    });
+    document.addEventListener('keydown', (event) => handleKeys(event, showControls));
     document.addEventListener('click', (e) => {
         if (!controls.hidden && e.target instanceof Element && e.target.closest('header')) syncControls();
     });
@@ -84,16 +75,20 @@ export function connectPanel(actions: SceneActions) {
         $('#deckNotice').textContent = '';
     }
     function showControls(show: boolean, mini = false) {
+        const focused = document.activeElement;
         controls.hidden = !show;
         toggle.hidden = !mini;
         if (show) {
             if (guide.open) guide.close();
-            if (!$('#settings').hidden) $('#tune').click();
+            settingsMenu.close();
             syncControls();
+            if (focused === toggle) $('#collapse').focus({ preventScroll: true });
+        } else if (mini && controls.contains(focused)) {
+            toggle.focus({ preventScroll: true });
         }
     }
 
-    populate(actions.setScene);
+    bindInputs(actions.setScene);
     bind(actions, showControls, syncControls);
     return { showControls, syncControls };
 }

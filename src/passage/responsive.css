@@ -1,0 +1,258 @@
+@media (max-width: 820px), (max-aspect-ratio: 1/1) {
+    header {
+        padding: 17px 6vw;
+    }
+    .portrait {
+        padding: 3px;
+    }
+    .portrait img {
+        width: 42px;
+    }
+    nav {
+        gap: 4.8vw;
+        font-size: clamp(14px, 3.7vw, 18px);
+    }
+    .bio {
+        padding-top: max(104px, 14svh);
+    }
+    .bio h1 {
+        font-size: min(13.65vw, 10svh);
+        margin: 0.25em 0 0.3em;
+    }
+    .intro {
+        width: min(83vw, 29em);
+        font-size: clamp(16px, min(3.75vw, 2.3svh), 21px);
+    }
+    .social {
+        font-size: clamp(14px, 3.7vw, 19px);
+        gap: 5.5vw;
+        margin-top: 1.65svh;
+    }
+    #writing,
+    #talks,
+    #sites {
+        align-items: start;
+        padding: 100px 7vw 41svh;
+        /* Fade rows before they cover the ferry, the ledge or the pier. */
+        mask-image: linear-gradient(transparent 71px, black 98px, black 59%, transparent 64%);
+        mask-position: 0 var(--view-top, 0px);
+        mask-size: 100% 100svh;
+        mask-repeat: no-repeat;
+        /* Masking alone leaves invisible links clickable over the artwork. */
+        clip-path: inset(0 0 calc(100% - var(--view-top, 0px) - 64svh));
+    }
+    #journey section:has(:focus-visible) {
+        mask-image: none;
+        clip-path: none;
+    }
+    .library a {
+        scroll-margin-bottom: 41svh;
+    }
+    .library {
+        width: 100%;
+    }
+    .library h2,
+    #talks .library h2 {
+        font-size: clamp(44px, 10vw, 84px);
+    }
+    .row,
+    #talks .row {
+        padding: 12px 0;
+        column-gap: 0.6em;
+    }
+    .row h3,
+    #talks .row h3 {
+        font-size: clamp(17px, 4.3vw, 26px);
+    }
+    .next {
+        padding-top: 1.5em;
+    }
+    .reading {
+        font-size: 17px;
+    }
+    .scroll {
+        bottom: 2.5svh;
+        gap: 0.4em;
+        font-size: 10px;
+    }
+    #log {
+        position: static;
+        margin: clamp(6px, 1.2svh, 16px) auto 0;
+    }
+}
+@media (max-width: 820px) and (min-height: 541px), (orientation: portrait) {
+    :where(.day) #log {
+        --windows: var(--paper);
+        color: var(--ink);
+        background: #fff8e75c;
+        border-color: #0d384036;
+    }
+}
+@media (max-width: 360px) {
+    nav,
+    .social {
+        gap: 4vw;
+        font-size: 13px;
+    }
+    .intro {
+        font-size: 15px;
+        width: 88vw;
+    }
+    .bio {
+        padding-top: 92px;
+    }
+}
+@media (prefers-reduced-motion: no-preference) {
+    #home {
+        margin-bottom: 23svh;
+    }
+}
+@media (prefers-reduced-motion: reduce) {
+    * {
+        transition: none !important;
+    }
+}
+
+@media (max-height: 690px) and (min-width: 821px) {
+    :root {
+        --header-inset: 2svh;
+        --portrait-size: 44px;
+    }
+    :where(body:not(.is-reading)) nav {
+        font-size: 16px;
+    }
+    .intro {
+        font-size: 16px;
+    }
+    .social {
+        font-size: 15px;
+    }
+}
+@media (max-height: 700px) and (max-width: 820px) {
+    .bio {
+        padding-top: 86px;
+    }
+    .bio h1 {
+        font-size: min(13.2vw, 9svh);
+        margin: 0.16em 0 0.22em;
+    }
+    .intro {
+        font-size: 15px;
+    }
+}
+@media (max-height: 620px) and (orientation: portrait) {
+    .intro {
+        line-height: 1.35;
+        width: 90vw;
+    }
+    .social {
+        margin-top: 4px;
+    }
+}
+body.at-sea header {
+    background: linear-gradient(to bottom, #10132afc 9%, #10132af2 55%, #10132a00 100%);
+    padding-bottom: 36px;
+}
+body.at-sea:not(.is-reading) header {
+    padding-top: 14px;
+}
+body.at-sea:not(.is-reading) .portrait img {
+    width: 42px;
+}
+.row {
+    scroll-margin-top: 105px;
+}
+@media (max-height: 540px) and (orientation: landscape) {
+    #home {
+        min-height: 100svh;
+    }
+    header {
+        padding: 5px 4vw;
+    }
+    nav {
+        font-size: 13px;
+        gap: 24px;
+    }
+    .portrait img {
+        width: 32px;
+    }
+    .bio {
+        padding-top: 64px;
+    }
+    .bio h1 {
+        margin: 0.08em auto;
+        font-size: 10svh;
+    }
+    .intro {
+        font-size: 13px;
+        line-height: 1.3;
+        width: min(88vw, 41em);
+    }
+    .social {
+        margin-top: 0.3em;
+        font-size: 13px;
+    }
+    .scroll {
+        bottom: 1.5svh;
+        gap: 0.12em;
+        font-size: 9px;
+    }
+}
+@media (max-width: 370px) {
+    header nav {
+        gap: 3vw;
+        font-size: 13px;
+    }
+    header {
+        padding-inline: 4vw;
+    }
+}
+@media (max-width: 355px) {
+    header nav {
+        gap: 2.6vw;
+        font-size: 12.5px;
+    }
+    .portrait img {
+        width: 34px;
+    }
+    #tune,
+    #light {
+        width: 35px;
+        padding-inline: 6px;
+    }
+    .options {
+        margin-left: -2.6vw;
+    }
+}
+@media (max-width: 310px) {
+    nav > a:first-child {
+        display: none;
+    }
+}
+@media (max-height: 440px) {
+    #settings {
+        max-height: calc(100dvh - 84px);
+    }
+}
+@media (max-height: 540px) and (orientation: landscape) {
+    #log {
+        position: absolute;
+        bottom: 2svh;
+        margin: 0;
+    }
+    .scroll {
+        right: var(--edge);
+    }
+}
+@media (max-width: 740px) and (max-height: 540px) and (orientation: landscape) {
+    #log small {
+        display: none;
+    }
+}
+.day .library .row:hover {
+    color: #8a331c;
+}
+:focus-visible {
+    outline: 2px solid currentColor;
+    outline-offset: 4px;
+}

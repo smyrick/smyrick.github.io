@@ -1,15 +1,12 @@
-import { collections } from './crossing-subjects.ts';
-import { slots } from './trip.ts';
+import { draws, slots } from './crossing-subjects.ts';
 import { SeattleSky } from './sky.ts';
 import { PassageSound } from './sound.ts';
 
 const subjects = [...slots, 'cameo'] as const;
 const aliases = { boat: 'ferry', animal: 'shore' } as const;
+type DrawOptions = { [K in keyof typeof draws]: (typeof draws)[K]['ids'] };
 const options = {
-    ferry: collections.ferry.ids,
-    bird: collections.bird.ids,
-    marine: collections.marine.ids,
-    shore: collections.shore.ids,
+    ...(Object.fromEntries(slots.map((slot) => [slot, draws[slot].ids])) as DrawOptions),
     cameo: [false, true],
     time: SeattleSky.modes,
     section: ['home', 'writing', 'talks', 'sites'],

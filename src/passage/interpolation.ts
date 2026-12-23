@@ -1,4 +1,4 @@
-export const mix = (a: number, b: number, t: number) => a + (b - a) * t;
+export const mix = (start: number, end: number, t: number) => start + (end - start) * t;
 
 // Interpolate the red, green, blue and optional alpha channels separately.
 export const blend = (x: string, z: string, t: number) => {

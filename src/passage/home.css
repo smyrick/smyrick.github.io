@@ -1,0 +1,131 @@
+#journey canvas {
+    position: fixed;
+    width: 100%;
+    /* Cover the largest viewport. The camera uses the always-visible minimum. */
+    height: 100vh;
+    height: 100lvh;
+    min-height: 100svh;
+    top: 0;
+    left: 0;
+    pointer-events: none;
+}
+#journey > section {
+    position: relative;
+    min-height: 100svh;
+    display: flex;
+}
+#home {
+    min-height: max(100svh, 565px);
+    justify-content: center;
+    text-align: center;
+}
+.bio {
+    align-self: flex-start;
+    /* Allow for the fixed header, the portrait frame and a gap below it. */
+    padding-top: max(11.7svh, calc(var(--header-inset) + var(--portrait-size) + 22px));
+}
+.scroll,
+.next {
+    text-transform: uppercase;
+    letter-spacing: 0.195em;
+    color: var(--gold);
+    font-weight: 800;
+    font-size: clamp(12px, 0.93vw, 21px);
+}
+h1,
+h2,
+.reading h3 {
+    font:
+        560 4.8vw/1.08 Fraunces,
+        serif;
+    letter-spacing: -0.03em;
+    word-spacing: 0.102em;
+    font-variation-settings:
+        'opsz' 115,
+        'SOFT' 30;
+}
+.bio h1 {
+    font-size: min(8.9vw, 13.6svh);
+    margin: 0.08em 0 0.145em;
+    line-height: 1.04;
+}
+.intro {
+    width: min(30em, 72vw);
+    margin: auto;
+    font-size: clamp(17px, min(1.44vw, 2.39svh), 34px);
+    letter-spacing: -0.008em;
+    text-wrap: balance;
+}
+.social {
+    justify-content: center;
+    margin-top: clamp(8px, 1.42svh, 35px);
+    font-weight: 700;
+}
+.social > * {
+    gap: 0.53em;
+    padding: 0.5em 0;
+}
+.social svg {
+    width: 1.23em;
+}
+/* A separate boarding ticket leaves the waterline free for the scroll cue. */
+#log {
+    --windows: #202040;
+    position: absolute;
+    bottom: max(3.5svh, env(safe-area-inset-bottom));
+    left: var(--edge);
+    display: flex;
+    align-items: center;
+    gap: 8px;
+    padding: 5px 10px;
+    min-height: 44px;
+    border: 1px solid #fff4db42;
+    border-radius: 9px;
+    color: var(--paper);
+    background: #10163180;
+    text-align: left;
+    font: 560 15px/1.1 Fraunces, serif;
+    transition: border-color 0.2s;
+}
+#log:hover {
+    border-color: currentColor;
+}
+.ticket-stamp {
+    width: 24px;
+}
+#log small {
+    display: block;
+    font: 500 11px/1.2 DM, sans-serif;
+    opacity: 0.9;
+    margin-top: 2px;
+}
+.log-arrow {
+    width: 11px;
+    transition: transform 0.2s;
+}
+#log:hover .log-arrow {
+    transform: translateX(3px);
+}
+.scroll {
+    position: absolute;
+    bottom: max(1.8svh, env(safe-area-inset-bottom));
+    min-height: 44px;
+    font-size: 12px;
+    color: #ffdb9e;
+    text-shadow: 0 1px 5px #0d223a;
+    letter-spacing: 0.16em;
+    flex-direction: column;
+    justify-content: center;
+    gap: 6px;
+}
+
+.scroll:after {
+    content: '';
+    height: 6px;
+    width: 40px;
+    background: url("data:image/svg+xml,%3Csvg viewBox='0 0 40 6' xmlns='http://www.w3.org/2000/svg'%3E%3Cpath fill='none' stroke='%23ffdb9e' stroke-width='1.6' d='M0 3Q5 -1 10 3T20 3T30 3T40 3'/%3E%3C/svg%3E")
+        center/contain no-repeat;
+}
+.scroll:hover {
+    color: var(--paper);
+}

@@ -1,0 +1,60 @@
+---
+import { draws } from '../passage/crossing-subjects.ts';
+import { sceneOptions } from '../passage/scene-options.ts';
+
+const { options } = sceneOptions;
+const drawField = (slot: keyof typeof draws) => [slot, draws[slot].title, draws[slot].labels] as const;
+const fields = [
+    drawField('ferry'),
+    drawField('bird'),
+    drawField('shore'),
+    ['cameo', 'Lighthouse cameo', ['Off', 'Shane, Breann & Diva']],
+    drawField('marine'),
+    ['time', 'Light', ['Seattle time', ...options.time.slice(1).map((t) => t[0].toUpperCase() + t.slice(1))]],
+    ['section', 'View', ['Home · Ferry', 'Writing · Shore', 'Talks · Sea', 'Sites · Seattle']],
+    ['music', 'Music', ['Off', 'Low Tide', 'Pines']],
+    ['waves', 'Shore sounds', ['Off', 'On']],
+] as const;
+---
+
+<aside id="controls" aria-label="Scene controls" hidden>
+    <div class="deck-heading">
+        <h2>Scene controls</h2>
+        <button id="collapse" aria-label="Minimize scene controls" title="Minimize">
+            <svg
+                aria-hidden="true"
+                viewBox="0 0 24 24"
+                fill="none"
+                stroke="currentColor"
+                stroke-width="2"
+                stroke-linecap="round"><path d="M5 12h14"></path></svg
+            >
+        </button>
+    </div>
+    <div class="deck-options">
+        {
+            fields.map(([key, title, labels]) => (
+                <label>
+                    {title}
+                    <select data-option={key} autocomplete="off">
+                        {options[key].map((value, i) => (
+                            <option value={String(value)}>{labels[i]}</option>
+                        ))}
+                    </select>
+                </label>
+            ))
+        }
+    </div>
+    <label class="deck-level"
+        >Volume<input type="range" min="0" max="100" data-option="volume" /><output id="level"
+        ></output></label
+    >
+    <button type="button" data-resume-audio hidden>Resume audio</button>
+    <div class="deck-actions">
+        <button id="deckReset">Reset</button>
+        <button id="deckCopy">Copy scene link</button>
+    </div>
+    <input id="sceneLink" hidden aria-label="Visual scene link" readonly />
+    <p id="deckNotice" role="status"></p>
+</aside>
+<button id="controlsToggle" aria-controls="controls" aria-label="Open scene controls" hidden>Scenes</button>

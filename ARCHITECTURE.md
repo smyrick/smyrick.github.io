@@ -62,25 +62,25 @@ passage.options();
 passage.state();
 passage.set({
     boat: 'tacoma',
-    animal: 'heron',
+    animal: 'fox',
     cameo: true,
     section: 'writing',
     time: 'sunset',
 });
 passage.set({ marine: 'orcas', section: 'talks' });
-passage.set({ bird: 'eagle', section: 'sites' });
+passage.set({ bird: 'heron', section: 'sites' });
 passage.link();
 passage.randomize();
 passage.reset();
 ```
 
-[Scene options](src/passage/scene-options.ts) are shared by the picker, console and URL parser. `passage.set()` validates the entire command before changing the crossing or starting sound. Shared links pin valid visual options and ignore unknown choices and audio settings. [Browser tests](tests/scene-options.spec.ts) exercise both paths.
+[Scene options](src/passage/scene-options.ts) supply the [picker](src/components/SceneControls.astro) at build time and the console and URL parser in the browser. `passage.set()` validates the entire command before changing the crossing or starting sound. Shared links pin valid visual options and ignore unknown choices and audio settings. On restoration from the browser’s back/forward cache, the picker and the crossing use the current URL so Reset and reroll stay in effect. [Browser tests](tests/scene-options.spec.ts) exercise both paths.
 
 [The crossing](src/passage/crossing-view.ts) approaches Seattle as you scroll. The skyline grows behind the ferry at Home, the lighthouse island and shore wildlife at Writing, the marine life at Talks and [the pier](src/passage/pier.ts) at Sites. Each layer takes its position and scale from the same scroll progress. The view holds while you read a long list and retraces the route on the way back. Reduced motion goes directly to each section's view.
 
-[The entry point](src/passage/script.ts) connects the [picker](src/passage/scene-panel.ts) and [console](src/passage/scene-console.ts) to the same commands. [Navigation](src/passage/navigation.ts) switches between the crossing and the inline reader. While an article is open, the sky clock can still tint the sound without repainting the hidden canvas.
+[The entry point](src/passage/script.ts) connects the [picker](src/passage/scene-panel.ts) and [console](src/passage/scene-console.ts) to the same commands. [Navigation](src/passage/navigation.ts) switches between the crossing and the inline reader. It caches section offsets until the layout or motion preference changes. Animation frames reuse the last [scroll position](src/passage/scroll-position.ts) until the visitor scrolls, jumps or the layout changes. While an article is open, the sky clock can still tint the sound without repainting the hidden canvas.
 
-[Scene setup](src/passage/scene.ts) builds the layers once per ferry, canvas width and mobile breakpoint. A height change only updates [the canvas and camera](src/passage/scene-canvas.ts). Layer order matters because the [drawing tools](src/passage/drawing.ts) share a seeded random sequence. Day and night replay the same sequence so windows stay in place as the light changes. [Log portraits](src/passage/portraits.ts) borrow the drawing tools and restore the active canvas and wake seed afterward.
+[Scene setup](src/passage/scene.ts) builds the layers once per canvas width and mobile breakpoint. Changing ferries redraws just the day and night hulls from their original seed. A height change only updates [the canvas and camera](src/passage/scene-canvas.ts). Layer order matters because the [drawing tools](src/passage/drawing.ts) share a seeded random sequence. Day and night replay the same sequence so windows stay in place as the light changes. [Log portraits](src/passage/portraits.ts) borrow the drawing tools and restore the active canvas and wake seed afterward.
 
 For each frame, [the background](src/passage/background.ts) paints the sky, coast and water using the same sun and moon positions for the sky and its reflection. The section renderers run from back to front so overlapping subjects keep their depth during a scroll. Each receives its [cached artwork](src/passage/art-tools.ts), the current [frame and optional observer](src/passage/frame.ts).
 
@@ -95,21 +95,21 @@ Each stop gives a faint glimpse of the next animal in the distance. The renderer
 
 The [Seattle skyline](src/passage/seattle-landmarks.ts) compresses the distance from Seattle Center to Pioneer Square so the landmarks fit beside the bird. The day and night layers share the same outlines. Visual references include a [view from the Bainbridge ferry](https://github.com/AtomicMaya/atomicmaya.github.io/blob/main/src/assets/images/post/2024/2024-08-15_pnw-adventures/seattle-skyline.jpg) and building measurements for the [Pacific Science Center arches](https://github.com/alexwohlbruck/landmarks/blob/main/generators/sea-pacific-science-center.ts), [Columbia Center](https://github.com/alexwohlbruck/landmarks/blob/main/generators/sea-columbia-center.ts) and [Smith Tower](https://github.com/alexwohlbruck/landmarks/blob/main/generators/sea-smith-tower.ts).
 
-One of the birds [flying over Home](src/passage/bird-flight.ts) perches on the pier at Sites. The pier and Crossing log share [close-ups](src/passage/birds.ts) of a glaucous-winged gull, bald eagle, Canada goose or great blue heron. A heron can also appear independently in the shallows at Writing.
+One of the birds [flying over Home](src/passage/bird-flight.ts) perches on the pier at Sites. The pier and Crossing log share [close-ups](src/passage/birds.ts) of a glaucous-winged gull, bald eagle, Canada goose or great blue heron.
 
-The [subject collections](src/passage/crossing-subjects.ts) supply the picker, draw weights, portraits and log. Each trip holds a named index per collection and a separate cameo flag. Keep each collection in its original order because [saved trips](src/passage/saved-trip.ts) store these indexes. Older saves include a retired pier choice before the cameo.
+Edit the [draw configuration](src/passage/draw-config.ts) to adjust each subject's relative weight or the lighthouse cameo probability. The [draw registry](src/passage/crossing-subjects.ts) supplies the choices, labels and weighted selection for the ferry, bird, marine and shore slots. Each subject belongs to one slot. Keep the order of entries stable because [saved trips](src/passage/saved-trip.ts) store each selection by index followed by the cameo flag. The storage format reserves shore index 1 for the retired wading heron. Older saves may also include a retired pier choice before the cameo.
 
-[Ordinary visits](src/passage/crossing.ts) draw a ferry, birds, marine life and shore wildlife independently. Each draw uses relative weights and skips the previous choice. A separate draw gives Shane, Breann and Diva a 1% chance on the lighthouse ledge unless they appeared last time. `boat` and `animal` are aliases for `ferry` and `shore`. The old `?shore=friends` link still enables the cameo. Older links keep their `bird` choice and ignore `pier`. Use `passage.link()` to share exact visual choices.
+[Ordinary visits](src/passage/crossing.ts) draw a ferry, birds, marine life and shore wildlife independently. Each draw uses relative weights and skips the previous choice. A separate draw gives Shane, Breann and Diva a 1% chance on the lighthouse ledge unless they appeared last time. `boat` and `animal` are aliases for `ferry` and `shore`. The old `?shore=friends` link still enables the cameo. Older links keep their `bird` choice and ignore `pier`. Invalid shore choices such as `shore=heron` and `animal=heron` are ignored. Use `bird=heron` to select the heron. Use `passage.link()` to share exact visual choices.
 
-The ticket on Home opens the [Crossing log](src/passage/crossing-log.ts). It compares the ferry and three animal picks with other crossings and shows a separate one-in-N estimate for an exact match. Expanding the odds shows the full match percentage and each animal's chance by location. The breakdown and [wildlife gallery](src/passage/crossing-catalog.ts) share the same groups, portraits and selection markers. Each gallery opens in its own dialog. Browsing and returning to the log leaves the draw unchanged.
+The ticket on Home opens the [Crossing log](src/components/CrossingLog.astro). It compares the ferry and three animal picks with other crossings and shows a separate one-in-N estimate for an exact match. Expanding the odds shows the full match percentage and each animal's chance by location. Astro renders the breakdown and both [galleries](src/components/CrossingCatalog.astro) as inert templates. The [browser](src/passage/crossing-catalog.ts) paints each gallery on first open and updates selection markers when the crossing changes. Each gallery opens in its own dialog. Browsing and returning to the log leaves the draw unchanged.
 
-The odds use long-run frequencies, including on shared or manually selected scenes. For a weight `w` and pool total `T`, normalize `w × (T − w)` across the pool to account for skipped repeats. The first visit uses these frequencies. Multiply the three wildlife frequencies by the ferry frequency and the presence (1/101) or absence (100/101) of the cameo. Light and sound are independent of these odds.
+The odds use long-run frequencies, including on shared or manually selected scenes. For a weight `w` and pool total `T`, normalize `w × (T − w)` across the pool to account for skipped repeats. The first visit uses these frequencies. For each combination, multiply the four unnormalized rates. The same product determines its rarity rank and, divided by the sum of all products, its probability. Multiply that probability by the chance of a cameo (1/101) or its absence (100/101) for the exact match. Light and sound are independent of these odds.
 
-Round only for display. The fleet and each wildlife habitat use largest-remainder rounding to total 100% per draw. The log shows the combined percentage to two significant digits. Only a crossing with the trio on the ledge adds a fifth row. The row sparkles on opening and uses static stars with reduced motion.
+Round only for display. Each draw uses largest-remainder rounding to total 100%. The gallery headings group portraits for browsing, so the three ferry classes share one draw. The log shows the combined percentage to two significant digits. Only a crossing with the trio on the ledge adds a fifth row. The row sparkles on opening and uses static stars with reduced motion.
 
 `src/passage/ferries.ts` draws the same vessel in the scene, Crossing log and ferry gallery. The [ten names and three-letter codes](src/passage/fleet.ts) follow [WSDOT’s VesselWatch app](https://github.com/WSDOT/wsdot-ios-app/blob/042fe63b2488130d3d51c054cc4145f3706468e5/wsdot/VesselWatchViewController.swift). The [archived VesselWatch manifest](https://github.com/anstosa/ferry.fyi/blob/d28cd84399c7442a7123e82dedbc647e4da50953/client/lib/generated/vessel-assets.json) links each vessel to its WSDOT profile. The [side elevations](https://github.com/anstosa/ferry.fyi/tree/d28cd84399c7442a7123e82dedbc647e4da50953/client/static/images/vessels) share an outline within each class. Our illustrations use those class silhouettes with enlarged names and compressed size differences for readability. Cabin lights, gallery backdrops and selection weights are artistic choices independent of service assignments.
 
-Music defaults to off. The sound menu remembers the visitor's track choice, and volume starts at 18%. Verify all four views with reduced motion enabled as well.
+The [Passage header](src/layouts/Passage.astro) uses a native popover for scene and sound settings on the crossing and article pages. [The menu](src/passage/settings-menu.ts) falls back to a toggle button with explicit dismissal when the Popover API is unavailable. Escape dismisses settings before minimizing the scene controls. Music defaults to off. The sound menu remembers the visitor's track choice, and volume starts at 18%. Verify all four views with reduced motion enabled as well.
 
 ## Crossing analytics
 
@@ -119,7 +119,7 @@ Both layouts track page views, outbound clicks by host (`outbound_link_clicked`)
 
 The SDK adds an in-memory `pageview_id` to the automatic `$pageview` and every event in that document. Each draw gets a fresh `crossing_id`. Join by these IDs even if the browser queues the draw before the pageview. A direct blog visit has no crossing. One homepage visit can have several draws.
 
-All three crossing events share `pageview_id`, `crossing_id`, `crossing_key`, `source`, `rarity` and `rarity_percentile`. The key joins the stable ferry, bird, marine and shore names and the cameo flag in that order, e.g. `salish|eagle|orcas|fox|false`. Count distinct keys for combinations, or group by those five properties to include earlier draws. The 10 ferries, 4 birds, 3 marine options and 10 shore options give 1,200 combinations, or 2,400 including the cameo flag.
+All three crossing events share `pageview_id`, `crossing_id`, `crossing_key`, `source`, `rarity` and `rarity_percentile`. The key joins the stable ferry, bird, marine and shore names and the cameo flag in that order, e.g. `salish|eagle|orcas|fox|false`. Count distinct keys for combinations, or group by those five properties to include earlier draws. The 10 ferries, 4 birds, 3 marine options and 9 shore options give 1,080 combinations, or 2,160 including the cameo flag.
 
 | Event | When it counts | Additional data |
 | --- | --- | --- |
@@ -127,13 +127,13 @@ All three crossing events share `pageview_id`, `crossing_id`, `crossing_key`, `s
 | `subject_rendered` | Once per slot per draw when the main canvas paints it, including distant appearances | `slot` (ferry, bird, marine, shore or cameo), `subject` (the selected name, or `lighthouse` for the cameo) |
 | `crossing_stop_reached` | Once per stop per draw when the view comes within 10% of that stop | `stop` (home, writing, talks or sites) and all five selections |
 
-For the animal ranking, group renders in the bird, marine and shore slots by `subject` and count distinct `crossing_id` values. The sky and pier share one bird. A heron drawn in both bird and shore slots counts once in this ranking. The cameo render requires a loaded image. The log and galleries do not add renders. A canvas draw cannot establish that someone noticed the subject.
+For the animal ranking, group renders in the bird, marine and shore slots by `subject` and count distinct `crossing_id` values. The sky and pier share one bird. The cameo render requires a loaded image. The log and galleries do not add renders. A canvas draw cannot establish that someone noticed the subject.
 
 Historical `wildlife_seen` events counted stops. For equivalent data on new crossings, use `crossing_stop_reached` and read `bird` at Home and Sites, `shore` at Writing and `marine` at Talks. Historical data cannot reconstruct every painted subject.
 
 Ordinary visits use `source = random`. A link that pins any valid subject uses `shared`. Randomize and reset use `reroll`. Changing a subject manually ends observation for that draw. Reopening the log, resizing, changing light and scrolling back do not create new draws.
 
-`probability` is the unrounded chance of an exact match including the cameo flag, from 0 to 1. Its reciprocal rounds to `one_in`. Even the most common match is about 1 in 235.
+`probability` is the unrounded chance of an exact match including the cameo flag, from 0 to 1. Its reciprocal rounds to `one_in`. Even the most common match is about 1 in 236.
 
 The [log and events](src/passage/crossing-odds.ts) use the same weighted percentile. `rarity_percentile` is the percentage of random crossings whose four picks form a strictly more likely combination. Equally likely combinations share a rank. A cameo keeps that rank and takes the `cameo` label. Otherwise the unrounded rank sets the label to `exceptional` at 98 or above, `rare` at 90 or above, and `ordinary` below 90.
 

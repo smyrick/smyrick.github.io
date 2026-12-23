@@ -1,0 +1,62 @@
+---
+import { draws } from '../passage/crossing-subjects.ts';
+
+interface Portrait {
+    name: string;
+    kind?: string;
+    code?: string;
+    place?: string;
+}
+interface Section {
+    slot: keyof typeof draws;
+    title: string;
+    clue?: string;
+    kind?: string;
+}
+interface Props {
+    sections: readonly Section[];
+    size?: readonly [width: number, height: number];
+    oddsOnly?: boolean;
+}
+
+const { sections, size = [300, 200], oddsOnly } = Astro.props;
+
+function portraits({ slot, kind }: Section) {
+    const draw = draws[slot];
+    // Keep the original index when a section shows only part of a draw.
+    return draw.entries.flatMap((entry: Portrait, index) => {
+        if (kind && entry.kind !== kind) return [];
+        const detail = entry.code ?? entry.place ?? draw.title;
+        const chance = draw.label(index);
+        return [{ index, name: entry.name, caption: oddsOnly ? chance : detail + ' · ' + chance }];
+    });
+}
+---
+
+<div class="catalog">
+    <template>
+        {
+            sections.map((section) => (
+                <section aria-label={section.title}>
+                    <h3>{section.title}</h3>
+                    {section.clue && <p>{section.clue}</p>}
+                    <ul aria-label={section.title}>
+                        {portraits(section).map(({ index, name, caption }) => (
+                            <li data-group={section.slot} data-index={index}>
+                                <canvas
+                                    width={size[0]}
+                                    height={size[1]}
+                                    class={section.slot}
+                                    aria-hidden="true"
+                                />
+                                {name}
+                                <small>{caption}</small>
+                                <span>Yours</span>
+                            </li>
+                        ))}
+                    </ul>
+                </section>
+            ))
+        }
+    </template>
+</div>

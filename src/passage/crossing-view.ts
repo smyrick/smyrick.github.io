@@ -1,4 +1,5 @@
 import { ease } from './easing.ts';
+import { mix } from './interpolation.ts';
 
 interface Viewport {
     width: number;
@@ -15,8 +16,6 @@ interface Frame extends Viewport {
     scale: number;
     progress: number;
 }
-
-const mix = (start: number, end: number, t: number) => start + (end - start) * t;
 
 // Each stop frames a nearer part of the same crossing. Derive the entire
 // view from scroll position so reversing or jumping to a section retraces it.

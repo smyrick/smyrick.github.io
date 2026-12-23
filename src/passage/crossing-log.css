@@ -1,0 +1,461 @@
+#guide,
+.collection {
+    --sheet: #fff8e7;
+    --line: #1746492b;
+    --muted: #49615e;
+    --stub: #f5e9ca;
+    width: min(446px, 94vw);
+    max-width: none;
+    max-height: 94dvh;
+    padding: 0;
+    border: 0;
+    border-radius: 18px;
+    background: var(--sheet);
+    color: #123b42;
+    box-shadow: 0 20px 80px #030f2966;
+}
+#guide[open],
+.collection[open] {
+    display: flex;
+    flex-direction: column;
+}
+html:not(.day) :is(#guide, .collection) {
+    --sheet: #1c2040;
+    --line: #ffedc833;
+    --muted: #c4c8db;
+    --stub: #2b2c50;
+    background: var(--sheet);
+    color: var(--paper);
+}
+:is(#guide, .collection)::backdrop {
+    background: #0810279e;
+    backdrop-filter: blur(5px);
+}
+.log-heading {
+    position: relative;
+    padding: 15px 42px;
+}
+.log-heading h2 {
+    /* Announce the title on open. Tab moves to Close or Back. */
+    outline: none;
+    font-size: clamp(24px, 6.6vw, 30px);
+    text-align: center;
+    word-spacing: normal;
+}
+#dismiss {
+    position: absolute;
+    right: 7px;
+    top: 50%;
+    transform: translateY(-50%);
+    display: grid;
+    place-items: center;
+    width: 44px;
+    height: 44px;
+    border-radius: 50%;
+}
+#dismiss svg {
+    width: 28px;
+    padding: 4px;
+    border-radius: 50%;
+    background: var(--line);
+}
+.log-heading button:focus {
+    outline: 2px solid currentColor;
+    outline-offset: -2px;
+}
+#dismiss:focus {
+    outline-offset: -6px;
+}
+.log-body,
+.collection .catalog {
+    overflow-y: auto;
+    overscroll-behavior: contain;
+    scrollbar-width: thin;
+}
+.log-heading,
+.log-links {
+    flex: none;
+}
+#vesselArt {
+    display: block;
+    width: 100%;
+}
+.manifest {
+    padding: 0 clamp(16px, 5vw, 26px) 6px;
+}
+.sighting {
+    display: flex;
+    align-items: center;
+    gap: clamp(9px, 3vw, 16px);
+    padding-block: 10px;
+}
+.sighting + .sighting {
+    border-top: 1px solid var(--line);
+}
+.sighting canvas {
+    width: clamp(58px, 16.5vw, 78px);
+    padding: 3px;
+    border-radius: 9px;
+    background: #e2ebd5;
+    flex: none;
+}
+#ferryArt {
+    padding: 0;
+}
+#birdArt,
+.catalog .bird {
+    background: linear-gradient(#afdae5, #ffe6bd);
+}
+#marineArt,
+.catalog .marine {
+    background: linear-gradient(#d5e8e1 44%, #8fc2c5);
+}
+#guide h3 {
+    font: 580 clamp(16px, 4.4vw, 20px)/1.14 Fraunces, serif;
+    letter-spacing: -0.018em;
+    text-wrap: balance;
+}
+.sighting p {
+    font-size: 10px;
+    letter-spacing: 0.14em;
+    text-transform: uppercase;
+    font-weight: 800;
+    color: var(--muted);
+    margin-bottom: 2px;
+}
+#cameoEntry {
+    --gold: #ffdb8d;
+    --muted: var(--gold);
+    position: relative;
+    isolation: isolate;
+    overflow: hidden;
+    margin: 2px -8px 8px;
+    padding: 9px clamp(11px, 3vw, 18px) 9px 10px;
+    gap: clamp(8px, 2vw, 14px);
+    border: 1px solid #e7b96a;
+    border-radius: 12px;
+    background:
+        radial-gradient(ellipse 44% 185% at 13% 112%, #ffbb70 6%, #bc6273 39%, transparent 69%),
+        linear-gradient(120deg, #493b70, #29264f 54%, #122f45);
+    color: var(--paper);
+}
+#cameoArt {
+    width: clamp(78px, 21vw, 98px);
+    padding: 0;
+    background: transparent;
+}
+#guide #cameoName {
+    font-size: clamp(16px, 4.4vw, 19px);
+}
+.sparkles,
+#cameoEntry::before {
+    position: absolute;
+    inset: 0;
+    pointer-events: none;
+}
+.sparkles {
+    filter: drop-shadow(0 0 4px #ffcd6c);
+}
+.sparkles i {
+    position: absolute;
+    width: 12px;
+    aspect-ratio: 1;
+    background: #fff1bf;
+    clip-path: polygon(50% 0, 60% 38%, 100% 50%, 60% 62%, 50% 100%, 40% 62%, 0 50%, 40% 38%);
+    transform: scale(0.6);
+}
+.sparkles i:nth-child(1) { left: 1%; top: 8%; --delay: 0s; }
+.sparkles i:nth-child(2) { left: 24%; top: 4%; --delay: 0.22s; }
+.sparkles i:nth-child(3) { left: 28%; bottom: 4%; --delay: 0.46s; }
+.sparkles i:nth-child(4) { right: 21%; top: 3%; --delay: 0.62s; }
+.sparkles i:nth-child(5) { right: 3%; top: 7%; --delay: 0.76s; }
+.sparkles i:nth-child(6) { right: 9%; bottom: 6%; --delay: 0.97s; }
+@media (prefers-reduced-motion: no-preference) {
+    #guide[open] #cameoEntry::before {
+        content: '';
+        z-index: -1;
+        background: linear-gradient(115deg, transparent 35%, #ffeca635, transparent 65%);
+        animation: sighting-glint 1.6s ease-in-out both;
+    }
+    #guide[open] .sparkles i {
+        animation: sighting-sparkle 1.15s ease-in-out var(--delay) both;
+    }
+}
+@keyframes sighting-glint {
+    from { transform: translateX(-100%); }
+    to { transform: translateX(100%); }
+}
+@keyframes sighting-sparkle {
+    0% { opacity: 0; transform: translateY(4px) scale(0) rotate(-45deg); }
+    40% { opacity: 1; transform: scale(1.35); }
+    100% { opacity: 0.8; transform: scale(0.6) rotate(90deg); }
+}
+.log-stub {
+    text-align: center;
+    background: var(--stub);
+    padding: 15px 12px 3px;
+    border-top: 2px dashed var(--line);
+}
+#guide #rarity {
+    color: var(--gold);
+    font-size: 18px;
+}
+#rarity::before,
+#rarity::after {
+    content: '';
+    display: inline-block;
+    width: 0.8em;
+    height: 0.8em;
+    margin-inline: 0.55em;
+    clip-path: polygon(50% 0, 62% 38%, 100% 50%, 62% 62%, 50% 100%, 38% 62%, 0 50%, 38% 38%);
+    background: currentColor;
+}
+#oddsGuide summary {
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    gap: 10px;
+    width: fit-content;
+    min-height: 44px;
+    margin: auto;
+    list-style: none;
+    cursor: pointer;
+    font: 560 clamp(18px, 5.4vw, 24px)/1.2 Fraunces, serif;
+    letter-spacing: -0.02em;
+}
+#oddsGuide summary::-webkit-details-marker {
+    display: none;
+}
+#rarityComparison {
+    margin-top: 5px;
+    font: 500 14px/1.3 DM, sans-serif;
+}
+.odds-label {
+    color: var(--muted);
+    font: 600 13px/1.2 DM, sans-serif;
+    letter-spacing: 0;
+}
+#oddsGuide svg {
+    width: 18px;
+    color: var(--muted);
+}
+#oddsGuide summary:hover,
+#oddsGuide[open] svg {
+    color: var(--gold);
+}
+#oddsGuide p {
+    text-align: left;
+    padding: 0 10px 10px;
+    font-size: 14px;
+    line-height: 1.45;
+}
+.log-links {
+    display: flex;
+    gap: 10px;
+    padding: 10px clamp(10px, 4vw, 20px) 16px;
+    background: var(--stub);
+}
+.log-links button {
+    flex: 1;
+    border: 1px solid var(--line);
+    border-radius: 9px;
+    font-weight: 700;
+    font-size: 15px;
+    min-height: 46px;
+    background: var(--sheet);
+}
+.log-links button:hover {
+    border-color: currentColor;
+}
+.log-links button::after,
+.collection button::before {
+    content: '';
+    display: inline-block;
+    margin: 0 0 1px 8px;
+    width: 7px;
+    height: 7px;
+    transform: rotate(45deg);
+    border: solid var(--gold);
+    border-width: 2px 2px 0 0;
+}
+.collection {
+    width: min(820px, 94vw);
+}
+.collection .log-heading {
+    border-bottom: 1px solid var(--line);
+}
+.collection button {
+    position: absolute;
+    top: 50%;
+    transform: translateY(-50%);
+    left: 10px;
+    min-height: 44px;
+    padding: 0 8px;
+    font-size: 15px;
+    font-weight: 700;
+}
+.collection button::before {
+    transform: rotate(-135deg);
+    margin: 0 5px 1px 0;
+}
+.catalog {
+    padding: 0 clamp(16px, 4vw, 24px) 22px;
+}
+.catalog h3 {
+    padding: 18px 0 12px;
+    color: var(--gold);
+    font: 600 21px/1.15 Fraunces, serif;
+}
+:is(#wildlifeGuide, #oddsGuide) .catalog h3 {
+    position: sticky;
+    top: 0;
+    z-index: 1;
+    /* Cover the outline around this crossing's pick as it scrolls past. */
+    margin-inline: -5px;
+    padding-inline: 5px;
+    background: var(--sheet);
+}
+.catalog p {
+    color: var(--muted);
+    margin: -5px 0 14px;
+    font-size: 14px;
+    line-height: 1.4;
+}
+.catalog ul {
+    display: grid;
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: 16px 14px;
+    margin: 0;
+    padding: 0;
+    list-style: none;
+}
+.catalog section + section {
+    margin-top: 18px;
+    border-top: 1px dashed var(--line);
+}
+.catalog li {
+    position: relative;
+    font: 600 17px/1.15 Fraunces, serif;
+    text-wrap: balance;
+}
+.catalog small {
+    display: block;
+    margin-top: 4px;
+    color: var(--muted);
+    font: 550 13px/1.3 DM, sans-serif;
+}
+.catalog canvas {
+    display: block;
+    width: 100%;
+    background: #e0e9de;
+    border-radius: 10px;
+    margin-bottom: 8px;
+}
+.catalog canvas:not(.ferry) {
+    padding: 5%;
+}
+.catalog [aria-current='true'] canvas {
+    outline: 2px solid var(--gold);
+    outline-offset: 2px;
+}
+.catalog li span {
+    position: absolute;
+    top: 6px;
+    left: 6px;
+    border-radius: 5px;
+    padding: 3px 7px;
+    font: 750 12px/1.25 DM, sans-serif;
+    background: #103c43;
+    color: #fff4db;
+}
+@media (min-width: 740px) {
+    :where(#wildlifeGuide) .catalog ul {
+        grid-template-columns: repeat(4, minmax(0, 1fr));
+    }
+    .catalog ul:has(> li:nth-child(3):last-child) {
+        grid-template-columns: repeat(3, minmax(0, 1fr));
+    }
+}
+@media (max-width: 589px) {
+    #fleetGuide ul {
+        grid-template-columns: minmax(0, 1fr);
+    }
+}
+#oddsGuide .catalog {
+    --sheet: var(--stub);
+    text-align: left;
+    padding: 0 10px 12px;
+}
+#oddsGuide .catalog h3 {
+    padding-block: 10px;
+}
+#oddsGuide section + section {
+    margin-top: 12px;
+}
+#oddsGuide ul {
+    display: block;
+}
+#oddsGuide li {
+    display: grid;
+    grid-template-columns: 46px minmax(0, 1fr) auto 34px;
+    gap: 8px;
+    align-items: center;
+    padding-block: 5px;
+    font: 600 14px/1.25 DM, sans-serif;
+    text-wrap: pretty;
+}
+#oddsGuide canvas {
+    border-radius: 6px;
+    margin: 0;
+}
+#oddsGuide li span {
+    position: static;
+    grid-area: 1 / 3;
+}
+#oddsGuide small {
+    grid-area: 1 / 4;
+    margin: 0;
+    font: 700 14px/1.25 DM, sans-serif;
+    font-variant-numeric: tabular-nums;
+    text-align: right;
+}
+
+@media (max-height: 740px) {
+    .log-heading {
+        padding-block: 11px;
+    }
+    .sighting {
+        padding-block: 7px;
+    }
+    .sighting canvas {
+        width: 60px;
+    }
+    #vesselArt {
+        max-height: 18svh;
+        object-fit: cover;
+    }
+    .log-stub {
+        padding-top: 10px;
+    }
+    .log-links {
+        padding-block: 6px 10px;
+    }
+}
+@media (max-height: 620px) {
+    .sighting {
+        padding-block: 5px;
+    }
+    .sighting p {
+        font-size: 9px;
+    }
+    #vesselArt {
+        max-height: 16svh;
+    }
+    /* Keep the full log in view on short screens with the extra sighting. */
+    #guide:has(#cameoEntry) #vesselArt {
+        display: none;
+    }
+}
+html:has(dialog[open]) {
+    overflow: hidden;
+}

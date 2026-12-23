@@ -2,6 +2,7 @@ import { calculate, format } from './sky-events.ts';
 import { element as get } from './elements.ts';
 import { SkyCycle } from './sky-cycle.ts';
 import { readSetting, remember } from './preferences.ts';
+import { settingsMenu } from './settings-menu.ts';
 
 // Local Seattle ephemeris. These illustrated stops deliberately compress the twilight hours.
 const clock = format({ hour: 'numeric', minute: '2-digit', timeZoneName: 'short' });
@@ -16,43 +17,8 @@ const preset: Record<string, number> = {
     sunrise: 1.64,
 };
 
-function menu(reduce: MediaQueryList) {
-    const settings = get('#settings');
-    const trigger = get('#tune');
-    function open(show: boolean) {
-        settings.hidden = !show;
-        trigger.setAttribute('aria-expanded', String(show));
-        if (show && !reduce.matches)
-            settings.animate(
-                [
-                    { opacity: 0, transform: 'translateY(-7px)' },
-                    { opacity: 1, transform: 'none' },
-                ],
-                { duration: 190, easing: 'ease-out' }
-            );
-    }
-    trigger.onclick = () => open(Boolean(settings.hidden));
-    function closeOutside(event: Event) {
-        if (event.target instanceof Element && !event.target.closest('.options') && !settings.hidden)
-            open(false);
-    }
-    document.addEventListener('pointerdown', closeOutside);
-    document.addEventListener('focusin', closeOutside);
-    document.addEventListener('keydown', (e) => {
-        if (e.key === 'Escape' && !settings.hidden) {
-            open(false);
-            trigger.focus({ preventScroll: true });
-        }
-    });
-
-    return () => {
-        open(false);
-        trigger.focus({ preventScroll: true });
-    };
-}
-
-function controls(cycle: SkyCycle, reduce: MediaQueryList, select: (which: string) => void) {
-    const close = menu(reduce);
+function controls(cycle: SkyCycle, select: (which: string) => void) {
+    settingsMenu.bind();
     const light = get('#light');
     const sync = get('#sync');
     const buttons = [...document.querySelectorAll<HTMLButtonElement>('#settings [data-scene]')];
@@ -60,7 +26,8 @@ function controls(cycle: SkyCycle, reduce: MediaQueryList, select: (which: strin
     for (const button of buttons)
         button.onclick = () => {
             select(button.dataset.scene!);
-            close();
+            settingsMenu.close();
+            get('#tune').focus({ preventScroll: true });
         };
     function reflect(mode: string) {
         const label = 'Switch to ' + cycle.toggle;
@@ -116,7 +83,7 @@ function connect(redraw: () => void, reduce: MediaQueryList) {
     let live = calculate(new Date()).phase;
     const cycle = new SkyCycle(preset[mode] ?? live);
     const colors = theme(cycle);
-    const { buttons, reflect } = controls(cycle, reduce, select);
+    const { buttons, reflect } = controls(cycle, select);
     function select(which: string, persist = true, instant = false) {
         mode = which;
         if (persist) remember('sky', mode);

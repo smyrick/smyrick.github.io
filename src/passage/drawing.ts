@@ -2,7 +2,13 @@ import type { ArtTools, Stamp } from './art-tools.ts';
 import type { Palette } from './seattle-landmarks.ts';
 import { palettes } from './palette.ts';
 import { context } from './elements.ts';
+import { mix } from './interpolation.ts';
+
 type Bounds = Parameters<ArtTools['rect']>[1];
+
+function asPath(path: string | Path2D) {
+    return typeof path === 'string' ? new Path2D(path) : path;
+}
 
 export class Drawing implements ArtTools {
     ctx: CanvasRenderingContext2D;
@@ -17,7 +23,7 @@ export class Drawing implements ArtTools {
     // Each draw uses the same order of random values. Keep gallery draws out of this stream.
     rand = (a = 0, b = 1) => {
         this.seed = (Math.imul(1664525, this.seed) + 1013904223) >>> 0;
-        return a + (b - a) * (this.seed / 4294967296);
+        return mix(a, b, this.seed / 4294967296);
     };
     scatter = (count: number, fn: (i: number) => void) => {
         for (let i = 0; i < count; i++) fn(i);
@@ -32,14 +38,14 @@ export class Drawing implements ArtTools {
         colors.forEach((color, i) => g.addColorStop(i / (colors.length - 1), color));
         return g;
     };
-    fill: ArtTools['fill'] = (color, d) => {
+    fill: ArtTools['fill'] = (color, path) => {
         this.ctx.fillStyle = color;
-        this.ctx.fill(typeof d === 'string' ? new Path2D(d) : d);
+        this.ctx.fill(asPath(path));
     };
-    line: ArtTools['line'] = (color, d, w = 1) => {
+    line: ArtTools['line'] = (color, path, width = 1) => {
         this.ctx.strokeStyle = color;
-        this.ctx.lineWidth = w;
-        this.ctx.stroke(typeof d === 'string' ? new Path2D(d) : d);
+        this.ctx.lineWidth = width;
+        this.ctx.stroke(asPath(path));
     };
 
     rect: ArtTools['rect'] = (color, [x, y, w, h]) => {
@@ -72,6 +78,12 @@ export class Drawing implements ArtTools {
         g.addColorStop(1, color.slice(0, 7) + '00');
         this.rect(g, [x - r, y - r, 2 * r, 2 * r]);
     };
+
+    // Repaint one cached layer later with the same random values it used at setup.
+    replayFromHere() {
+        const seed = this.seed;
+        return (paint: () => void) => this.withSeed(seed, paint);
+    }
 
     // Log entries may be opened in any order. Their waves must be reproducible
     // without advancing the scene's random stream.

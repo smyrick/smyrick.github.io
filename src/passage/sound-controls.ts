@@ -42,6 +42,8 @@ export class SoundControls {
             };
         this.waves.onclick = actions.waves;
         this.level.oninput = actions.volume;
+        // Back can restore the slider without firing an input event.
+        window.addEventListener('pageshow', actions.volume);
     }
 
     reflect(track: Track, surf: boolean) {

@@ -1,47 +1,44 @@
-import { Shore } from './shore.ts';
-
+import { perchedHeron } from './perched-heron.ts';
 import type { Brushes } from './wildlife-brushes.ts';
 
 // Keep the flight order stable for saved crossings. The log and pier share
 // these close-ups, with the feet at (0, 0) on top of the piling.
-export const birds = (
-    [
-        {
-            id: 'gulls',
-            name: 'Glaucous-winged gulls',
-            label: 'Gulls',
-            weight: 54,
-            width: 114,
-            height: 66,
-            scale: 1.92,
-            paint: gull,
-        },
-        {
-            id: 'eagle',
-            name: 'Bald eagle',
-            weight: 16,
-            width: 112,
-            height: 98,
-            scale: 1.86,
-            paint: eagle,
-        },
-        {
-            id: 'geese',
-            name: 'Canada geese',
-            weight: 30,
-            width: 118,
-            height: 94,
-            scale: 1.72,
-            paint: goose,
-        },
-        {
-            ...Shore.wildlife.find((animal) => animal.id === 'heron')!,
-            label: 'Heron',
-            scale: 2.12,
-            paint: Shore.perchedHeron,
-        },
-    ] as const
-).map((bird) => ({ ...bird, place: 'Sky & pier' }));
+export const birds = [
+    {
+        id: 'gulls',
+        name: 'Glaucous-winged gulls',
+        label: 'Gulls',
+        width: 114,
+        height: 66,
+        scale: 1.92,
+        paint: gull,
+    },
+    {
+        id: 'eagle',
+        name: 'Bald eagle',
+        width: 112,
+        height: 98,
+        scale: 1.86,
+        paint: eagle,
+    },
+    {
+        id: 'geese',
+        name: 'Canada geese',
+        width: 118,
+        height: 94,
+        scale: 1.72,
+        paint: goose,
+    },
+    {
+        id: 'heron',
+        name: 'Great blue heron',
+        label: 'Heron',
+        width: 86,
+        height: 87,
+        scale: 2.12,
+        paint: perchedHeron,
+    },
+] as const;
 
 function gull({ fill, dot, turn, eye, sway, pale }: Brushes) {
     // Pink legs and a pale grey mantle that continues to the wingtips.
