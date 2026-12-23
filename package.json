@@ -41,6 +41,12 @@
     "suncalc": "2.1.4",
     "tailwindcss": "^4.3.5"
   },
+  "overrides": {
+    "svgo@4.1.0": {
+      "css-select": "7.0.0",
+      "css-what": "8.1.0"
+    }
+  },
   "devDependencies": {
     "@astrojs/check": "0.9.12",
     "@eslint/js": "10.0.1",

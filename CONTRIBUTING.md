@@ -2,6 +2,8 @@
 
 Follow the [quick start](README.md#quick-start) to install dependencies and start Astro. See the [command reference](README.md#commands) for individual checks.
 
+SVGO 4.1.0 requests older selector packages. The scoped npm overrides select patched versions of `css-what` and `css-select` so npm can also install a patched `domutils`. When updating SVGO, remove the overrides once its own dependency ranges pass `npm audit`.
+
 ## TypeScript
 
 Write source modules, configuration scripts and tests as TypeScript ES modules (`.ts`). Include the file extension on relative imports, for example `import { site } from '../site.ts'`. Use `import type` for types. Node 26 runs `.test.ts` files directly. Playwright discovers `.spec.ts` files. The [file policy](scripts/file-policy.ts) rejects JavaScript and CommonJS modules before linting.
