@@ -4,8 +4,7 @@ import { drawWeights } from './draw-config.ts';
 import { fleet } from './fleet.ts';
 import { shoreAnimals } from './shore-animals.ts';
 
-// Entry order is part of the saved trip format. The picker uses a shorter
-// label where the name in the log would be too long.
+// The picker uses a shorter label where the name in the log would be too long.
 const marine = [
     { id: 'orcas', name: 'Orca pair', label: 'Orcas' },
     { id: 'seals', name: 'Harbor seals', label: 'Harbor seals' },

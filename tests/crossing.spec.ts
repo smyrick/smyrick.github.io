@@ -106,9 +106,9 @@ test('one bird flies at Home, perches at Talks and Sites and skips a repeat', as
     expect(new URL(page.url()).searchParams.has('pier')).toBe(false);
     await page.reload();
     await page.waitForFunction(() => window.passage?.bird());
-    expect(await page.evaluate(() => window.passage.bird())).not.toBe(
-        next.bird
-    );
+    const reloaded = await page.evaluate(() => window.passage.state());
+    for (const slot of ['ferry', 'bird', 'marine', 'shore'] as const)
+        expect(reloaded[slot]).not.toBe(next[slot]);
     expect(await page.pageErrors()).toEqual([]);
 });
 

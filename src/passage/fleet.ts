@@ -13,7 +13,7 @@ export const classes = {
     },
 };
 
-// Keep the saved trip order and WSDOT VesselWatch abbreviations.
+// Codes follow WSDOT VesselWatch abbreviations.
 const vessels = [
     { name: 'Tacoma', kind: 'Jumbo Mark II', code: 'TAC' },
     { name: 'Wenatchee', kind: 'Jumbo Mark II', code: 'WEN' },

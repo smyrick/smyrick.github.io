@@ -4,22 +4,11 @@ import { observeCrossing } from './crossing-analytics.ts';
 import { createCrossingOdds } from './crossing-odds.ts';
 import { cameoRate } from './draw-config.ts';
 import { readSetting, remember } from './preferences.ts';
-import { decodeTrip, encodeTrip } from './saved-trip.ts';
+import { decodeTrip, resolvePicks } from './trip-ids.ts';
 import { drawTrip, type Trip } from './trip.ts';
 
 type Source = 'reroll' | 'shared' | 'random';
 const crossingOdds = createCrossingOdds(draws, cameoRate);
-
-function selectSubjects(patch: ScenePatch, current: Trip): Trip {
-    const next = { ...current, cameo: patch.cameo ?? current.cameo };
-    for (const slot of slots) {
-        const id = patch[slot];
-        if (id === undefined) continue;
-        const ids: readonly string[] = draws[slot].ids;
-        next[slot] = ids.indexOf(id);
-    }
-    return next;
-}
 
 export class Crossing {
     readonly trip: Trip;
@@ -50,15 +39,15 @@ export class Crossing {
 
     static draw(source: Source, patch: ScenePatch = {}, previous?: Crossing) {
         const last = previous?.trip ?? decodeTrip(readSetting('trip'));
-        const trip = selectSubjects(patch, drawTrip(draws, last, cameoRate));
+        const trip = { ...drawTrip(draws, last, cameoRate), ...resolvePicks(patch) };
         const crossing = new Crossing(trip, source);
-        remember('trip', encodeTrip(trip));
+        remember('trip', JSON.stringify(crossing.picks));
         return crossing;
     }
 
     // Manual edits end observation. Time and sound changes keep the current draw.
     withSubjects(patch: ScenePatch) {
-        const next = selectSubjects(patch, this.trip);
+        const next = { ...this.trip, ...resolvePicks(patch) };
         if (next.cameo === this.cameo && slots.every((slot) => next[slot] === this.trip[slot])) return this;
         return new Crossing(next);
     }
