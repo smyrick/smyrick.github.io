@@ -39,7 +39,7 @@ async function checkExactPercentage(page: Page) {
     await expect(percent).toBeHidden();
     await page.locator('#oddsGuide summary').click();
     await expect(percent).toBeVisible();
-    await expect(percent).toHaveText('0.43%');
+    await expect(percent).toHaveText('0.42%');
 }
 
 test('the log separates weighted rarity from exact odds when the scene changes', async ({
@@ -48,14 +48,13 @@ test('the log separates weighted rarity from exact odds when the scene changes',
 }) => {
     const origin = await localSite(page, baseURL);
     await page.goto(
-        origin +
-            '/?ferry=tacoma&bird=gulls&marine=seals&shore=heron&cameo=false'
+        origin + '/?ferry=tacoma&bird=gulls&marine=seals&shore=deer&cameo=false'
     );
     const [draw] = await eventsAt(page, 'home');
     expect(draw.data).toMatchObject({
         rarity: 'ordinary',
         rarity_percentile: 0,
-        one_in: 235,
+        one_in: 236,
     });
     await page.locator('#log').click();
     const title = page.locator('#rarity');
@@ -63,7 +62,7 @@ test('the log separates weighted rarity from exact odds when the scene changes',
     const exact = page.locator('#crossingOdds');
     await expect(title).toHaveText('Nice catch!');
     await expect(comparison).toHaveText('One of our most common crossings.');
-    await expect(exact).toHaveText('1 in 235');
+    await expect(exact).toHaveText('1 in 236');
     await checkExactPercentage(page);
     await page.evaluate(() =>
         window.passage.set({
@@ -74,12 +73,12 @@ test('the log separates weighted rarity from exact odds when the scene changes',
         })
     );
     await expect(title).toHaveText('An exceptionally rare find!');
-    await expect(comparison).toHaveText('Rarer than 99.2% of crossings.');
-    await expect(exact).toHaveText('1 in 6,322');
+    await expect(comparison).toHaveText('Rarer than 99% of crossings.');
+    await expect(exact).toHaveText('1 in 5,094');
     await page.evaluate(() => window.passage.set({ cameo: true }));
     await expect(title).toHaveText('You found us!');
     await expect(comparison).toHaveText('We appear on about 1% of crossings.');
-    await expect(exact).toHaveText('1 in 632,235');
+    await expect(exact).toHaveText('1 in 509,410');
 });
 
 test('a missing cameo image counts as drawn but never rendered', async ({
@@ -101,7 +100,7 @@ test('a missing cameo image counts as drawn but never rendered', async ({
     ).toEqual(['bird', 'ferry', 'marine', 'shore']);
 });
 
-test('a hidden tab waits for the scene and counts both heron slots once', async ({
+test('a hidden tab waits for the scene and counts a legacy double heron once', async ({
     page,
     baseURL,
 }) => {
@@ -126,7 +125,8 @@ test('a hidden tab waits for the scene and counts both heron slots once', async 
     await page.evaluate(() => window.passage.section('sites'));
     const events = await eventsAt(page, 'sites');
     const herons = events.filter((e) => e.data.subject === 'heron');
-    expect(herons.map((e) => e.data.slot).sort()).toEqual(['bird', 'shore']);
-    expect(herons[0].data.crossing_id).toBe(herons[1].data.crossing_id);
+    expect(herons.map((e) => e.data.slot)).toEqual(['bird']);
+    const shore = events.find((e) => e.data.slot === 'shore');
+    expect(shore?.data.crossing_id).toBe(herons[0].data.crossing_id);
     expect(events.filter((e) => e.name === 'crossing')).toHaveLength(1);
 });

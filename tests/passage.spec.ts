@@ -117,8 +117,8 @@ test('the log paints the cameo only when drawn', async ({ page }, info) => {
     await expect(page.locator('#cameoName')).toHaveText(
         'Shane, Breann and Diva'
     );
-    await expect(page.locator('#fullPercent')).toHaveText('0.00051%');
-    await expect(page.locator('#crossingOdds')).toHaveText('1 in 194,293');
+    await expect(page.locator('#fullPercent')).toHaveText('0.00062%');
+    await expect(page.locator('#crossingOdds')).toHaveText('1 in 161,057');
     await expect.poll(() => portraitsPainted(page)).toBe(true);
     await page.screenshot({ path: info.outputPath('crossing-log.png') });
     await page.evaluate(() => window.passage.cameo(false));

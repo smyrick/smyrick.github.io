@@ -26,6 +26,27 @@ test('shared links accept old names and pin visuals without changing audio', asy
     ]);
 });
 
+test('invalid shore links leave both the shore and sky draws unpinned', async ({
+    page,
+}) => {
+    // The previous heron and fox cannot repeat unless a link forces them.
+    await page.addInitScript(() =>
+        localStorage.setItem('passage.trip', '0,3,1,0,0')
+    );
+    for (const params of ['shore=heron', 'animal=heron', 'shore=unknown']) {
+        await page.goto('/?' + params);
+        await page.waitForFunction(() => window.passage?.bird());
+        const link = new URL(await page.evaluate(() => window.passage.link()));
+        expect(link.searchParams.get('bird')).not.toBe('heron');
+        expect(link.searchParams.get('shore')).not.toBe('fox');
+        const choices = await page.evaluate(
+            () => window.passage.options().shore
+        );
+        expect(choices).not.toContain('heron');
+        expect(choices).toContain(link.searchParams.get('shore'));
+    }
+});
+
 test('a cached page restores the current link and refreshes the visible picker after reset', async ({
     page,
 }) => {
@@ -77,6 +98,11 @@ test('an invalid command leaves every option unchanged', async ({ page }) => {
     await page.waitForFunction(() => window.passage?.time() === 'day');
     const before = await page.evaluate(() => window.passage.state());
     expect(before.cameo).toBe(false);
+    await expect(
+        page.evaluate(() =>
+            window.passage.set({ bird: 'heron', shore: 'heron' })
+        )
+    ).rejects.toThrow('Invalid shore');
     await expect(
         page.evaluate(() => window.passage.set({ boat: 'tacoma', volume: 101 }))
     ).rejects.toThrow('Invalid volume');

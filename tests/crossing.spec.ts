@@ -130,8 +130,8 @@ test('the shared bird appears once in the log, guide, odds and scene link', asyn
     await expect(page.locator('#pierEntry')).toHaveCount(0);
     await expect(page.locator('#birdLabel')).toHaveText('Sky & pier');
     await expect(page.locator('#birdName')).toHaveText('Bald eagle');
-    await expect(page.locator('#fullPercent')).toHaveText('0.051%');
-    await expect(page.locator('#crossingOdds')).toHaveText('1 in 1,943');
+    await expect(page.locator('#fullPercent')).toHaveText('0.062%');
+    await expect(page.locator('#crossingOdds')).toHaveText('1 in 1,611');
     await page.locator('[aria-controls="wildlifeGuide"]').click();
     const selected = page.locator('#wildlifeGuide [aria-current="true"]');
     await expect(selected).toHaveCount(3);

@@ -1,5 +1,5 @@
 // Relative weights within each group. Skipping the last pick changes the
-// long-run percentages shown in the log. The two heron draws are independent.
+// long-run percentages shown in the log.
 export const drawWeights = {
     ferry: {
         tacoma: 17,
@@ -26,7 +26,6 @@ export const drawWeights = {
     },
     shore: {
         fox: 13,
-        heron: 19,
         bear: 6,
         puffin: 5,
         otter: 14,

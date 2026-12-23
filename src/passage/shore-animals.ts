@@ -1,9 +1,6 @@
 import { shoreBirds } from './shore-birds.ts';
 import { mammals } from './shore-mammals.ts';
 
-// The shore and pier portraits share dimensions but have independent draws and poses.
-export const heron = { id: 'heron', name: 'Great blue heron', width: 86, height: 87 } as const;
-
 // Local coordinates are relative to the foot of the lighthouse. Keep the
 // wildlife on the same moving plane as the island, with a habitat per species.
 const profiles = [
@@ -16,13 +13,6 @@ const profiles = [
         scale: 0.54,
         width: 120,
         height: 62,
-    },
-    {
-        ...heron,
-        place: 'Wading in the shallows',
-        x: -102,
-        y: 9,
-        scale: 0.78,
     },
     {
         id: 'bear',

@@ -29,7 +29,7 @@ function habitatScale(id: Animal['id'], withPeople: boolean) {
     // When hikers are present the two groups share an obvious scale reference.
 
     if (!withPeople) return 1.36;
-    return ['bear', 'deer', 'heron'].includes(id) ? 0.64 : 0.52;
+    return ['bear', 'deer'].includes(id) ? 0.64 : 0.52;
 }
 
 function treeTip(fill: Brushes['fill'], id: Animal['id']) {
@@ -58,7 +58,7 @@ function habitat(
     }: { motionTime: number; lighting: number; cameo: boolean }
 ) {
     const { id, scale } = animal;
-    const water = id === 'heron' || id === 'otter';
+    const swimming = id === 'otter';
     const perch = id === 'owl' || id === 'jay';
 
     const grass = ['deer', 'bear', 'fox'].includes(id);
@@ -68,12 +68,12 @@ function habitat(
 
     const size = habitatScale(id, withPeople);
     if (perch) treeTip(fill, id);
-    else if (!water) ground(ctx, fill, { grass, size });
+    else if (!swimming) ground(ctx, fill, { grass, size });
     ctx.scale(size, size);
-    if (id === 'otter') ctx.translate(Math.sin(time * 0.48) * 16, Math.sin(time * 2) * 1.25);
+    if (swimming) ctx.translate(Math.sin(time * 0.48) * 16, Math.sin(time * 2) * 1.25);
 
     drawAnimal(ctx, animal, { x: 0, y: 0, scale, time, lighting });
-    if (water) {
+    if (swimming) {
         ctx.save();
         ctx.scale(1 + 0.07 * Math.sin(time * 2.4), 1);
         fill('#ffefc6be', 'M-44 1L-13 -1H26L40 0L8 2L12 3L-20 3Z M-29 6L-10 5L-16 7Z M4 9L28 7L19 9Z');

@@ -62,13 +62,13 @@ passage.options();
 passage.state();
 passage.set({
     boat: 'tacoma',
-    animal: 'heron',
+    animal: 'fox',
     cameo: true,
     section: 'writing',
     time: 'sunset',
 });
 passage.set({ marine: 'orcas', section: 'talks' });
-passage.set({ bird: 'eagle', section: 'sites' });
+passage.set({ bird: 'heron', section: 'sites' });
 passage.link();
 passage.randomize();
 passage.reset();
@@ -95,11 +95,11 @@ Each stop gives a faint glimpse of the next animal in the distance. The renderer
 
 The [Seattle skyline](src/passage/seattle-landmarks.ts) compresses the distance from Seattle Center to Pioneer Square so the landmarks fit beside the bird. The day and night layers share the same outlines. Visual references include a [view from the Bainbridge ferry](https://github.com/AtomicMaya/atomicmaya.github.io/blob/main/src/assets/images/post/2024/2024-08-15_pnw-adventures/seattle-skyline.jpg) and building measurements for the [Pacific Science Center arches](https://github.com/alexwohlbruck/landmarks/blob/main/generators/sea-pacific-science-center.ts), [Columbia Center](https://github.com/alexwohlbruck/landmarks/blob/main/generators/sea-columbia-center.ts) and [Smith Tower](https://github.com/alexwohlbruck/landmarks/blob/main/generators/sea-smith-tower.ts).
 
-One of the birds [flying over Home](src/passage/bird-flight.ts) perches on the pier at Sites. The pier and Crossing log share [close-ups](src/passage/birds.ts) of a glaucous-winged gull, bald eagle, Canada goose or great blue heron. A heron can also appear independently in the shallows at Writing.
+One of the birds [flying over Home](src/passage/bird-flight.ts) perches on the pier at Sites. The pier and Crossing log share [close-ups](src/passage/birds.ts) of a glaucous-winged gull, bald eagle, Canada goose or great blue heron.
 
-Edit the [draw configuration](src/passage/draw-config.ts) to adjust each subject's relative weight or the lighthouse cameo probability. The [draw registry](src/passage/crossing-subjects.ts) supplies the choices, labels and weighted selection for the ferry, bird, marine and shore slots. Each slot looks up weights by ID so the two herons can be tuned independently. Keep the order of entries within each draw stable because [saved trips](src/passage/saved-trip.ts) store each selection by index followed by the cameo flag. Older saves include a retired pier choice before the cameo.
+Edit the [draw configuration](src/passage/draw-config.ts) to adjust each subject's relative weight or the lighthouse cameo probability. The [draw registry](src/passage/crossing-subjects.ts) supplies the choices, labels and weighted selection for the ferry, bird, marine and shore slots. Each subject belongs to one slot. Keep the order of entries stable because [saved trips](src/passage/saved-trip.ts) store each selection by index followed by the cameo flag. The storage format reserves shore index 1 for the retired wading heron. Older saves may also include a retired pier choice before the cameo.
 
-[Ordinary visits](src/passage/crossing.ts) draw a ferry, birds, marine life and shore wildlife independently. Each draw uses relative weights and skips the previous choice. A separate draw gives Shane, Breann and Diva a 1% chance on the lighthouse ledge unless they appeared last time. `boat` and `animal` are aliases for `ferry` and `shore`. The old `?shore=friends` link still enables the cameo. Older links keep their `bird` choice and ignore `pier`. Use `passage.link()` to share exact visual choices.
+[Ordinary visits](src/passage/crossing.ts) draw a ferry, birds, marine life and shore wildlife independently. Each draw uses relative weights and skips the previous choice. A separate draw gives Shane, Breann and Diva a 1% chance on the lighthouse ledge unless they appeared last time. `boat` and `animal` are aliases for `ferry` and `shore`. The old `?shore=friends` link still enables the cameo. Older links keep their `bird` choice and ignore `pier`. Invalid shore choices such as `shore=heron` and `animal=heron` are ignored. Use `bird=heron` to select the heron. Use `passage.link()` to share exact visual choices.
 
 The ticket on Home opens the [Crossing log](src/components/CrossingLog.astro). It compares the ferry and three animal picks with other crossings and shows a separate one-in-N estimate for an exact match. Expanding the odds shows the full match percentage and each animal's chance by location. Astro renders the breakdown and both [galleries](src/components/CrossingCatalog.astro) as inert templates. The [browser](src/passage/crossing-catalog.ts) paints each gallery on first open and updates selection markers when the crossing changes. Each gallery opens in its own dialog. Browsing and returning to the log leaves the draw unchanged.
 
@@ -119,7 +119,7 @@ Both layouts track page views, outbound clicks by host (`outbound_link_clicked`)
 
 The SDK adds an in-memory `pageview_id` to the automatic `$pageview` and every event in that document. Each draw gets a fresh `crossing_id`. Join by these IDs even if the browser queues the draw before the pageview. A direct blog visit has no crossing. One homepage visit can have several draws.
 
-All three crossing events share `pageview_id`, `crossing_id`, `crossing_key`, `source`, `rarity` and `rarity_percentile`. The key joins the stable ferry, bird, marine and shore names and the cameo flag in that order, e.g. `salish|eagle|orcas|fox|false`. Count distinct keys for combinations, or group by those five properties to include earlier draws. The 10 ferries, 4 birds, 3 marine options and 10 shore options give 1,200 combinations, or 2,400 including the cameo flag.
+All three crossing events share `pageview_id`, `crossing_id`, `crossing_key`, `source`, `rarity` and `rarity_percentile`. The key joins the stable ferry, bird, marine and shore names and the cameo flag in that order, e.g. `salish|eagle|orcas|fox|false`. Count distinct keys for combinations, or group by those five properties to include earlier draws. The 10 ferries, 4 birds, 3 marine options and 9 shore options give 1,080 combinations, or 2,160 including the cameo flag.
 
 | Event | When it counts | Additional data |
 | --- | --- | --- |
@@ -127,13 +127,13 @@ All three crossing events share `pageview_id`, `crossing_id`, `crossing_key`, `s
 | `subject_rendered` | Once per slot per draw when the main canvas paints it, including distant appearances | `slot` (ferry, bird, marine, shore or cameo), `subject` (the selected name, or `lighthouse` for the cameo) |
 | `crossing_stop_reached` | Once per stop per draw when the view comes within 10% of that stop | `stop` (home, writing, talks or sites) and all five selections |
 
-For the animal ranking, group renders in the bird, marine and shore slots by `subject` and count distinct `crossing_id` values. The sky and pier share one bird. A heron drawn in both bird and shore slots counts once in this ranking. The cameo render requires a loaded image. The log and galleries do not add renders. A canvas draw cannot establish that someone noticed the subject.
+For the animal ranking, group renders in the bird, marine and shore slots by `subject` and count distinct `crossing_id` values. The sky and pier share one bird. The cameo render requires a loaded image. The log and galleries do not add renders. A canvas draw cannot establish that someone noticed the subject.
 
 Historical `wildlife_seen` events counted stops. For equivalent data on new crossings, use `crossing_stop_reached` and read `bird` at Home and Sites, `shore` at Writing and `marine` at Talks. Historical data cannot reconstruct every painted subject.
 
 Ordinary visits use `source = random`. A link that pins any valid subject uses `shared`. Randomize and reset use `reroll`. Changing a subject manually ends observation for that draw. Reopening the log, resizing, changing light and scrolling back do not create new draws.
 
-`probability` is the unrounded chance of an exact match including the cameo flag, from 0 to 1. Its reciprocal rounds to `one_in`. Even the most common match is about 1 in 235.
+`probability` is the unrounded chance of an exact match including the cameo flag, from 0 to 1. Its reciprocal rounds to `one_in`. Even the most common match is about 1 in 236.
 
 The [log and events](src/passage/crossing-odds.ts) use the same weighted percentile. `rarity_percentile` is the percentage of random crossings whose four picks form a strictly more likely combination. Equally likely combinations share a rank. A cameo keeps that rank and takes the `cameo` label. Otherwise the unrounded rank sets the label to `exceptional` at 98 or above, `rare` at 90 or above, and `ordinary` below 90.
 

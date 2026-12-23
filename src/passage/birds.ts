@@ -1,5 +1,4 @@
-import { perchedHeron } from './shore-birds.ts';
-import { heron } from './shore-animals.ts';
+import { perchedHeron } from './perched-heron.ts';
 import type { Brushes } from './wildlife-brushes.ts';
 
 // Keep the flight order stable for saved crossings. The log and pier share
@@ -31,8 +30,11 @@ export const birds = [
         paint: goose,
     },
     {
-        ...heron,
+        id: 'heron',
+        name: 'Great blue heron',
         label: 'Heron',
+        width: 86,
+        height: 87,
         scale: 2.12,
         paint: perchedHeron,
     },
