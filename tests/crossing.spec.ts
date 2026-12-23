@@ -24,7 +24,7 @@ test('changing the ferry affects Home alone, including after scrolling back', as
     );
     await page.waitForFunction(() => window.passage?.time() === 'sunset');
     await page.evaluate(() => document.fonts.ready);
-    // Keep the last ferry for the next stop's first sample. Each switch rebuilds the scene.
+    // Keep the last ferry for the next stop's first sample.
     let ferry: ScenePatch['ferry'] = 'tacoma';
     for (const stop of ['home', 'writing', 'talks', 'sites', 'home']) {
         await page.evaluate((name) => window.passage.section(name), stop);
@@ -40,6 +40,23 @@ test('changing the ferry affects Home alone, including after scrolling back', as
             await page.screenshot({ path: info.outputPath('pier.png') });
     }
     expect(await page.pageErrors()).toEqual([]);
+});
+
+test('changing ferries updates the open log and restores the same artwork on return', async ({
+    page,
+}) => {
+    await page.goto('/?time=day&ferry=tacoma&cameo=false');
+    await page.locator('#log').click();
+    await expect(page.locator('#ferryName')).toHaveText('M/V Tacoma');
+    const vessel = page.locator('#vesselArt');
+    const portrait = (canvas: HTMLCanvasElement) => canvas.toDataURL();
+    const before = await vessel.evaluate(portrait);
+    await page.evaluate(() => window.passage.ferry('salish'));
+    await expect(page.locator('#ferryName')).toHaveText('M/V Salish');
+    expect(await vessel.evaluate(portrait)).not.toBe(before);
+    await page.evaluate(() => window.passage.ferry('tacoma'));
+    await expect(page.locator('#ferryName')).toHaveText('M/V Tacoma');
+    expect(await vessel.evaluate(portrait)).toBe(before);
 });
 
 test('shore and marine animals appear one stop before their close-up', async ({

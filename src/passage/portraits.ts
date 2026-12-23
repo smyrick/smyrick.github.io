@@ -68,7 +68,8 @@ function ferryPortrait(art: Drawing, scenery: Scenery, index: number) {
 
 function logIllustration(art: Drawing, scenery: Scenery, bird: Frame['bird']) {
     const { width: W, rainier, coast, beacon, trees, flight, vessel } = scenery;
-    const { ship, vesselScale, drawFerry, logWaves } = vessel;
+    const { vesselScale, drawFerry, logWaves } = vessel;
+    const { ship } = vessel.hull;
     const { rect, gradient, circle, halo, wave, at } = art;
     const day = art.lighting < 0.5;
     rect(

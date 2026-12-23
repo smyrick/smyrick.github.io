@@ -4,6 +4,24 @@ import { fleet } from './fleet.ts';
 import { FerryArt } from './ferries.ts';
 import type { Palette } from './seattle-landmarks.ts';
 
+function createHull(art: Drawing, ship: number, paint: (index: number, palette: Palette) => void) {
+    const replay = art.replayFromHere();
+    const draw = (index: number) =>
+        art.litPlate([-160, -96, 320, 144], 3, (palette) => paint(index, palette));
+    const hull = {
+        ship,
+        stamp: draw(ship),
+        select(index: number) {
+            if (index === hull.ship) return;
+            replay(() => {
+                hull.stamp = draw(index);
+            });
+            hull.ship = index;
+        },
+    };
+    return hull;
+}
+
 export function createVessel(art: Drawing, ship: number) {
     const { light } = colors;
     const { litPlate, scatter, wave, rand } = art;
@@ -11,7 +29,7 @@ export function createVessel(art: Drawing, ship: number) {
     // Keep the wake separate so we can turn it without mirroring the vessel name.
     const wakeLength = 450;
     const wake = litPlate([-wakeLength, -4, wakeLength, 28], 3, drawWake);
-    const ferry = litPlate([-160, -96, 320, 144], 3, (palette) => drawHull(ship, palette));
+    const hull = createHull(art, ship, drawHull);
     function drawWake({ glow }: Palette) {
         scatter(72, () => {
             art.ctx.globalAlpha = rand(0.22, 0.88);
@@ -43,5 +61,5 @@ export function createVessel(art: Drawing, ship: number) {
         rand(0.5, 2.5),
     ]);
 
-    return { wake, ferry, wakeLength, drawFerry, vesselScale, ship, logWaves };
+    return { wake, hull, wakeLength, drawFerry, vesselScale, logWaves };
 }

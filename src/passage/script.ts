@@ -35,10 +35,11 @@ function chooseTrip(next: Crossing) {
     requestPaint();
 }
 
-// Batch commands in the same frame. Wildlife and lighting reuse all the scenery.
+// Keep the scenery when changing ships, including when the log opens before the next frame.
 function ensureScene() {
     const ship = crossing.trip.ferry;
-    if (scene?.ship !== ship) scene = buildScene(canvas, mobile.matches, ship);
+    scene ??= buildScene(canvas, mobile.matches, ship);
+    scene.selectShip(ship);
     return scene;
 }
 function resizeScene() {

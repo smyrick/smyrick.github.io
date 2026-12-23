@@ -73,6 +73,12 @@ export class Drawing implements ArtTools {
         this.rect(g, [x - r, y - r, 2 * r, 2 * r]);
     };
 
+    // Repaint one cached layer later with the same random values it used at setup.
+    replayFromHere() {
+        const seed = this.seed;
+        return (paint: () => void) => this.withSeed(seed, paint);
+    }
+
     // Log entries may be opened in any order. Their waves must be reproducible
     // without advancing the scene's random stream.
     withSeed(seed: number, paint: () => void) {

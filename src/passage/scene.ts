@@ -26,7 +26,7 @@ function buildLayers(art: Drawing, width: number, ship: number) {
     const rainier = mountain(art);
 
     const vessel = createVessel(art, ship);
-    const { wakeLength, wake, ferry, vesselScale } = vessel;
+    const { wakeLength, wake, hull, vesselScale } = vessel;
     const beacon = lighthouseIsland(art);
     const trees = foreground(art);
     const coast = coastline(art, width);
@@ -47,20 +47,28 @@ function buildLayers(art: Drawing, width: number, ship: number) {
         ctx: art.ctx,
         at,
         wake,
-        ferry,
+        get ferry() {
+            return hull.stamp;
+        },
         trees,
         flight,
-        vesselScale: vesselScale(ship),
+        get vesselScale() {
+            return vesselScale(hull.ship);
+        },
         wakeLength,
     };
-    return { portraits, background, pier, lighthouse, departure, marineLife };
+    return { portraits, background, pier, lighthouse, departure, marineLife, selectShip: hull.select };
 }
 
 type Moment = Sky & { progress: number; time: number; motionTime: number; shade: number };
 export function buildScene(canvas: HTMLCanvasElement, small: boolean, ship: number) {
     const surface = createCanvas(canvas, small);
     const { art, width } = surface;
-    const { portraits, background, pier, lighthouse, departure, marineLife } = buildLayers(art, width, ship);
+    const { portraits, background, pier, lighthouse, departure, marineLife, selectShip } = buildLayers(
+        art,
+        width,
+        ship
+    );
     function paint(scene: Moment, { bird, marine, shore, cameo, observe }: Crossing) {
         const { progress, time, motionTime, shade, dusk } = scene;
         const view = surface.view(progress);
@@ -82,5 +90,5 @@ export function buildScene(canvas: HTMLCanvasElement, small: boolean, ship: numb
 
         return wasDay !== isDay;
     }
-    return { ship, portraits, surface, paint };
+    return { selectShip, portraits, surface, paint };
 }
