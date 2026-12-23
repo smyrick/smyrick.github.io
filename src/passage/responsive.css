@@ -244,11 +244,6 @@ body.at-sea:not(.is-reading) .portrait img {
         right: var(--edge);
     }
 }
-@media (max-width: 740px) and (max-height: 540px) and (orientation: landscape) {
-    #log small {
-        display: none;
-    }
-}
 .day .library .row:hover {
     color: #8a331c;
 }

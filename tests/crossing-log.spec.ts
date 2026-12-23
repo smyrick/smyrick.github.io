@@ -18,7 +18,7 @@ test('the phone ticket sits under the social links, apart from the scroll prompt
 }) => {
     await loadTrip(page);
     const ticket = page.locator('#log');
-    await expect(ticket).toHaveAccessibleName('Crossing log 3 sightings');
+    await expect(ticket).toHaveAccessibleName('Crossing log 0.16% chance');
     for (const width of [320, 390]) {
         const height = width === 320 ? 568 : 844;
         await page.setViewportSize({ width, height });
@@ -39,7 +39,7 @@ test('the phone ticket sits under the social links, apart from the scroll prompt
     await page.evaluate(() =>
         window.passage.set({ ferry: 'salish', cameo: true })
     );
-    await expect(ticket).toHaveAccessibleName('Crossing log 4 sightings');
+    await expect(ticket).toHaveAccessibleName('Crossing log Special cameo');
     await ticket.click();
     await expect(page.locator('#ferryName')).toHaveText('M/V Salish');
 });

@@ -6,6 +6,8 @@ import { draws, slots } from './crossing-subjects.ts';
 
 const guide = $<HTMLDialogElement>('#guide');
 const percent = new Intl.NumberFormat('en-US', { style: 'percent', maximumSignificantDigits: 2 });
+const highlights = { rare: 'Rare find', exceptional: 'Exceptional find', cameo: 'Special cameo' };
+
 function updateCameoEntry(cameo: boolean) {
     const entry = document.querySelector('#cameoEntry');
     if (!cameo) {
@@ -96,6 +98,13 @@ export class CrossingLog {
     }
     close() {
         if (guide.open) guide.close();
+    }
+
+    crossingChanged() {
+        const { rarity, full } = this.current().odds;
+        $('#ticketSummary').textContent =
+            rarity === 'ordinary' ? percent.format(full) + ' chance' : highlights[rarity];
+        this.dirty = true;
     }
 
     private prepareCatalog(catalog: Element) {
