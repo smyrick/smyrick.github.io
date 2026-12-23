@@ -18,6 +18,7 @@ test('names match the purpose of each directory', () => {
         'tests/helpers/archive.ts',
         'src/scripts/analytics.ts',
         'public/CNAME',
+        'public/audio/low-tide.mp3',
         'public/sites/index.html',
         'public/sites/upstairs-closet/index.html',
     ]) {
@@ -46,6 +47,10 @@ test('unknown types, hidden files and inconsistent names fail closed', () => {
     for (const path of [
         'eslint-suppressions.json',
         'public/photo.avif',
+        'public/pines.mp3',
+        'public/audio/Pines.mp3',
+        'public/audio/masters/pines.mp3',
+        'public/audio/pines.wav',
         'public/passage/reader.ts',
         'public/passage/reader.js',
         'public/.env',

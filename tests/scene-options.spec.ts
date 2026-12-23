@@ -31,7 +31,10 @@ test('invalid shore links leave both the shore and sky draws unpinned', async ({
 }) => {
     // The previous heron and fox cannot repeat unless a link forces them.
     await page.addInitScript(() =>
-        localStorage.setItem('passage.trip', '0,3,1,0,0')
+        localStorage.setItem(
+            'passage.trip',
+            JSON.stringify({ bird: 'heron', shore: 'fox' })
+        )
     );
     for (const params of ['shore=heron', 'animal=heron', 'shore=unknown']) {
         await page.goto('/?' + params);
@@ -117,7 +120,7 @@ test('an invalid command leaves every option unchanged', async ({ page }) => {
     ).toMatchObject({ ferry: 'tacoma' });
 });
 
-test('the marine picker, saved trip and log use the same subject order', async ({
+test('the picker, saved trip and log use the same subject IDs', async ({
     page,
 }) => {
     await page.goto(
@@ -125,9 +128,16 @@ test('the marine picker, saved trip and log use the same subject order', async (
     );
     const picker = page.locator('[data-option="marine"]');
     await expect(picker).toHaveValue('seals');
-    expect(
-        await page.evaluate(() => localStorage.getItem('passage.trip'))
-    ).toBe('8,3,1,5,1');
+    const saved = await page.evaluate(() =>
+        localStorage.getItem('passage.trip')
+    );
+    expect(JSON.parse(saved!)).toEqual({
+        ferry: 'kennewick',
+        bird: 'heron',
+        marine: 'seals',
+        shore: 'owl',
+        cameo: true,
+    });
     for (const [label, id, name] of [
         ['Orcas', 'orcas', 'Orca pair'],
         ['Harbor seals', 'seals', 'Harbor seals'],

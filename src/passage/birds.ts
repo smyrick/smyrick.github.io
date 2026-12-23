@@ -1,8 +1,7 @@
 import { perchedHeron } from './perched-heron.ts';
 import type { Brushes } from './wildlife-brushes.ts';
 
-// Keep the flight order stable for saved crossings. The log and pier share
-// these close-ups, with the feet at (0, 0) on top of the piling.
+// The log and pier share these close-ups, with the feet at (0, 0) on top of the piling.
 export const birds = [
     {
         id: 'gulls',

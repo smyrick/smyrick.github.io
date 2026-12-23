@@ -35,6 +35,7 @@ const conventions = [
     /^src\/content\/blog\/[a-z0-9-]+\.md$/,
     /^research\/[a-z0-9/-]+\.md$/,
     /^(public|src\/assets)\/[a-z0-9/-]+\.(jpeg|png|svg|webp|ico)$/,
+    /^public\/audio\/[a-z0-9-]+\.mp3$/,
     /^public\/[a-z0-9-]+\.txt$/,
     /^src\/passage\/[a-z0-9-]+\.(ts|css|woff2|webp)$/,
     /^\.github\/workflows\/[a-z0-9-]+\.yml$/,

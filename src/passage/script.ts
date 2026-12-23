@@ -30,8 +30,7 @@ const log = new CrossingLog(
 
 function chooseTrip(next: Crossing) {
     crossing = next;
-    $('#ticketSummary').textContent = crossing.cameo ? '4 sightings' : '3 sightings';
-    log.dirty = true;
+    log.crossingChanged();
     requestPaint();
 }
 

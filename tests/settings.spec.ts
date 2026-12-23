@@ -1,8 +1,27 @@
 import { expect, test } from '@playwright/test';
+import pkg from '../package.json' with { type: 'json' };
 import { bounds } from './helpers/layout.ts';
 
 test.afterEach(async ({ page }) => {
     expect(await page.pageErrors()).toEqual([]);
+});
+
+test('settings show the build version and link to the repository homepage', async ({
+    page,
+}) => {
+    await page.setViewportSize({ width: 320, height: 568 });
+    await page.goto('/?time=night');
+    await page.locator('#tune').click();
+    await page.evaluate(() => document.fonts.ready);
+    const link = page.getByRole('link', { name: /Source on GitHub/ });
+    await expect(link).toBeInViewport({ ratio: 1 });
+    await expect(link).toHaveAttribute('href', pkg.repository.url);
+    await expect(link).toHaveAttribute('target', '_blank');
+    const sha = process.env.GITHUB_SHA;
+    const suffix = sha ? '+' + sha.slice(0, 7) : '';
+    await expect(link).toContainText('v' + pkg.version + suffix);
+    await page.locator('#volume').press('Tab');
+    await expect(link).toBeFocused();
 });
 
 test('Escape dismisses settings before minimizing the scene controls', async ({
@@ -106,6 +125,9 @@ test('article settings keep time controls open and return focus after a scene se
     await trigger.click();
     await page.locator('#sync').click();
     await expect(page.locator('#settings')).toBeVisible();
+    await expect(
+        page.getByRole('link', { name: /Source on GitHub/ })
+    ).toHaveAttribute('href', pkg.repository.url);
     await page.locator('[data-scene="sunset"]').click();
     await expect(page.locator('#settings')).toBeHidden();
     await expect(trigger).toBeFocused();

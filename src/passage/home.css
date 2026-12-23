@@ -95,8 +95,7 @@ h2,
 }
 #log small {
     display: block;
-    font: 500 11px/1.2 DM, sans-serif;
-    opacity: 0.9;
+    font: 600 12px/1.2 DM, sans-serif;
     margin-top: 2px;
 }
 .log-arrow {

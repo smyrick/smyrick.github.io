@@ -3,7 +3,7 @@ import test from 'node:test';
 import { crossingDraw } from '../src/passage/crossing-draw.ts';
 import { draws, slots } from '../src/passage/crossing-subjects.ts';
 import { drawWeights, cameoRate } from '../src/passage/draw-config.ts';
-import { decodeTrip, encodeTrip } from '../src/passage/saved-trip.ts';
+import { decodeTrip, resolvePicks } from '../src/passage/trip-ids.ts';
 import { drawTrip } from '../src/passage/trip.ts';
 
 test('every subject has one positive weight in its own draw', () => {
@@ -37,12 +37,13 @@ test('each registered draw receives its own previous selection', () => {
     assert.equal(next.cameo, false);
 });
 
-test('saved crossings skip the last subjects and cameo across the retired pier slot', () => {
+test('each draw skips its last choice and a cameo cannot immediately repeat', () => {
     // Two choices force the opposite pick. Only a previous cameo can skip a guaranteed one.
     const draw = crossingDraw([1, 1]);
     const draws = { ferry: draw, bird: draw, marine: draw, shore: draw };
-    const first = drawTrip(draws, decodeTrip('0,1,0,2,0,1'), 1);
-    const second = drawTrip(draws, decodeTrip('1,0,1,0,1,0'), 1);
+    const previous = { ferry: 0, bird: 1, marine: 0, shore: 1, cameo: true };
+    const first = drawTrip(draws, previous, 1);
+    const second = drawTrip(draws, first, 1);
     assert.deepEqual(first, {
         ferry: 1,
         bird: 0,
@@ -50,24 +51,73 @@ test('saved crossings skip the last subjects and cameo across the retired pier s
         shore: 0,
         cameo: false,
     });
-    assert.deepEqual(second, {
+    assert.deepEqual(second, previous);
+});
+
+const picks = {
+    cameo: true,
+    shore: 'owl',
+    marine: 'seals',
+    bird: 'heron',
+    ferry: 'kennewick',
+};
+
+test('saved IDs resolve by slot, regardless of field or draw order', () => {
+    const trip = decodeTrip(JSON.stringify(picks));
+    for (const slot of slots)
+        assert.equal(draws[slot].ids[trip[slot]!], picks[slot]);
+    assert.equal(trip.cameo, true);
+    const changed = {
+        ferry: { ids: ['kennewick', 'tacoma'] },
+        bird: { ids: ['eagle', 'heron'] },
+        marine: { ids: ['orcas', 'humpback', 'seals'] },
+        shore: { ids: ['fox', 'otter'] },
+    };
+    assert.deepEqual(resolvePicks(picks, changed), {
         ferry: 0,
         bird: 1,
-        marine: 0,
-        shore: 1,
+        marine: 2,
         cameo: true,
     });
-    assert.equal(encodeTrip(first), '1,0,1,0,0');
-    assert.equal(encodeTrip(second), '0,1,0,2,1');
+});
+
+test('missing, removed and invalid picks do not discard the rest of the trip', () => {
+    const saved = {
+        shore: 'heron',
+        bird: 'eagle',
+        ferry: 0,
+        pier: 'gulls',
+        cameo: 'false',
+    };
+    assert.deepEqual(decodeTrip(JSON.stringify(saved)), {
+        bird: draws.bird.ids.indexOf('eagle'),
+    });
+    assert.deepEqual(decodeTrip('{"cameo":false}'), { cameo: false });
+    for (const value of [null, '', '{', 'null', '5', '[]', '0,1,2'])
+        assert.deepEqual(decodeTrip(value), {});
+});
+
+test('both legacy formats resolve the original IDs and ignore the retired pier', () => {
+    assert.deepEqual(decodeTrip('8,3,1,5,1'), resolvePicks(picks));
+    assert.deepEqual(decodeTrip('8,3,1,5,0,1'), resolvePicks(picks));
+    assert.deepEqual(
+        decodeTrip('8,3,1,5,1,0'),
+        resolvePicks({ ...picks, cameo: false })
+    );
 });
 
 test('a retired shore heron leaves the saved sky bird and other picks intact', () => {
-    const previous = { ferry: 7, bird: 1, marine: 2, cameo: true };
+    const previous = resolvePicks({
+        ferry: 'salish',
+        bird: 'eagle',
+        marine: 'humpback',
+        cameo: true,
+    });
     assert.deepEqual(decodeTrip('7,1,2,1,1'), previous);
     assert.deepEqual(decodeTrip('7,1,2,1,0,1'), previous);
 });
 
-test('each remaining animal keeps its original shore index in storage', () => {
+test('each legacy shore position resolves to the original animal', () => {
     const saved = [
         'fox',
         'heron',
@@ -80,21 +130,9 @@ test('each remaining animal keeps its original shore index in storage', () => {
         'deer',
         'marmot',
     ];
-    assert.deepEqual(
-        draws.shore.ids,
-        saved.filter((id) => id !== 'heron')
-    );
-    for (const [shore, id] of draws.shore.ids.entries()) {
-        const value = '0,1,2,' + saved.indexOf(id) + ',0';
-        const trip = { ferry: 0, bird: 1, marine: 2, shore, cameo: false };
-        assert.equal(encodeTrip(trip), value);
-        assert.deepEqual(decodeTrip(value), trip);
+    for (const [index, id] of saved.entries()) {
+        const trip = decodeTrip('0,1,2,' + index + ',0');
+        const current = draws.shore.ids.findIndex((name) => name === id);
+        assert.equal(trip.shore, current < 0 ? undefined : current);
     }
-});
-
-test('current trip storage round-trips distinct slots without the retired pier', () => {
-    const trip = { ferry: 8, bird: 3, marine: 1, shore: 4, cameo: true };
-    assert.equal(encodeTrip(trip), '8,3,1,5,1');
-    assert.deepEqual(decodeTrip(encodeTrip(trip)), trip);
-    assert.deepEqual(decodeTrip(null), {});
 });

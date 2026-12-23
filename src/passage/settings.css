@@ -34,7 +34,7 @@
     max-height: calc(100dvh - 135px);
     overflow: auto;
     overscroll-behavior: contain;
-    padding: 18px 21px;
+    padding: 18px 21px 7px;
     border-radius: 18px;
     background: var(--base);
     color: var(--type);
@@ -120,6 +120,15 @@
     border-bottom: 1px solid var(--line);
     margin-bottom: 16px;
 }
+@media (max-height: 640px) {
+    .setting-title {
+        margin-block: 6px;
+    }
+    #scenes {
+        padding-bottom: 8px;
+        margin-bottom: 8px;
+    }
+}
 #score button,
 #scenes button {
     min-height: 42px;
@@ -171,4 +180,20 @@
     margin-top: 6px;
     font-size: 13px;
     color: var(--accent);
+}
+.source-link {
+    margin-top: 8px;
+    border-top: 1px solid var(--line);
+    gap: 7px;
+    min-height: 44px;
+    font-size: 13px;
+}
+.source-icon {
+    width: 16px;
+}
+.source-link span {
+    margin-left: auto;
+    font-size: 12px;
+    font-weight: 500;
+    font-variant-numeric: tabular-nums;
 }
