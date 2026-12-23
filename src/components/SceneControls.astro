@@ -1,14 +1,15 @@
 ---
-import { collections } from '../passage/crossing-subjects.ts';
+import { draws } from '../passage/crossing-subjects.ts';
 import { sceneOptions } from '../passage/scene-options.ts';
 
 const { options } = sceneOptions;
+const drawField = (slot: keyof typeof draws) => [slot, draws[slot].title, draws[slot].labels] as const;
 const fields = [
-    ['ferry', collections.ferry.title, collections.ferry.labels],
-    ['bird', collections.bird.title, collections.bird.labels],
-    ['shore', collections.shore.title, collections.shore.labels],
+    drawField('ferry'),
+    drawField('bird'),
+    drawField('shore'),
     ['cameo', 'Lighthouse cameo', ['Off', 'Shane, Breann & Diva']],
-    ['marine', collections.marine.title, collections.marine.labels],
+    drawField('marine'),
     ['time', 'Light', ['Seattle time', ...options.time.slice(1).map((t) => t[0].toUpperCase() + t.slice(1))]],
     ['section', 'View', ['Home · Ferry', 'Writing · Shore', 'Talks · Sea', 'Sites · Seattle']],
     ['music', 'Music', ['Off', 'Low Tide', 'Pines']],

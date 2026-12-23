@@ -1,11 +1,21 @@
 ---
 import CrossingCatalog from './CrossingCatalog.astro';
-import { collections } from '../passage/crossing-subjects.ts';
-import { slots } from '../passage/trip.ts';
+import { draws, slots } from '../passage/crossing-subjects.ts';
+import { classes } from '../passage/fleet.ts';
 
+// Gallery sections are display groups. Class headings never split the ferry draw.
+const locations = slots
+    .filter((slot) => slot !== 'ferry')
+    .map((slot) => ({ slot, title: draws[slot].title }));
+const vessels = Object.entries(classes).map(([kind, { clue }]) => ({
+    slot: 'ferry' as const,
+    title: kind + ' class',
+    kind,
+    clue,
+}));
 const galleries = [
-    { id: 'fleetGuide', title: 'All ferries', kind: 'fleet' },
-    { id: 'wildlifeGuide', title: 'All wildlife', kind: 'wildlife' },
+    { id: 'fleetGuide', title: 'All ferries', sections: vessels, size: [900, 312] },
+    { id: 'wildlifeGuide', title: 'All wildlife', sections: locations, size: [300, 200] },
 ] as const;
 ---
 
@@ -27,7 +37,7 @@ const galleries = [
                     <div class="sighting" id={key + 'Entry'}>
                         <canvas id={key + 'Art'} width="300" height="200" aria-hidden="true" />
                         <div>
-                            <p id={key + 'Label'}>{collections[key].title}</p>
+                            <p id={key + 'Label'}>{draws[key].title}</p>
                             <h3 id={key + 'Name'} />
                         </div>
                     </div>
@@ -66,7 +76,7 @@ const galleries = [
                     The bird in the sky and on the pier counts once. Each trip skips your last picks, so the
                     percentages reflect many trips.
                 </p>
-                <CrossingCatalog kind="odds" />
+                <CrossingCatalog sections={locations} oddsOnly />
             </details>
         </div>
     </div>
@@ -81,7 +91,7 @@ const galleries = [
     </div>
 </dialog>
 {
-    galleries.map(({ id, title, kind }) => (
+    galleries.map(({ id, title, sections, size }) => (
         <dialog id={id} class="collection" aria-labelledby={id + 'Title'}>
             <div class="log-heading">
                 <h2 id={id + 'Title'} tabindex="-1" autofocus>
@@ -91,7 +101,7 @@ const galleries = [
                     <button aria-label="Back to crossing log">Back</button>
                 </form>
             </div>
-            <CrossingCatalog kind={kind} />
+            <CrossingCatalog sections={sections} size={size} />
         </dialog>
     ))
 }

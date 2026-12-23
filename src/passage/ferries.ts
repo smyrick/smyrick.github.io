@@ -113,7 +113,11 @@ function compact(art: Details) {
 
 const profiles = { 'Jumbo Mark II': jumbo, Olympic: olympic, 'Kwa-di Tabil': compact };
 
-function draw(ctx: CanvasRenderingContext2D, { name, kind, code }: (typeof fleet)[number], day: boolean) {
+function draw(
+    ctx: CanvasRenderingContext2D,
+    { label: name, kind, code }: (typeof fleet)[number],
+    day: boolean
+) {
     const art = ferryDetails(ctx, day, code);
     const { white, green, shade, ink, box, shape } = art;
     ctx.save();

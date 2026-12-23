@@ -1,12 +1,11 @@
 import type { ScenePatch } from './scene-options.ts';
-import { collections, draws } from './crossing-subjects.ts';
+import { draws, slots } from './crossing-subjects.ts';
 import { observeCrossing } from './crossing-analytics.ts';
-import { drawTrip } from './crossing-draw.ts';
 import { createCrossingOdds } from './crossing-odds.ts';
 import { cameoRate } from './draw-config.ts';
 import { readSetting, remember } from './preferences.ts';
 import { decodeTrip, encodeTrip } from './saved-trip.ts';
-import { slots, type Trip } from './trip.ts';
+import { drawTrip, type Trip } from './trip.ts';
 
 type Source = 'reroll' | 'shared' | 'random';
 const crossingOdds = createCrossingOdds(draws, cameoRate);
@@ -16,7 +15,7 @@ function selectSubjects(patch: ScenePatch, current: Trip): Trip {
     for (const slot of slots) {
         const id = patch[slot];
         if (id === undefined) continue;
-        const ids: readonly string[] = collections[slot].ids;
+        const ids: readonly string[] = draws[slot].ids;
         next[slot] = ids.indexOf(id);
     }
     return next;
@@ -35,12 +34,12 @@ export class Crossing {
     private constructor(trip: Trip, source?: Source) {
         this.trip = trip;
         this.odds = crossingOdds(trip);
-        this.bird = collections.bird.entries[trip.bird];
-        this.marine = collections.marine.ids[trip.marine];
-        this.shore = collections.shore.entries[trip.shore];
+        this.bird = draws.bird.entries[trip.bird];
+        this.marine = draws.marine.ids[trip.marine];
+        this.shore = draws.shore.entries[trip.shore];
         this.cameo = trip.cameo;
         this.picks = {
-            ferry: collections.ferry.ids[trip.ferry],
+            ferry: draws.ferry.ids[trip.ferry],
             bird: this.bird.id,
             marine: this.marine,
             shore: this.shore.id,

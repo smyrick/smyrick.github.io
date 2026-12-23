@@ -1,8 +1,8 @@
 import { birds } from './birds.ts';
-import { crossingDraw } from './crossing-draw.ts';
+import { crossingDraw, type Draws } from './crossing-draw.ts';
 import { drawWeights } from './draw-config.ts';
 import { fleet } from './fleet.ts';
-import { wildlife } from './wildlife.ts';
+import { shoreAnimals } from './shore-animals.ts';
 
 // Entry order is part of the saved trip format. The picker uses a shorter
 // label where the name in the log would be too long.
@@ -12,7 +12,7 @@ const marine = [
     { id: 'humpback', name: 'Humpback whale', label: 'Humpback' },
 ] as const;
 
-function group<T extends { id: string; name: string; label?: string; place: string }>(
+function draw<T extends { id: string; name: string; label?: string }>(
     title: string,
     entries: readonly T[],
     weights: Record<T['id'], number>
@@ -23,34 +23,15 @@ function group<T extends { id: string; name: string; label?: string; place: stri
         entries,
         ids,
         labels: entries.map((entry) => entry.label ?? entry.name),
-        draw: crossingDraw(ids.map((id) => weights[id])),
+        ...crossingDraw(ids.map((id) => weights[id])),
     };
 }
 
-export const collections = {
-    ferry: group(
-        'Ferry',
-        fleet.map(({ name: label, kind, code }) => ({
-            id: label.toLowerCase() as Lowercase<typeof label>,
-            name: 'M/V ' + label,
-            label,
-            place: kind,
-            code,
-        })),
-        drawWeights.ferry
-    ),
-    bird: group('Sky & pier', birds, drawWeights.bird),
-    marine: group(
-        'At sea',
-        marine.map((entry) => ({ ...entry, place: 'At sea' })),
-        drawWeights.marine
-    ),
-    shore: group('On shore', wildlife, drawWeights.shore),
-};
-
 export const draws = {
-    ferry: collections.ferry.draw,
-    bird: collections.bird.draw,
-    marine: collections.marine.draw,
-    shore: collections.shore.draw,
-};
+    ferry: draw('Ferry', fleet, drawWeights.ferry),
+    bird: draw('Sky & pier', birds, drawWeights.bird),
+    marine: draw('At sea', marine, drawWeights.marine),
+    shore: draw('On shore', shoreAnimals, drawWeights.shore),
+} satisfies Draws;
+
+export const slots = Object.keys(draws) as (keyof Draws)[];

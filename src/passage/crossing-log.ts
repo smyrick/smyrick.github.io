@@ -2,8 +2,7 @@ import { context, element as $ } from './elements.ts';
 import { fillCatalog, markSightings } from './crossing-catalog.ts';
 import { Shore } from './shore.ts';
 import type { Crossing } from './crossing.ts';
-import { collections } from './crossing-subjects.ts';
-import { slots } from './trip.ts';
+import { draws, slots } from './crossing-subjects.ts';
 
 const guide = $<HTMLDialogElement>('#guide');
 const percent = new Intl.NumberFormat('en-US', { style: 'percent', maximumSignificantDigits: 2 });
@@ -19,11 +18,11 @@ function updateCameoEntry(cameo: boolean) {
 }
 function describeTrip({ trip, odds, cameo }: Crossing) {
     const { full, title } = odds;
-    const { place: kind, code } = collections.ferry.entries[trip.ferry];
-    $('#ferryLabel').textContent = code + ' · ' + kind + ' class';
     updateCameoEntry(cameo);
     for (const slot of slots) {
-        $('#' + slot + 'Name').textContent = collections[slot].entries[trip[slot]].name;
+        const entry = draws[slot].entries[trip[slot]];
+        $('#' + slot + 'Name').textContent = entry.name;
+        if ('logLabel' in entry) $('#' + slot + 'Label').textContent = entry.logLabel;
     }
     $('#fullPercent').textContent = percent.format(full);
     $('#crossingOdds').textContent = '1 in ' + Math.round(1 / full).toLocaleString('en-US');

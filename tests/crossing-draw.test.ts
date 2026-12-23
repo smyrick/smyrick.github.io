@@ -1,14 +1,17 @@
 import assert from 'node:assert/strict';
 import test from 'node:test';
-import { crossingDraw, drawTrip } from '../src/passage/crossing-draw.ts';
-import { collections } from '../src/passage/crossing-subjects.ts';
+import { crossingDraw } from '../src/passage/crossing-draw.ts';
+import { draws, slots } from '../src/passage/crossing-subjects.ts';
 import { drawWeights, cameoRate } from '../src/passage/draw-config.ts';
 import { decodeTrip, encodeTrip } from '../src/passage/saved-trip.ts';
-import { slots } from '../src/passage/trip.ts';
+import { drawTrip } from '../src/passage/trip.ts';
 
 test('every subject has one positive weight in its own draw', () => {
+    assert.deepEqual(slots, ['ferry', 'bird', 'marine', 'shore']);
+    assert.deepEqual(Object.keys(drawWeights).sort(), [...slots].sort());
     for (const slot of slots) {
-        const { ids, draw } = collections[slot];
+        const draw = draws[slot];
+        const { ids } = draw;
         const weights = drawWeights[slot];
         assert.deepEqual(Object.keys(weights).sort(), [...ids].sort());
         for (const weight of Object.values(weights))
@@ -20,6 +23,16 @@ test('every subject has one positive weight in its own draw', () => {
         );
     }
     assert.ok(cameoRate >= 0 && cameoRate <= 1);
+});
+
+test('each registered draw receives its own previous selection', () => {
+    const last = { ferry: 8, bird: 3, marine: 1, shore: 5, cameo: true };
+    const next = drawTrip(draws, last, 1);
+    for (const slot of slots) {
+        assert.notEqual(next[slot], last[slot]);
+        assert.ok(draws[slot].entries[next[slot]]);
+    }
+    assert.equal(next.cameo, false);
 });
 
 test('saved crossings skip the last subjects and cameo across the retired pier slot', () => {

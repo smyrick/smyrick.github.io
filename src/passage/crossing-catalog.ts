@@ -1,7 +1,8 @@
 import { element as $ } from './elements.ts';
-import type { slots, Trip } from './trip.ts';
+import type { Draws } from './crossing-draw.ts';
+import type { Trip } from './trip.ts';
 
-type Slot = (typeof slots)[number];
+type Slot = keyof Draws;
 type Paint = (canvas: HTMLCanvasElement, subject: Slot, index: number) => void;
 
 // Activating the template once keeps unopened galleries out of the scene's canvas work.

@@ -1,19 +1,6 @@
-import type { Trip, slots } from './trip.ts';
+import type { drawWeights } from './draw-config.ts';
 
-export function drawTrip(
-    draws: Record<(typeof slots)[number], ReturnType<typeof crossingDraw>>,
-    last: Partial<Trip>,
-    cameoRate: number
-): Trip {
-    const cameo = !last.cameo && Math.random() < cameoRate;
-    return {
-        ferry: draws.ferry.pick(last.ferry),
-        bird: draws.bird.pick(last.bird),
-        marine: draws.marine.pick(last.marine),
-        shore: draws.shore.pick(last.shore),
-        cameo,
-    };
-}
+export type Draws = Record<keyof typeof drawWeights, ReturnType<typeof crossingDraw>>;
 
 // After i, the chance of j is w[j] / (total - w[i]). The long-run frequency
 // of i is proportional to w[i] * (total - w[i]), making i → j and j → i
@@ -31,7 +18,6 @@ export function crossingDraw(weights: readonly number[]) {
     for (const i of order.slice(0, 100 - sum(labels))) labels[i]++;
     return {
         rates: Object.freeze(rates),
-        chance: (index: number) => rates[index] / scale,
         label: (index: number) => labels[index] + '%',
         pick(previous = -1) {
             const skip = weights[previous] ? previous : -1;

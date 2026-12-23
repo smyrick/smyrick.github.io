@@ -1,66 +1,56 @@
 ---
-import { collections } from '../passage/crossing-subjects.ts';
-import { classes } from '../passage/fleet.ts';
-import { slots } from '../passage/trip.ts';
+import { draws } from '../passage/crossing-subjects.ts';
 
+interface Portrait {
+    name: string;
+    kind?: string;
+    code?: string;
+    place?: string;
+}
+interface Section {
+    slot: keyof typeof draws;
+    title: string;
+    clue?: string;
+    kind?: string;
+}
 interface Props {
-    kind: 'fleet' | 'wildlife' | 'odds';
+    sections: readonly Section[];
+    size?: readonly [width: number, height: number];
+    oddsOnly?: boolean;
 }
 
-const { kind } = Astro.props;
+const { sections, size = [300, 200], oddsOnly } = Astro.props;
 
-function portraits(slot: (typeof slots)[number]) {
-    const { entries, draw } = collections[slot];
-    return entries.map((entry, index) => ({
-        index,
-        name: entry.name,
-        place: entry.place,
-        location: 'code' in entry ? entry.code : entry.place,
-        chance: draw.label(index),
-    }));
+function portraits({ slot, kind }: Section) {
+    const draw = draws[slot];
+    // Keep the original index when a section shows only part of a draw.
+    return draw.entries.flatMap((entry: Portrait, index) => {
+        if (kind && entry.kind !== kind) return [];
+        const detail = entry.code ?? entry.place ?? draw.title;
+        const chance = draw.label(index);
+        return [{ index, name: entry.name, caption: oddsOnly ? chance : detail + ' · ' + chance }];
+    });
 }
-
-function fleetGroups() {
-    const ferries = portraits('ferry');
-    return Object.entries(classes).map(([name, { clue }]) => ({
-        slot: 'ferry',
-        title: name + ' class',
-        clue,
-        items: ferries.filter((item) => item.place === name),
-    }));
-}
-
-const groups =
-    kind === 'fleet'
-        ? fleetGroups()
-        : slots
-              .filter((slot) => slot !== 'ferry')
-              .map((slot) => ({
-                  slot,
-                  title: collections[slot].title,
-                  clue: undefined,
-                  items: portraits(slot),
-              }));
 ---
 
 <div class="catalog">
     <template>
         {
-            groups.map(({ slot, title, clue, items }) => (
-                <section aria-label={title}>
-                    <h3>{title}</h3>
-                    {clue && <p>{clue}</p>}
-                    <ul aria-label={title}>
-                        {items.map(({ index, name, location, chance }) => (
-                            <li data-group={slot} data-index={index}>
+            sections.map((section) => (
+                <section aria-label={section.title}>
+                    <h3>{section.title}</h3>
+                    {section.clue && <p>{section.clue}</p>}
+                    <ul aria-label={section.title}>
+                        {portraits(section).map(({ index, name, caption }) => (
+                            <li data-group={section.slot} data-index={index}>
                                 <canvas
-                                    width={slot === 'ferry' ? 900 : 300}
-                                    height={slot === 'ferry' ? 312 : 200}
-                                    class={slot}
+                                    width={size[0]}
+                                    height={size[1]}
+                                    class={section.slot}
                                     aria-hidden="true"
                                 />
                                 {name}
-                                <small>{kind === 'odds' ? chance : location + ' · ' + chance}</small>
+                                <small>{caption}</small>
                                 <span>Yours</span>
                             </li>
                         ))}

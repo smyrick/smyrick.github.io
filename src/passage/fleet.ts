@@ -14,7 +14,7 @@ export const classes = {
 };
 
 // Keep the saved trip order and WSDOT VesselWatch abbreviations.
-export const fleet = [
+const vessels = [
     { name: 'Tacoma', kind: 'Jumbo Mark II', code: 'TAC' },
     { name: 'Wenatchee', kind: 'Jumbo Mark II', code: 'WEN' },
     { name: 'Puyallup', kind: 'Jumbo Mark II', code: 'PUY' },
@@ -26,3 +26,12 @@ export const fleet = [
     { name: 'Kennewick', kind: 'Kwa-di Tabil', code: 'KEN' },
     { name: 'Chetzemoka', kind: 'Kwa-di Tabil', code: 'CHZ' },
 ] as const;
+
+export const fleet = vessels.map(({ name: label, kind, code }) => ({
+    id: label.toLowerCase() as Lowercase<typeof label>,
+    name: 'M/V ' + label,
+    logLabel: code + ' · ' + kind + ' class',
+    label,
+    kind,
+    code,
+}));

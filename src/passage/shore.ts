@@ -1,10 +1,10 @@
-import type { wildlife } from './wildlife.ts';
+import type { shoreAnimals } from './shore-animals.ts';
 import { brushes, type Brushes } from './wildlife-brushes.ts';
 import { cameo } from './cameo.ts';
 
 // The ledge and shoreline share the same hand-drawn profiles and landscape palette.
 
-type Animal = (typeof wildlife)[number];
+type Animal = (typeof shoreAnimals)[number];
 type Portrait = { paint: (tools: Brushes) => void; width: number; height: number };
 type Context = CanvasRenderingContext2D;
 

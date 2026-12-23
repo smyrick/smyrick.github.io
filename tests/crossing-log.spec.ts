@@ -77,6 +77,9 @@ test('the ferry window shows the fleet and returns to the same log', async ({
     await expect(fleet.locator('canvas.ferry')).toHaveCount(10);
     await expect(fleet.locator('h3')).toHaveCount(3);
     await expect(fleet.locator('li small').first()).toHaveText(/^TAC · \d+%$/);
+    await expect(
+        fleet.locator('li[data-group="ferry"][data-index="7"]')
+    ).toContainText('M/V Salish');
     await expect(fleet.locator('[aria-current="true"]')).toContainText(
         'M/V Tacoma'
     );
