@@ -78,11 +78,12 @@ function requestPaint() {
     if (!raf) raf = requestAnimationFrame(frame);
 }
 
-const initial = new URLSearchParams(location.search);
+function visuals() {
+    return { ...crossing.picks, time: sky.mode };
+}
 function sceneState() {
     return {
-        ...crossing.picks,
-        time: sky.mode,
+        ...visuals(),
         section: navigation.stop || 'home',
         ...soundtrack.state(),
     };
@@ -136,4 +137,4 @@ const { showControls, syncControls } = connectPanel(actions);
 const navigation = new Navigation({ requestPaint, syncControls, ensureScene });
 installConsole(actions, showControls);
 
-start({ navigation, loadScene, resizeScene, requestPaint, showControls, syncControls, initial });
+start({ visuals, setScene, navigation, loadScene, resizeScene, requestPaint, showControls, syncControls });

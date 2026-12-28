@@ -1,5 +1,6 @@
 import { context, element as $ } from './elements.ts';
 import type { Navigation } from './navigation.ts';
+import { sceneOptions, type ScenePatch } from './scene-options.ts';
 
 function paper() {
     const tile = document.createElement('canvas');
@@ -14,30 +15,75 @@ function paper() {
     document.documentElement.style.setProperty('--grain', 'url(' + tile.toDataURL() + ')');
 }
 
+// Keep routing, rerolls and shared links on a single URL format.
+function linkParams() {
+    const url = new URL(location.href);
+    const separator = url.hash.indexOf('?');
+    if (separator >= 0) {
+        const extra = new URLSearchParams(url.hash.slice(separator + 1));
+        url.hash = url.hash.slice(0, separator);
+        for (const [key, value] of extra) {
+            if (!url.searchParams.has(key)) url.searchParams.append(key, value);
+        }
+        history.replaceState(history.state, '', url);
+    }
+    return url.searchParams;
+}
+
 interface Journey {
+    visuals: () => ScenePatch;
+    setScene: (patch: ScenePatch) => void;
     navigation: Navigation;
     loadScene: (params: URLSearchParams) => void;
     resizeScene: () => void;
     requestPaint: () => void;
     showControls: (show: boolean) => void;
     syncControls: () => void;
-    initial: URLSearchParams;
 }
-export function start({
-    navigation,
-    loadScene,
-    resizeScene,
-    requestPaint,
-    showControls,
-    syncControls,
-    initial,
-}: Journey) {
+
+// Section-only navigation shares the same crossing. Save the unpinned choices
+// too, so Back can undo a link that pinned a previously random subject.
+function followLinks({ visuals, setScene, navigation, showControls }: Journey) {
+    const scenes = new Map<string, ScenePatch>();
+    let search = location.search;
+    function changeScene(patch: ScenePatch) {
+        scenes.set(search, visuals());
+        const previous = new URLSearchParams(search);
+        search = location.search;
+        setScene(patch);
+        const controls = new URLSearchParams(search).get('controls');
+        if (controls !== previous.get('controls')) showControls(controls === '1');
+    }
+    window.addEventListener('popstate', () => {
+        if (search === location.search || location.hash.includes('?')) return;
+        const saved = scenes.get(location.search);
+        if (saved) changeScene(saved);
+        else search = location.search;
+    });
+    window.addEventListener('hashchange', () => {
+        if (location.hash.includes('?')) {
+            search = location.search;
+            const before = sceneOptions.fromLink(new URLSearchParams(search));
+            const patch = sceneOptions.fromLink(linkParams());
+            // A controls-only link must preserve manual edits to pinned subjects.
+            for (const key of [...sceneOptions.subjects, 'time'] as const) {
+                if (patch[key] === before[key]) delete patch[key];
+            }
+            if (search !== location.search) changeScene(patch);
+        }
+        navigation.route();
+    });
+}
+
+export function start(journey: Journey) {
+    const { navigation, loadScene, resizeScene, requestPaint, showControls, syncControls } = journey;
     paper();
+    const initial = linkParams();
     loadScene(initial);
     function startJourney() {
         navigation.route();
         if (initial.get('controls') === '1') showControls(true);
-        window.addEventListener('hashchange', () => navigation.route());
+        followLinks(journey);
         document.fonts.ready.then(resizeScene);
     }
     // WebKit can run this module before the stylesheet fixes the canvas size.
@@ -47,7 +93,7 @@ export function start({
     else startJourney();
     window.addEventListener('pageshow', (event) => {
         // Reset or reroll may have removed pins since the initial load.
-        if (event.persisted) loadScene(new URLSearchParams(location.search));
+        if (event.persisted) loadScene(linkParams());
         // History navigation can also restore form values after a fresh document loads.
         syncControls();
     });
