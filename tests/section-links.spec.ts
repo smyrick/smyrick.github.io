@@ -1,5 +1,35 @@
 import { expect, test } from '@playwright/test';
 
+for (const action of ['reset', 'randomize'] as const) {
+    test(`history restores the crossing after ${action} removes pins`, async ({
+        page,
+    }) => {
+        await page.goto('/?time=day#home');
+        await page.waitForFunction(
+            () => window.passage?.state().time === 'day'
+        );
+        const state = () => page.evaluate(() => window.passage.state());
+        const initial = await state();
+        await page.evaluate(() => {
+            location.hash = 'writing?cameo=true';
+        });
+        await expect
+            .poll(state)
+            .toMatchObject({ section: 'writing', cameo: true });
+        const changed = await page.evaluate(
+            (key) => window.passage[key](),
+            action
+        );
+        await expect(page).toHaveURL(
+            action === 'reset' ? '/#home' : '/?time=day#writing'
+        );
+        await page.goBack();
+        await expect.poll(state).toEqual(initial);
+        await page.goForward();
+        await expect.poll(state).toEqual(changed);
+    });
+}
+
 test('controls keep the crossing and history restores each scene', async ({
     page,
 }) => {

@@ -41,36 +41,43 @@ interface Journey {
     syncControls: () => void;
 }
 
-// Section-only navigation shares the same crossing. Save the unpinned choices
-// too, so Back can undo a link that pinned a previously random subject.
+// Reset and reroll can give two different crossings the same query string.
+// Keep the crossing ID through URL replacements and section-only navigation.
 function followLinks({ visuals, setScene, navigation, showControls }: Journey) {
-    const scenes = new Map<string, ScenePatch>();
-    let search = location.search;
-    function changeScene(patch: ScenePatch) {
-        scenes.set(search, visuals());
-        const previous = new URLSearchParams(search);
-        search = location.search;
-        setScene(patch);
-        const controls = new URLSearchParams(search).get('controls');
-        if (controls !== previous.get('controls')) showControls(controls === '1');
+    const scenes = new Map<number, ScenePatch>();
+    let current = 0;
+    let last = 0;
+    let controls = new URLSearchParams(location.search).get('controls');
+    function markScene() {
+        history.replaceState({ ...history.state, passage: current }, '');
     }
-    window.addEventListener('popstate', () => {
-        if (search === location.search || location.hash.includes('?')) return;
-        const saved = scenes.get(location.search);
-        if (saved) changeScene(saved);
-        else search = location.search;
+    markScene();
+    function changeScene(id: number, patch: ScenePatch) {
+        scenes.set(current, visuals());
+        current = id;
+        setScene(patch);
+        const next = new URLSearchParams(location.search).get('controls');
+        if (controls !== next) showControls(next === '1');
+        controls = next;
+    }
+    window.addEventListener('popstate', (event) => {
+        const id = event.state?.passage;
+        if (typeof id !== 'number' || id === current) return;
+        const saved = scenes.get(id);
+        if (saved) changeScene(id, saved);
     });
     window.addEventListener('hashchange', () => {
         if (location.hash.includes('?')) {
-            search = location.search;
+            const search = location.search;
             const before = sceneOptions.fromLink(new URLSearchParams(search));
             const patch = sceneOptions.fromLink(linkParams());
             // A controls-only link must preserve manual edits to pinned subjects.
             for (const key of [...sceneOptions.subjects, 'time'] as const) {
                 if (patch[key] === before[key]) delete patch[key];
             }
-            if (search !== location.search) changeScene(patch);
+            if (search !== location.search) changeScene(++last, patch);
         }
+        markScene();
         navigation.route();
     });
 }

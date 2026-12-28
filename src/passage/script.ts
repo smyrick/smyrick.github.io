@@ -115,7 +115,7 @@ function randomize(reset = false) {
     for (const key of [...subjects, ...Object.keys(aliases), 'pier']) url.searchParams.delete(key);
     if (reset) url.searchParams.delete('time');
     if (url.hash === '#portrait') url.hash = 'home';
-    if (url.href !== location.href) history.replaceState(null, '', url.href);
+    if (url.href !== location.href) history.replaceState(history.state, '', url.href);
     chooseTrip(Crossing.draw('reroll', {}, crossing));
     if (reset) {
         sky.select('live');

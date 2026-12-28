@@ -76,7 +76,7 @@ passage.reset();
 
 Section links accept parameters on either side of the fragment. For example, `/#writing?cameo=true` becomes `/?cameo=true#writing` in the same history entry. When a key appears in both places, the query before `#` wins.
 
-Within an open page, section links apply only changed visual options. Opening the controls keeps the current crossing. Back and Forward restore the visual choices saved for each query string, including randomly drawn subjects. Sections with the same query share a crossing.
+Within an open page, section links apply only changed visual options. Opening the controls keeps the current crossing. Back and Forward restore visual choices by crossing ID, including randomly drawn subjects. Section-only navigation preserves the ID. Reset and reroll also keep it, so removing pins can’t confuse two crossings with the same URL.
 
 [Scene options](src/passage/scene-options.ts) supply the [picker](src/components/SceneControls.astro) at build time and the console and URL parser in the browser. `passage.set()` validates the entire command before changing the crossing or starting sound. Shared links pin valid visual options and ignore unknown choices and audio settings. On restoration from the browser’s back/forward cache, the picker and the crossing use the current URL so Reset and reroll stay in effect. [Browser tests](tests/scene-options.spec.ts) exercise both paths.
 

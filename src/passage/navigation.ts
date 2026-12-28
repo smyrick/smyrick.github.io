@@ -45,7 +45,7 @@ function openPost(link: HTMLAnchorElement, slug: string, event: MouseEvent) {
     if (!section) return;
     event.preventDefault();
     capture('blog_post_opened', { post_slug: slug, from_section: section.id });
-    history.replaceState(null, '', '#' + section.id);
+    history.replaceState(history.state, '', '#' + section.id);
     location.hash = 'blog/' + slug;
 }
 
@@ -63,7 +63,7 @@ function followLink(event: MouseEvent) {
 }
 
 function scrollToStop(hash: string) {
-    if (location.hash !== hash) history.pushState(null, '', hash);
+    if (location.hash !== hash) history.pushState(history.state, '', hash);
     $(hash).scrollIntoView({ behavior: reduce.matches ? 'instant' : 'smooth' });
 }
 
@@ -133,7 +133,7 @@ export class Navigation {
     jump(section: string) {
         if (guide.open) guide.close();
         const hash = '#' + section;
-        if (location.hash !== hash) history.replaceState(null, '', hash);
+        if (location.hash !== hash) history.replaceState(history.state, '', hash);
         if (journey.hidden) this.route();
         $('#' + section).scrollIntoView({ behavior: 'instant' });
         this.active(section);
