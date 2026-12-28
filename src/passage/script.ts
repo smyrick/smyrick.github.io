@@ -78,11 +78,12 @@ function requestPaint() {
     if (!raf) raf = requestAnimationFrame(frame);
 }
 
-const initial = new URLSearchParams(location.search);
+function visuals() {
+    return { ...crossing.picks, time: sky.mode };
+}
 function sceneState() {
     return {
-        ...crossing.picks,
-        time: sky.mode,
+        ...visuals(),
         section: navigation.stop || 'home',
         ...soundtrack.state(),
     };
@@ -114,7 +115,7 @@ function randomize(reset = false) {
     for (const key of [...subjects, ...Object.keys(aliases), 'pier']) url.searchParams.delete(key);
     if (reset) url.searchParams.delete('time');
     if (url.hash === '#portrait') url.hash = 'home';
-    if (url.href !== location.href) history.replaceState(null, '', url.href);
+    if (url.href !== location.href) history.replaceState(history.state, '', url.href);
     chooseTrip(Crossing.draw('reroll', {}, crossing));
     if (reset) {
         sky.select('live');
@@ -136,4 +137,4 @@ const { showControls, syncControls } = connectPanel(actions);
 const navigation = new Navigation({ requestPaint, syncControls, ensureScene });
 installConsole(actions, showControls);
 
-start({ navigation, loadScene, resizeScene, requestPaint, showControls, syncControls, initial });
+start({ visuals, setScene, navigation, loadScene, resizeScene, requestPaint, showControls, syncControls });
