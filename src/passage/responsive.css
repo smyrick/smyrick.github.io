@@ -247,7 +247,9 @@ body.at-sea:not(.is-reading) .portrait img {
 .day .library .row:hover {
     color: #8a331c;
 }
-:focus-visible {
+/* WebKit can drop :focus-visible when arrow keys move between radios. */
+:focus-visible,
+#wildlifeGuide input:focus {
     outline: 2px solid currentColor;
     outline-offset: 4px;
 }

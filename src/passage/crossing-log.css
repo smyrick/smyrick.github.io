@@ -42,9 +42,9 @@ html:not(.day) :is(#guide, .collection) {
     text-align: center;
     word-spacing: normal;
 }
-#dismiss {
+#dismiss,
+#showCode {
     position: absolute;
-    right: 7px;
     top: 50%;
     transform: translateY(-50%);
     display: grid;
@@ -53,7 +53,17 @@ html:not(.day) :is(#guide, .collection) {
     height: 44px;
     border-radius: 50%;
 }
-#dismiss svg {
+#dismiss {
+    right: 7px;
+}
+#showCode {
+    left: 7px;
+}
+#showCode[aria-expanded='true'] {
+    color: var(--gold);
+}
+#dismiss svg,
+#showCode svg {
     width: 28px;
     padding: 4px;
     border-radius: 50%;
@@ -63,7 +73,8 @@ html:not(.day) :is(#guide, .collection) {
     outline: 2px solid currentColor;
     outline-offset: -2px;
 }
-#dismiss:focus {
+#dismiss:focus,
+#showCode:focus {
     outline-offset: -6px;
 }
 .log-body,
@@ -146,6 +157,25 @@ html:not(.day) :is(#guide, .collection) {
 }
 #guide #cameoName {
     font-size: clamp(16px, 4.4vw, 19px);
+}
+#cameoEntry a {
+    display: inline-block;
+    margin-top: 5px;
+    color: var(--gold);
+    font-size: 14px;
+    font-weight: 650;
+    text-decoration: underline;
+    text-underline-offset: 3px;
+    outline-offset: 1px;
+    border-radius: 3px;
+}
+#cameoEntry a::before {
+    content: '';
+    position: absolute;
+    inset: 0;
+}
+#cameoEntry a::after {
+    content: ' →';
 }
 .sparkles,
 #cameoEntry::before {
@@ -249,6 +279,40 @@ html:not(.day) :is(#guide, .collection) {
     font-size: 14px;
     line-height: 1.45;
 }
+#cameoForm {
+    display: grid;
+    grid-template-columns: auto minmax(0, 1fr) auto;
+    gap: 8px;
+    align-items: center;
+    background: var(--stub);
+    padding: 10px clamp(16px, 5vw, 26px);
+    border-top: 1px dashed var(--line);
+    font-size: 14px;
+    font-weight: 700;
+}
+#cameoForm :is(input, button) {
+    min-width: 0;
+    min-height: 44px;
+    border-radius: 9px;
+    padding: 0 10px;
+}
+#crossingCode {
+    background: var(--sheet);
+    color: inherit;
+    border: 1px solid var(--muted);
+    font: 550 16px DM, sans-serif;
+}
+#cameoForm button {
+    color: var(--sheet);
+    background: var(--gold);
+}
+#codeMessage {
+    grid-column: 1 / -1;
+    color: var(--gold);
+}
+#codeMessage:empty {
+    display: none;
+}
 .log-links {
     display: flex;
     gap: 10px;
@@ -283,6 +347,13 @@ html:not(.day) :is(#guide, .collection) {
 }
 .collection .log-heading {
     border-bottom: 1px solid var(--line);
+}
+.pick-hint {
+    padding: 8px 16px;
+    background: var(--stub);
+    text-align: center;
+    font-size: 14px;
+    font-weight: 600;
 }
 .collection button {
     position: absolute;
@@ -350,6 +421,24 @@ html:not(.day) :is(#guide, .collection) {
     position: relative;
     font: 600 17px/1.15 Fraunces, serif;
     text-wrap: balance;
+}
+/* Give the entire illustrated card the radio's pointer target and keyboard focus ring. */
+#wildlifeGuide input {
+    appearance: none;
+    position: absolute;
+    inset: 0;
+    margin: 0;
+    width: 100%;
+    height: 100%;
+    border-radius: 10px;
+    color: inherit;
+    cursor: pointer;
+}
+#wildlifeGuide li:hover {
+    color: var(--gold);
+}
+#wildlifeGuide li span {
+    pointer-events: none;
 }
 .catalog small {
     display: block;

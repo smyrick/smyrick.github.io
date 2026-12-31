@@ -51,7 +51,8 @@ function openPost(link: HTMLAnchorElement, slug: string, event: MouseEvent) {
 
 function followLink(event: MouseEvent) {
     if (!(event.target instanceof Element)) return;
-    const a = event.target.closest<HTMLAnchorElement>('a[href^="#"], a[data-slug]');
+    // The lighthouse link carries the full crossing for copied links and new tabs.
+    const a = event.target.closest<HTMLAnchorElement>('a[href^="#"], a[data-slug], #cameoEntry a');
 
     if (!a || !ordinaryClick(event)) return;
     if (a.dataset.slug !== undefined) {
@@ -63,6 +64,7 @@ function followLink(event: MouseEvent) {
 }
 
 function scrollToStop(hash: string) {
+    if (guide.open) guide.close();
     if (location.hash !== hash) history.pushState(history.state, '', hash);
     $(hash).scrollIntoView({ behavior: reduce.matches ? 'instant' : 'smooth' });
 }
@@ -108,6 +110,7 @@ export class Navigation {
     }
 
     route() {
+        if (guide.open) guide.close();
         const post = selectedPost();
         const back = post?.dataset.type === 'talk' ? 'talks' : 'writing';
         document.body.classList.toggle('is-reading', !!post);
@@ -126,7 +129,6 @@ export class Navigation {
             $('#' + stop).scrollIntoView();
             this.active(stop);
             this.remeasure();
-            if (guide.open) guide.close();
         }
     }
 
