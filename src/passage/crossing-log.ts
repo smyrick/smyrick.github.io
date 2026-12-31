@@ -1,5 +1,6 @@
 import { context, element as $ } from './elements.ts';
 import { fillCatalog, markSightings } from './crossing-catalog.ts';
+import { syncCode } from './log-choices.ts';
 import { Shore } from './shore.ts';
 import type { Crossing } from './crossing.ts';
 import { draws, slots } from './crossing-subjects.ts';
@@ -8,19 +9,20 @@ const guide = $<HTMLDialogElement>('#guide');
 const percent = new Intl.NumberFormat('en-US', { style: 'percent', maximumSignificantDigits: 2 });
 const highlights = { rare: 'Rare find', exceptional: 'Exceptional find', cameo: 'Special cameo' };
 
-function updateCameoEntry(cameo: boolean) {
+function updateCameoEntry(link: string | null) {
     const entry = document.querySelector('#cameoEntry');
-    if (!cameo) {
+    if (!link) {
         entry?.remove();
     } else if (!entry) {
         const row = $<HTMLTemplateElement>('#specialSighting').content.cloneNode(true) as DocumentFragment;
         $('#cameoName', row).textContent = Shore.cameo.name;
         $('.manifest', guide).append(row);
     }
+    if (link) $<HTMLAnchorElement>('#cameoEntry a').href = link;
+    syncCode(!!link);
 }
-function describeTrip({ trip, odds, cameo }: Crossing) {
+function describeTrip({ trip, odds }: Crossing) {
     const { full, title } = odds;
-    updateCameoEntry(cameo);
     for (const slot of slots) {
         const entry = draws[slot].entries[trip[slot]];
         $('#' + slot + 'Name').textContent = entry.name;
@@ -84,10 +86,12 @@ function bindDialogs(open: () => void, prepareCatalog: (catalog: Element) => voi
 export class CrossingLog {
     private current: () => Crossing;
     private artwork: () => Illustrations;
+    private lighthouseLink: () => string;
     dirty = false;
-    constructor(current: () => Crossing, artwork: () => Illustrations) {
+    constructor(current: () => Crossing, artwork: () => Illustrations, lighthouseLink: () => string) {
         this.current = current;
         this.artwork = artwork;
+        this.lighthouseLink = lighthouseLink;
         bindDialogs(
             () => this.paint(),
             (catalog) => this.prepareCatalog(catalog)
@@ -118,6 +122,7 @@ export class CrossingLog {
         const { paintVessel, paintPortrait } = this.artwork();
         this.dirty = false;
         describeTrip(crossing);
+        updateCameoEntry(crossing.cameo ? this.lighthouseLink() : null);
         markSightings(trip);
         paintVessel(crossing.bird);
         for (const slot of slots) paintPortrait($('#' + slot + 'Art'), slot, trip[slot]);

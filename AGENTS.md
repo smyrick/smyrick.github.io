@@ -65,6 +65,7 @@ Do not put free-form research notes in `src/content/blog/`; every `.md` there mu
 
 ## Worktree Rules
 
+- At the start of every task, fetch the latest `main` with `git fetch origin refs/heads/main:refs/remotes/origin/main`. Base new work on `origin/main` unless the user specifies another revision. Preserve existing branches and local work.
 - Check `git status --short` before editing.
 - Do not revert, overwrite, or reformat unrelated user changes.
 - Keep changes scoped to the user request.

@@ -4,6 +4,7 @@ import { start } from './journey.ts';
 import { sceneOptions } from './scene-options.ts';
 import { Crossing } from './crossing.ts';
 import { CrossingLog } from './crossing-log.ts';
+import { connectLogChoices } from './log-choices.ts';
 import { Shore } from './shore.ts';
 import { SeattleSky } from './sky.ts';
 import { PassageSound } from './sound.ts';
@@ -25,7 +26,8 @@ let crossing: Crossing;
 
 const log = new CrossingLog(
     () => crossing,
-    () => ensureScene().portraits
+    () => ensureScene().portraits,
+    () => sceneLink('writing')
 );
 
 function chooseTrip(next: Crossing) {
@@ -101,12 +103,12 @@ function setScene(changes: unknown) {
     syncControls();
     return sceneState();
 }
-function sceneLink() {
+function sceneLink(section?: string) {
     const state = sceneState();
     const url = new URL(location.href);
     url.search = '';
     for (const key of [...subjects, 'time'] as const) url.searchParams.set(key, String(state[key]));
-    url.hash = state.section;
+    url.hash = section ?? state.section;
     return url.href;
 }
 function randomize(reset = false) {
@@ -133,6 +135,7 @@ function loadScene(params: URLSearchParams) {
 
 const actions = { sceneState, setScene, sceneLink, randomize };
 const { showControls, syncControls } = connectPanel(actions);
+connectLogChoices(setScene);
 
 const navigation = new Navigation({ requestPaint, syncControls, ensureScene });
 installConsole(actions, showControls);

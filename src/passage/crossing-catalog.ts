@@ -20,5 +20,7 @@ export function markSightings(trip: Trip) {
         const selected = trip[item.dataset.group as Slot] === Number(item.dataset.index);
         item.setAttribute('aria-current', String(selected));
         item.querySelector('span')!.hidden = !selected;
+        const choice = item.querySelector('input');
+        if (choice) choice.checked = selected;
     }
 }

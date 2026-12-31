@@ -2,6 +2,7 @@
 import { draws } from '../passage/crossing-subjects.ts';
 
 interface Portrait {
+    id: string;
     name: string;
     kind?: string;
     code?: string;
@@ -28,7 +29,8 @@ function portraits({ slot, kind }: Section) {
         if (kind && entry.kind !== kind) return [];
         const detail = entry.code ?? entry.place ?? draw.title;
         const chance = draw.label(index);
-        return [{ index, name: entry.name, caption: oddsOnly ? chance : detail + ' · ' + chance }];
+        const caption = oddsOnly ? chance : detail + ' · ' + chance;
+        return [{ index, id: entry.id, name: entry.name, caption }];
     });
 }
 ---
@@ -41,8 +43,11 @@ function portraits({ slot, kind }: Section) {
                     <h3>{section.title}</h3>
                     {section.clue && <p>{section.clue}</p>}
                     <ul aria-label={section.title}>
-                        {portraits(section).map(({ index, name, caption }) => (
+                        {portraits(section).map(({ index, id, name, caption }) => (
                             <li data-group={section.slot} data-index={index}>
+                                {!oddsOnly && section.slot !== 'ferry' && (
+                                    <input type="radio" name={section.slot} value={id} aria-label={name} />
+                                )}
                                 <canvas
                                     width={size[0]}
                                     height={size[1]}
